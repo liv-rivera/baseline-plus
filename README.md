@@ -168,7 +168,7 @@ The check-in on each journal day uses the fields set under Settings > Daily chec
 
 Settings has two ways to remove data. **Delete all data** clears every saved day, activity, Apple Health and CSV import, and check-in, but keeps the account, its sign-in methods and any provider connections. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
 
-**Delete my account** requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. An older database snapshot can still contain those records. Before enabling backups for real data, agree on an expiry period and deletion reconciliation with the owner and configure the storage provider accordingly.
+**Delete my account** requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. The owner's database is on Neon's free plan, whose restore history keeps up to 6 hours of changes, so deleted records can be recovered from it for up to 6 hours and then they're gone. The app makes no other copies of real data. Settings > Your data explains this to users. If a restore is ever needed, follow [Restoring the database](docs/restoring-the-database.md), which covers reapplying deletions made after the restore point.
 
 For a disposable rehearsal, use two synthetic accounts in an isolated local PostgreSQL instance. Save an offline backup before deleting the first fixture. Restore into a separate offline instance with email delivery and public access disabled. Reapply approved deletions since the snapshot using the original account UUIDs and invalidate restored sessions and outstanding verification tokens before permitting access. Verify the deleted fixture has no rows and the retained fixture still has its original totals and check-ins. Destroy the disposable backup after verification. Treat any snapshot with an unknown deletion history as unsuitable for serving user traffic.
 
@@ -184,6 +184,7 @@ Use the sample CSV in `public/examples` to exercise daily intake. The JSON API a
 - [User guide](docs/guide/README.md): plain-language help for people using the app.
 - [Metric and date contract](docs/metric-date-contract.md): what a day, a total and a comparison mean.
 - [Private build acceptance](docs/private-build-acceptance.md): migrations, rollback and the reproducible account rehearsal.
+- [Restoring the database](docs/restoring-the-database.md): Neon's 6-hour restore history, step-by-step restore, and redoing deletions afterwards.
 - [Ready task decisions](docs/ready-task-decisions.md): decisions behind manual entry, check-ins, comparisons, intake and retention, recorded on 26 November 2026.
 
 The [ready task decisions](docs/ready-task-decisions.md) define manual entry, quick check-ins, comparison coverage, intake selection and data retention. Run `npm run test:local-release` for the disposable local production-mode PGlite rehearsal. PostgreSQL 16 CI remains the full database and restore check.

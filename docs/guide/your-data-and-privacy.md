@@ -5,6 +5,7 @@
 - Your account: email address, password (stored securely, never in plain text), and a linked Google account if you add one.
 - Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.
 - Activities that came with your data, such as runs or rides.
+- Daily HRV and resting heart rate, if you import them from Apple Health.
 - Your check-ins and your check-in setup.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
@@ -34,7 +35,9 @@ A few things deletion can't reach. Files you've already downloaded are yours to 
 
 ## Backups
 
-Baseline+ doesn't make its own backups of your data. The company that hosts the database keeps a short restore history of its own, so deleted data can stay there for a limited time before it's gone for good. Before the beta opens, this page will say exactly how long that is.
+Baseline+ doesn't make its own copies of your data. The company that hosts the database (Neon) keeps a restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up to 6 hours, then it's gone for good.
+
+The same explanation is in the app under **Settings > Your data**.
 
 ## Keeping your account safe
 

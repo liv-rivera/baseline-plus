@@ -65,7 +65,7 @@ Since then: Settings > Delete all data (PR 13) removes every saved day, activity
 | Rehearsal snapshots | Synthetic data only, in a run-specific temporary directory | The runner deletes its snapshots and generated databases in cleanup. Restore into an isolated target, reconcile deletions after the snapshot, clear recovered authentication state, then verify the retained account before exposing access. |
 | Owner downloads | Controlled by the owner after download | Account deletion cannot remove copies already downloaded outside the app. |
 
-Private-build automation creates zero backups of real account data. Enabling real-data backups requires an explicit owner choice of storage, expiry and deletion reconciliation. Any provider-managed snapshot policy remains an open release prerequisite. A shorter physical retention guarantee for expired authentication rows also needs a scheduled maintenance policy before it can be promised.
+Private-build automation creates zero backups of real account data. Enabling real-data backups requires an explicit owner choice of storage, expiry and deletion reconciliation. Update 28 Nov 2026 (T087): the provider-managed policy is Neon's free-plan restore history of up to 6 hours (1 GB of changes), with no scheduled snapshots and no other copies. Deleted data can therefore remain recoverable for up to 6 hours. The recovery steps, including deletion reconciliation, are in [Restoring the database](restoring-the-database.md). A shorter physical retention guarantee for expired authentication rows also needs a scheduled maintenance policy before it can be promised.
 
 ## T163 Session boundaries and T086 local release environment
 
