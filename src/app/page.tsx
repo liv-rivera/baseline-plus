@@ -1,28 +1,61 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import styles from "./page.module.css";
 import { AuthForm } from "@/components/AuthForm";
+import { getRequestSession } from "@/lib/auth-session";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
-export default async function Landing({searchParams}: {searchParams: Promise<{google?:string; join?:string}>}) {
+/** Messages for the error codes Better Auth adds when a link from an email fails. */
+function linkError(code: string | undefined): string {
+  if (!code) return "";
+  if (code === "TOKEN_EXPIRED") return "That verification link has expired. Use Resend verification email below to get a new one.";
+  return "That verification link didn't work. It may have been used already. Try logging in, or get a new link with Resend verification email below.";
+}
+
+export default async function Landing({
+  searchParams,
+}: {
+  searchParams: Promise<{ google?: string; join?: string; error?: string }>;
+}) {
   const params = await searchParams;
-  const googleFailed = params.google === "failed";
-  const invitedEmail = typeof params.join === "string" && params.join.length <= 254 ? params.join.trim().toLowerCase() : "";
+  // A verified link signs the person in and lands here, so send them on to their dashboard.
+  if (await getRequestSession(await headers())) redirect("/home");
+
+  const initialError =
+    params.google === "failed"
+      ? "Google sign-in couldn't finish. Log in with your password, then check your linked account in Settings."
+      : linkError(typeof params.error === "string" ? params.error : undefined);
+  const invitedEmail =
+    typeof params.join === "string" && params.join.length <= 254 ? params.join.trim().toLowerCase() : "";
   return (
     <div className={styles.page}>
       <main className={styles.main}>
         <section className={styles.intro} aria-labelledby="page-title">
           <p className={styles.kicker}>PERSONAL PERFORMANCE</p>
           <h1 id="page-title">Baseline+</h1>
-          <p className={styles.description}>
-            Your performance, in context.
-          </p>
+          <p className={styles.description}>Your performance, in context.</p>
           <div className={styles.rule} aria-hidden="true" />
           <p className={styles.caption}>A clearer view of the work and recovery behind every day.</p>
         </section>
-        <div>{googleFailed && <p role="alert">Google sign-in could not finish. Sign in with your password to check your linked account.</p>}<AuthForm googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)} invitedEmail={invitedEmail} /><p className={styles.demoLink}><Link className="text-link" href="/demo">Explore a sample dashboard</Link></p></div>
+        <div>
+          <AuthForm
+            googleEnabled={Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)}
+            invitedEmail={invitedEmail}
+            initialError={initialError}
+          />
+          <p className={styles.demoLink}>
+            <Link className="text-link" href="/demo">
+              Explore a sample dashboard
+            </Link>
+          </p>
+        </div>
       </main>
-      <footer className={styles.footer}>BASELINE <span aria-hidden="true">·</span> DAILY METRICS</footer>
+      <footer className={styles.footer}>
+        BASELINE <span aria-hidden="true">·</span> DAILY METRICS
+      </footer>
     </div>
   );
 }

@@ -3,13 +3,31 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { VERIFY_CALLBACK } from "./AuthForm";
+import { PasswordInput } from "./PasswordInput";
 import styles from "./AuthForm.module.css";
 
-export function RecoveryForm({ token, invalidLink = false, verify = false }: { token?: string; invalidLink?: boolean; verify?: boolean }) {
+export function RecoveryForm({
+  token,
+  invalidLink = false,
+  verify = false,
+  email: initialEmail = "",
+}: {
+  token?: string;
+  invalidLink?: boolean;
+  verify?: boolean;
+  email?: string;
+}) {
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [sentTo, setSentTo] = useState("");
   const title = verify ? "Resend verification email" : token ? "Choose a new password" : "Reset your password";
+  const intro = verify
+    ? "Enter the address you created your account with and we'll send a new verification link. You can ask for one once a minute."
+    : token
+      ? "Pick a new password with at least 12 characters. Saving it signs you out on your other devices."
+      : "Enter your account's email address and we'll send you a link to choose a new password. The link works once, for 30 minutes.";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -22,33 +40,96 @@ export function RecoveryForm({ token, invalidLink = false, verify = false }: { t
       const result = token
         ? await authClient.resetPassword({ token, newPassword: String(form.get("password")) })
         : verify
-          ? await authClient.sendVerificationEmail({ email, callbackURL: "/home" })
+          ? await authClient.sendVerificationEmail({ email, callbackURL: VERIFY_CALLBACK })
           : await authClient.requestPasswordReset({ email, redirectTo: "/recover" });
-      if (result.error) throw new Error();
+      if (result.error) {
+        throw new Error(result.error.status === 429 ? "rate" : "failed");
+      }
+      setSentTo(email);
       setDone(true);
-    } catch {
-      setError(token ? "Could not reset your password. Request a fresh link and try again." : "Could not send your request. Wait a minute and try again.");
+    } catch (caught) {
+      const rateLimited = caught instanceof Error && caught.message === "rate";
+      setError(
+        token
+          ? "We couldn't save your password. The link may have expired, so request a fresh link."
+          : rateLimited
+            ? "You can ask for one email a minute. Wait a moment and try again."
+            : "We couldn't send that just now. Wait a minute and try again.",
+      );
     } finally {
       setPending(false);
     }
   }
 
+  const doneMessage = token
+    ? "Password updated. Log in with your new password."
+    : verify
+      ? `If ${sentTo} needs verifying, a new link is on its way. Check your spam folder if it doesn't arrive in a few minutes.`
+      : `If an account uses ${sentTo}, a reset link is on its way. It works once, for 30 minutes.`;
+
   return (
-    <section className={styles.panel}>
-      <h1>{title}</h1>
-      {invalidLink && <p role="alert">This link is invalid or expired. Request a fresh link below.</p>}
-      {done ? <p role="status">{token ? "Password updated. Log in with your new password." : verify ? "If this address needs verification, check your inbox for a new link." : "If an account uses this address, check your inbox for a reset link."}</p> : (
-        <form method="post" className={styles.form} onSubmit={submit}>
-          <label className={styles.field}>
-            {token ? "New password (at least 12 characters)" : "Email"}
-            {token ? <input name="password" type="password" minLength={12} autoComplete="new-password" required /> :
-              <input name="email" type="email" autoComplete="email" required />}
-          </label>
-          {error && <p role="alert">{error} {token && <a href="/recover">Request a reset link</a>}</p>}
-          <button className={styles.submit} disabled={pending}>{token ? "Save password" : verify ? "Send verification link" : "Send reset link"}</button>
+    <section className={styles.panel} aria-labelledby="recover-title">
+      <div className={styles.heading}>
+        <p className={styles.eyebrow}>{verify ? "VERIFY YOUR EMAIL" : "ACCOUNT RECOVERY"}</p>
+        <h1 id="recover-title">{title}</h1>
+        {!done && <p className={styles.inviteNote}>{intro}</p>}
+      </div>
+      {invalidLink && !done && (
+        <p className={styles.error} role="alert">
+          This link is invalid or expired. Request a fresh one below.
+        </p>
+      )}
+      {done ? (
+        <p className={styles.notice} role="status">
+          {doneMessage}
+        </p>
+      ) : (
+        <form method="post" className={styles.form} aria-busy={pending} onSubmit={submit}>
+          {token ? (
+            <PasswordInput
+              label="New password"
+              name="password"
+              autoComplete="new-password"
+              minLength={12}
+              hint="Use at least 12 characters."
+            />
+          ) : (
+            <label className={styles.field}>
+              <span>Email</span>
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                inputMode="email"
+                maxLength={254}
+                defaultValue={initialEmail}
+                required
+              />
+            </label>
+          )}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}{" "}
+              {token && (
+                <Link className={styles.link} href="/recover">
+                  Request a reset link
+                </Link>
+              )}
+            </p>
+          )}
+          <button className={styles.submit} type="submit" disabled={pending}>
+            {pending ? "Sending…" : token ? "Save password" : verify ? "Send verification link" : "Send reset link"}
+          </button>
         </form>
       )}
-      <Link href="/">Back to login</Link>
+      <div className={styles.links}>
+        <Link className={styles.link} href="/">
+          Back to log in
+        </Link>
+      </div>
     </section>
   );
 }

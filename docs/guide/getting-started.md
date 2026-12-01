@@ -6,15 +6,15 @@ Baseline+ is invite-only during the beta. Your invite tells you which email addr
 
 1. Open the sign-up link in your invite. It takes you straight to the create-account form with your address filled in. (No link? Open Baseline+ and choose **Create account**.)
 2. Enter your name and a password of at least 12 characters. Leave the email address as it is.
-3. Check your inbox for a verification email and open the link in it. That signs you in and takes you to your dashboard.
+3. You'll see a **Check your email** screen with the address the link went to. Open the link in that email. It signs you in and takes you to your dashboard.
 
-If the email doesn't turn up after a few minutes, check your spam folder and make sure you used the address your invite went to. A different address won't get an email. Then use **Resend verification email** on the sign-in page. You can ask for a new one once a minute.
+If the email doesn't turn up after a few minutes, check your spam folder and make sure you used the address your invite went to. A different address won't get an email. Then use **Resend verification email**, either on the **Check your email** screen or under the log-in form. Your address is filled in for you, and you can ask for a new link once a minute. If a link has expired or was already used, Baseline+ tells you so when you open it, and you can get a fresh one the same way.
 
 ## Signing in
 
-Sign in with your email and password. If Google sign-in is offered, you can link your Google account in **Settings** once you've signed in with your password, as long as your Google account uses the same email address. After that, **Continue with Google** works too.
+Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. If Google sign-in is offered, you can link your Google account in **Settings** once you've signed in with your password, as long as your Google account uses the same email address. After that, **Continue with Google** works too.
 
-Forgot your password? Choose **Forgot password?** on the sign-in page and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password.
+Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password.
 
 To sign out, use **Sign out** at the bottom of the sidebar.
 
