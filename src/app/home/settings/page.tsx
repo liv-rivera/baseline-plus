@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { SignInMethods } from "./SignInMethods";
 import { CheckInSettings } from "./CheckInSettings";
 import { BetaInvites } from "./BetaInvites";
+import { YourData } from "./YourData";
 import { isOwnerEmail, listInvites, signUpLink } from "@/lib/betaInvites";
 import { canEmailOthers } from "@/lib/accountEmail";
 import { getCheckInTime, getFluidUnit, listCheckInFields } from "@/lib/checkIns";
@@ -51,13 +52,7 @@ export default async function Settings({
         fields={await listCheckInFields(session.user.id, { includeRetired: true })}
       />
       {owner && <BetaInvites invites={invites} canEmail={canEmailOthers()} />}
-      <section>
-        <h2>Your data</h2>
-        <p>Download everything Baseline+ stores for you as a JSON file.</p>
-        <a className="button-secondary" style={{ justifySelf: "start" }} href="/api/export" download>
-          Download my records
-        </a>
-      </section>
+      <YourData />
       <DeleteAllData owner={session.user.id} />
       <div className={styles.danger}>
         <DeleteAccount owner={session.user.id} />

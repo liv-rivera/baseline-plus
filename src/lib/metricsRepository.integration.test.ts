@@ -1006,6 +1006,121 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(saved?.answers[notes.id]).toEqual({ kind: "notes", tags: [], note: "Easy spin" });
     });
 
+    // T057: what the journal form actually sends. It posts every active field, empty when skipped.
+    function formAnswers(fields: Array<{ id: string; kind: string }>, answers: Record<string, unknown>) {
+      return Object.fromEntries(
+        fields.map((f) => [f.id, answers[f.id] ?? (f.kind === "notes" ? { tags: [], note: "" } : "")]),
+      );
+    }
+
+    it("saves a check-in where most questions were skipped, as not recorded", async () => {
+      const { applyCheckInPreset, listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      expect(await applyCheckInPreset(userId, "pots")).toMatchObject({ ok: true });
+      const fields = await listCheckInFields(userId);
+      const byLabel = (label: string) => fields.find((f) => f.label === label)!;
+
+      // Only Dizziness answered: the scores, yes/no questions, faces, fluids and notes were skipped.
+      const saved = await saveCheckIn(userId, day, formAnswers(fields, { [byLabel("Dizziness").id]: "3" }));
+      if (!saved.ok) throw new Error(saved.message);
+      const read = await readCheckIn(userId, day);
+      expect(read?.answers).toEqual({ [byLabel("Dizziness").id]: { kind: "score", score: 3 } });
+      // Skipped is not a low score, a "no" or zero, in the answers or the legacy columns.
+      const { rows } = await pool.query(
+        `SELECT (SELECT count(*) FROM check_in_answers WHERE user_id=$1 AND local_date=$2)::int AS answers,
+                c.energy, c.soreness, c.note
+         FROM daily_check_ins c WHERE c.user_id=$1 AND c.local_date=$2`,
+        [userId, day],
+      );
+      expect(rows[0]).toEqual({ answers: 1, energy: null, soreness: null, note: "" });
+
+      // A note with only spaces and an empty tag list counts as skipped too.
+      const notes = fields.find((f) => f.systemKey === "notes")!;
+      const blank = await saveCheckIn(
+        userId,
+        day,
+        formAnswers(fields, { [byLabel("Dizziness").id]: "3", [notes.id]: { tags: ["  "], note: "   " } }),
+        saved.revision,
+      );
+      if (!blank.ok) throw new Error(blank.message);
+      expect((await readCheckIn(userId, day))?.answers[notes.id]).toBeUndefined();
+    });
+
+    it("refuses a form with every question skipped and leaves no empty day behind", async () => {
+      const { listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const fields = await listCheckInFields(userId);
+      expect(await saveCheckIn(userId, day, formAnswers(fields, {}))).toMatchObject({
+        ok: false,
+        message: /at least one field/,
+      });
+      expect(await readCheckIn(userId, day)).toBeNull();
+
+      // Skipping everything on an existing check-in is refused too, and the saved answers stay.
+      const energy = fields.find((f) => f.systemKey === "energy")!;
+      const first = await saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "4" }));
+      if (!first.ok) throw new Error(first.message);
+      expect(await saveCheckIn(userId, day, formAnswers(fields, {}), first.revision)).toMatchObject({ ok: false });
+      const kept = await readCheckIn(userId, day);
+      expect(kept?.answers[energy.id]).toEqual({ kind: "score", score: 4 });
+      expect(kept?.revision).toBe(first.revision);
+    });
+
+    it("keeps one result when the same check-in or edit is submitted twice", async () => {
+      const { listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const fields = await listCheckInFields(userId);
+      const [energy, soreness] = fields;
+
+      // A double-tap on Save for a new day: one save wins, the other is told to reload.
+      const answers = formAnswers(fields, { [energy.id]: "2" });
+      const firsts = await Promise.all([saveCheckIn(userId, day, answers), saveCheckIn(userId, day, answers)]);
+      expect(firsts.filter((r) => r.ok)).toHaveLength(1);
+      expect(firsts.find((r) => !r.ok)).toMatchObject({ message: /already exists/ });
+      const created = firsts.find((r) => r.ok)!;
+      if (!created.ok) throw new Error("unreachable");
+
+      // Two edits sent with the same revision: the second can't overwrite the first.
+      const edits = await Promise.all([
+        saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "3" }), created.revision),
+        saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "2", [soreness.id]: "5" }), created.revision),
+      ]);
+      expect(edits.filter((r) => r.ok)).toHaveLength(1);
+      expect(edits.find((r) => !r.ok)).toMatchObject({ message: /another tab/ });
+      const winner = edits.findIndex((r) => r.ok);
+      expect((await readCheckIn(userId, day))?.answers).toEqual(
+        winner === 0
+          ? { [energy.id]: { kind: "score", score: 3 } }
+          : { [energy.id]: { kind: "score", score: 2 }, [soreness.id]: { kind: "score", score: 5 } },
+      );
+      const { rows } = await pool.query(
+        "SELECT count(*)::int AS n FROM daily_check_ins WHERE user_id=$1 AND local_date=$2",
+        [userId, day],
+      );
+      expect(rows[0].n).toBe(1);
+    });
+
+    it("works for someone who never fills in a check-in", async () => {
+      const { insertDailyMetrics, readDailyMetrics } = await import("./metricsRepository");
+      const { readCheckIn, listCheckInFields } = await import("./checkIns");
+      const { readDay, recentCheckIns } = await import("./journal");
+      const { personalRecap } = await import("./personalRecap");
+      const dates = Array.from({ length: 14 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+      await insertDailyMetrics(userId, dates.map((date) => makeMetric(date)));
+
+      const rows = await readDailyMetrics(userId);
+      expect(rows).toHaveLength(14);
+      expect(rows.every((row) => row.checkIn === undefined)).toBe(true);
+      expect(await readCheckIn(userId, dates[0])).toBeNull();
+      expect((await readDay(userId, dates[0])).checkIn).toBeUndefined();
+      expect(await recentCheckIns(userId)).toEqual([]);
+      // The default fields exist but hold no answers.
+      expect(await listCheckInFields(userId)).toHaveLength(3);
+      const { rows: answers } = await pool.query("SELECT count(*)::int AS n FROM check_in_answers WHERE user_id=$1", [userId]);
+      expect(answers[0].n).toBe(0);
+      // The weekly recap still works, and counts no checked-in days.
+      const recap = personalRecap(rows, rows[rows.length - 1], 7, "steps");
+      expect(recap.week.median).toBe(1000);
+      expect([recap.week.checkInCount, recap.previousWeek.checkInCount]).toEqual([0, 0]);
+    });
+
     it("retires, restores, renames and deletes fields without touching other days", async () => {
       const {
         addCheckInField, clearCheckIn, countFieldAnswers, deleteCheckInField, listCheckInFields,
