@@ -97,7 +97,7 @@ Chart queries read a bounded window of recent records; averages are computed in 
 
 ## Account Scoping
 
-The welcome page supports email/password registration and login, plus Google when it's configured. New accounts must verify their email before signing in; after following the link, they are signed in and sent to `/home`. The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
+The welcome page supports email/password registration and login, plus Google when it's configured. New accounts must verify their email before signing in; after following the link, they are signed in and sent on to `/home` (the link lands on `/`, which forwards signed-in visitors and explains an expired or used link). The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
 
 ## CSV Import Format
 

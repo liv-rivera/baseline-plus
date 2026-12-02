@@ -122,3 +122,9 @@
   text-align: center;
   font-size: 14px;
 }
+
+.recoverPage {
+  grid-template-rows: 1fr;
+  justify-items: center;
+  padding: 32px 16px;
+}

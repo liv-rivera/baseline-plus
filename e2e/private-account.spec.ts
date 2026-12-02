@@ -54,10 +54,13 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   await page.getByLabel("Name", { exact: true }).fill("Local fixture");
   await page.getByLabel("Email", { exact: true }).fill(owner);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("form").getByRole("button").click();
+  await page
+    .getByRole("form")
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
   await expect(page.getByRole("status")).toContainText("verification link");
   expect((await page.request.get("/api/metrics")).status()).toBe(401);
-  await page.goto((await actionLink("Verify your Baseline account")).href);
+  await page.goto((await actionLink("Verify your Baseline+ account")).href);
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
@@ -174,9 +177,9 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
     data: { email: owner, redirectTo: "/recover" },
     headers: { origin },
   });
-  const resetLink = await actionLink("Reset your Baseline password");
+  const resetLink = await actionLink("Reset your Baseline+ password");
   await page.goto(resetLink.href);
-  await page.getByLabel(/New password/).fill(newPassword);
+  await page.getByLabel("New password", { exact: true }).fill(newPassword);
   await page.getByRole("button", { name: "Save password" }).click();
   await expect(page.getByRole("status")).toContainText("Password updated");
   expect((await page.request.get("/api/metrics")).status()).toBe(401);
@@ -189,16 +192,15 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
       .getByRole("alert")
       .filter({ hasText: "This link is invalid or expired" }),
   ).toContainText("invalid or expired");
-  await page.getByRole("link", { name: "Back to login" }).click();
+  await page.getByRole("link", { name: "Back to log in" }).click();
   const login = page.getByRole("form", { name: "Log in form" });
-  await login.getByLabel("Email").fill(owner);
-  await login.getByLabel("Password").fill(password);
-  await page.getByRole("form").getByRole("button").click();
-  await expect(page.getByRole("form").getByRole("alert")).toContainText(
-    "couldn't sign you in",
-  );
-  await page.getByLabel("Password").fill(newPassword);
-  await page.getByRole("form").getByRole("button").click();
+  const logIn = login.getByRole("button", { name: "Log in", exact: true });
+  await login.getByLabel("Email", { exact: true }).fill(owner);
+  await login.getByLabel("Password", { exact: true }).fill(password);
+  await logIn.click();
+  await expect(login.getByRole("alert")).toContainText("don't match");
+  await login.getByLabel("Password", { exact: true }).fill(newPassword);
+  await logIn.click();
   await expect(
     page.getByText("No score recorded for this date."),
   ).toBeVisible();
@@ -249,7 +251,7 @@ test("the auth and metrics endpoints enforce the account lifecycle", async ({
     const resend = { email: owner, callbackURL: "/home" };
     expect((await post("send-verification-email", resend)).ok()).toBe(true);
     expect((await post("send-verification-email", resend)).status()).toBe(429);
-    const verification = await actionLink("Verify your Baseline account");
+    const verification = await actionLink("Verify your Baseline+ account");
     expect(
       (await client.get(verification.href, { maxRedirects: 0 })).status(),
     ).toBe(302);
@@ -280,7 +282,7 @@ test("the auth and metrics endpoints enforce the account lifecycle", async ({
         })
       ).ok(),
     ).toBe(true);
-    const reset = await actionLink("Reset your Baseline password");
+    const reset = await actionLink("Reset your Baseline+ password");
     const callback = await client.get(reset.href, { maxRedirects: 0 });
     const redirect = new URL(callback.headers().location, origin);
     expect(redirect.origin).toBe(origin);
