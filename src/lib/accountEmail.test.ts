@@ -18,7 +18,7 @@ it("sends the action and recipient to loopback and reports capture failures with
   const [destination, options] = send.mock.calls[1];
   expect(destination).toBe("http://127.0.0.1:8025/api/v1/send");
   expect(options.redirect).toBe("error");
-  expect(JSON.parse(options.body)).toMatchObject({ Subject: "Reset your Baseline password", To: [{ Email: "two@example.test" }], Text: expect.stringContaining(url) });
+  expect(JSON.parse(options.body)).toMatchObject({ Subject: "Reset your Baseline+ password", To: [{ Email: "two@example.test" }], Text: expect.stringContaining(url) });
 });
 
 it("refuses the local mail transport in production", async () => {

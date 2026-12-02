@@ -13,7 +13,7 @@ function compose(action: Action, url: string) {
       text: `You've been invited to the Baseline+ beta.\n\nCreate your account with this email address here:\n\n${url}\n\nBaseline+ is invite-only, so the account has to use the address this email was sent to. If you weren't expecting this, you can ignore it.`,
     };
   }
-  const subject = action === "verify" ? "Verify your Baseline account" : "Reset your Baseline password";
+  const subject = action === "verify" ? "Verify your Baseline+ account" : "Reset your Baseline+ password";
   return { subject, text: `${subject} by opening this link:\n\n${url}\n\nIf you did not request this email, you can ignore it.` };
 }
 
