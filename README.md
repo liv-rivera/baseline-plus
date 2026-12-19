@@ -36,10 +36,11 @@ npm run db:migrate:beta-invites
 npm run db:migrate:check-in-faces
 npm run db:migrate:auth-rate-limits
 npm run db:migrate:profile-photos
+npm run db:migrate:import-sources
 npm run db:seed
 ```
 
-Run the migrations in that order. They map to `database/migrations/001` through `012`. Sign-in stops working until 011 is applied, because the sign-in limits are stored in that table. A pull request that adds a migration also adds its `db:migrate:...` script, so check `package.json` after pulling.
+Run the migrations in that order. They map to the files in `database/migrations/`, oldest first. Sign-in stops working until 011 is applied, because the sign-in limits are stored in that table. A pull request that adds a migration also adds its `db:migrate:...` script, so check `package.json` after pulling.
 
 These commands run against whatever `DATABASE_URL` is in your shell. The owner's `.env.local` points at the Neon `dev` branch, so they don't touch production. See [The live site and staging](#the-live-site-and-staging) for running a migration on production.
 

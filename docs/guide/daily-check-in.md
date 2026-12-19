@@ -32,7 +32,7 @@ When you check in on today or yesterday, a short question can appear above a fie
 - The question goes away once you answer the field, or tap × to dismiss it for that day.
 - It's only ever a question. It never fills anything in or tells you what to do.
 
-HRV and resting heart rate come from your Apple Health import. Sleep comes from Apple Health sleep tracking, not from rest minutes you typed in.
+HRV and resting heart rate come from your Apple Health, Garmin or Oura import. Sleep comes from those trackers too, not from rest minutes you typed in.
 
 ## Setting it up for you
 

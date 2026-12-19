@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getRequestSession } from "@/lib/auth-session";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
-import { saveVitals, type DayVitals } from "@/lib/vitalsRepository";
+import { saveVitals, type DayVitals, type VitalsSource } from "@/lib/vitalsRepository";
 
 export const runtime = "nodejs";
 
@@ -35,7 +35,12 @@ function parse(payload: unknown): DayVitals[] | string {
   return days;
 }
 
-/** Saves Apple Health HRV and resting heart rate by day. Re-sending a day replaces it. */
+const SOURCES: VitalsSource[] = ["apple_health", "garmin", "oura"];
+
+/**
+ * Saves HRV and resting heart rate by day from an export file. ?source= names the
+ * export (apple_health when left out). Re-sending a day replaces it.
+ */
 export async function POST(request: Request) {
   if (isCrossSiteRequest(request)) return crossSiteResponse();
   let session;
@@ -49,6 +54,10 @@ export async function POST(request: Request) {
   if (previewOwner !== null && previewOwner !== session.user.id)
     return NextResponse.json({ error: "Your account changed. Preview the records again." }, { status: 409 });
 
+  const source = new URL(request.url).searchParams.get("source") ?? "apple_health";
+  if (!SOURCES.includes(source as VitalsSource))
+    return NextResponse.json({ error: `source must be one of ${SOURCES.join(", ")}.` }, { status: 400 });
+
   let days: DayVitals[] | string;
   try {
     const text = await request.text();
@@ -60,7 +69,7 @@ export async function POST(request: Request) {
   if (typeof days === "string") return NextResponse.json({ error: days }, { status: 400 });
 
   try {
-    return NextResponse.json(await saveVitals(session.user.id, days), { status: 201 });
+    return NextResponse.json(await saveVitals(session.user.id, days, source as VitalsSource), { status: 201 });
   } catch {
     console.error("Unable to save heart readings.");
     return NextResponse.json({ error: "Your records are temporarily unavailable. Please try again." }, { status: 503 });

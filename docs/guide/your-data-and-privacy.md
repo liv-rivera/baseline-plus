@@ -7,11 +7,11 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Your account: email address, password (stored securely, never in plain text), and a linked Google account if you add one.
 - Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.
 - Activities that came with your data, such as runs or rides.
-- Daily HRV and resting heart rate, if you import them from Apple Health.
+- Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.
 - Your check-ins and your check-in setup.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
-When you import from Apple Health, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily totals.
+When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily totals.
 
 Your records belong to your account only. Every page and download checks who you're signed in as, and nobody else's data is mixed in with yours. The sample dashboard uses made-up data and is separate from every account.
 

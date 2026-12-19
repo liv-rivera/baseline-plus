@@ -26,13 +26,13 @@ The sidebar has four places:
 
 - **Dashboard** is your overview. See [Reading your dashboard](reading-your-dashboard.md).
 - **Journal** is where you pick a day to fill in its check-in or fix its numbers by hand. See [The daily check-in](daily-check-in.md).
-- **Import** brings in data from Apple Health or a spreadsheet. See [Importing from Apple Health](importing-apple-health.md).
+- **Import** brings in data from Apple Health, Garmin, Strava, Oura or a spreadsheet. See [Importing from Apple Health](importing-apple-health.md) and [Importing from Garmin, Strava and Oura](importing-garmin-strava-oura.md).
 - **Settings** is where you manage sign-in, set up your check-in, download your records, and delete data. See [Your data and privacy](your-data-and-privacy.md).
 
 Baseline+ works in a phone browser as well as on a computer. The Apple Health import is easiest from a Mac, though.
 
 ## A good first week
 
-1. Import your Apple Health history so the dashboard has something to compare against.
+1. Import your history from Apple Health, Garmin, Strava or Oura so the dashboard has something to compare against.
 2. Look over the check-in fields in **Settings > Daily check-in**, and add any symptom you want to follow.
 3. Do the check-in each day for a week or two. Comparisons need at least four recorded days in the past four weeks before they show up, so the dashboard gets more useful as you go.
