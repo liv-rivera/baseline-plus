@@ -81,6 +81,6 @@ describe("Home dashboard page", () => {
     // Change: latest (1200) - average (1100) = +100
     expect(steps.getByText("+100")).toBeInTheDocument();
     // Metric cards link to their detail pages
-    expect(screen.getByRole("link", { name: "Steps: 1,200. View details" })).toHaveAttribute("href", "/home/steps");
+    expect(screen.getByRole("link", { name: /^Steps 1,200.*View steps details$/ })).toHaveAttribute("href", "/home/steps");
   });
 });
