@@ -291,6 +291,25 @@ try {
       [fixture.id],
     );
     assert.equal((await request("/home", { headers: { cookie } })).status, 200);
+    // Phone app API (T275): read the form, save a day, read it back and see it in today's summary.
+    const api = (route, options = {}) =>
+      request(route, { ...options, headers: { cookie, ...options.headers } });
+    const settings = await (await api("/api/check-ins/settings")).json();
+    const energy = settings.fields.find((field) => field.systemKey === "energy");
+    const saved = await api("/api/check-ins/2026-11-01", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ answers: { [energy.id]: fixture.steps / 10 } }),
+    });
+    assert.equal(saved.status, 201);
+    const { revision } = await saved.json();
+    const savedDay = await (await api("/api/check-ins/2026-11-01")).json();
+    assert.equal(savedDay.checkIn.revision, revision);
+    assert.equal(savedDay.checkIn.answers[energy.id].score, fixture.steps / 10);
+    const today = await (await api("/api/today?date=2026-11-01")).json();
+    assert.equal(today.metrics.steps, fixture.steps);
+    assert.equal(today.checkIn.summary, `Energy ${fixture.steps / 10}/5`);
+    assert.equal((await request("/api/today")).status, 401);
     await db.query(
       "UPDATE user_sessions SET expires_at=now()-interval '1 minute' WHERE user_id=$1",
       [fixture.id],
@@ -308,7 +327,7 @@ try {
     );
   }
   console.log(
-    "PASS local production build, loopback PGlite database, two-account isolation, account-scoped writes, cross-site refusals, trusted callback URLs, database-backed sign-in throttles, 7-day sessions, expired sessions, sign-out and closed registration.",
+    "PASS local production build, loopback PGlite database, two-account isolation, account-scoped writes, cross-site refusals, trusted callback URLs, database-backed sign-in throttles, 7-day sessions, the check-in API, expired sessions, sign-out and closed registration.",
   );
 } finally {
   if (app && app.exitCode === null)

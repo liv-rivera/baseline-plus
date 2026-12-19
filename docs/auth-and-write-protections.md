@@ -13,7 +13,7 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 
 - Better Auth trusts the origin of `BETTER_AUTH_URL`, the phone app's `baselineplus://` scheme, and on Vercel previews their own addresses (`src/lib/authOrigins.ts`, `src/lib/appUrl.ts`). Auth requests that carry cookies, such as sign-out, must come from that origin, and `callbackURL` values must point to it or be relative. **Tested:** a cross-site sign-out returns 403 and leaves the session alone, and a sign-in with an off-site `callbackURL` returns 403.
 - Server actions (journal, check-ins, settings, invites) use Next.js's own check: the `Origin` must match the `Host`, or the action is refused.
-- `POST /api/metrics` and `POST /api/vitals` now refuse requests that the browser marks as cross-site, or whose `Origin` is none of those trusted origins and not the requested host. Requests from the phone app send no `Origin`, so they go straight to the sign-in check. That check runs before the session is read (`src/lib/sameOrigin.ts`). **Tested:** 403 with a valid session cookie.
+- `POST /api/metrics`, `POST /api/vitals` and the phone app's check-in writes (`PUT`/`DELETE /api/check-ins/[date]`) refuse requests that the browser marks as cross-site, or whose `Origin` is none of those trusted origins and not the requested host. Requests from the phone app send no `Origin`, so they go straight to the sign-in check. That check runs before the session is read (`src/lib/sameOrigin.ts`). **Tested:** 403 with a valid session cookie.
 
 ## Throttles
 
@@ -35,6 +35,7 @@ Every write takes the account from the session, never from the request:
 | Check-in settings | `manageCheckIn` action | same; every query filters on `user_id` |
 | Delete all data | `deleteAllData` action | same; also needs "DELETE" typed |
 | Beta invites | `manageInvite` action | verified owner email only |
+| Check-in from the phone app | `PUT`/`DELETE /api/check-ins/[date]` | session user; JSON only; cross-site requests refused |
 | Export | `GET /api/export` | session user, `Cache-Control: private, no-store` |
 
 The database backs this up: check-in answers have a foreign key on `(field_id, user_id)`, so an answer can't point at another account's field.
