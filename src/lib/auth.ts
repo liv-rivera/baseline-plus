@@ -120,6 +120,11 @@ export const auth = betterAuth({
     },
   },
   session: {
+    // Sign-ins last 7 days and roll forward at most once a day while in use.
+    // No cookie cache: every request checks the database, so sign-out and
+    // password reset take effect at once.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
     modelName: "user_sessions",
     fields: {
       userId: "user_id",
@@ -163,6 +168,11 @@ export const auth = betterAuth({
   },
   rateLimit: {
     enabled: true,
+    // Shared across server instances (memory storage resets per instance).
+    // Built-in limits also apply: sign-in/sign-up 3 per 10 s, others 100 per 10 s.
+    storage: "database",
+    modelName: "auth_rate_limits",
+    fields: { lastRequest: "last_request" },
     customRules: {
       "/send-verification-email": { window: 60, max: 1 },
       "/request-password-reset": { window: 60, max: 1 },
