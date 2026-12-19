@@ -3,19 +3,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
-type Action = "verify" | "reset" | "invite";
-
-function compose(action: Action, url: string) {
-  if (action === "invite") {
-    const subject = "You're invited to try Baseline+";
-    return {
-      subject,
-      text: `You've been invited to the Baseline+ beta.\n\nCreate your account with this email address here:\n\n${url}\n\nBaseline+ is invite-only, so the account has to use the address this email was sent to. If you weren't expecting this, you can ignore it.`,
-    };
-  }
-  const subject = action === "verify" ? "Verify your Baseline+ account" : "Reset your Baseline+ password";
-  return { subject, text: `${subject} by opening this link:\n\n${url}\n\nIf you did not request this email, you can ignore it.` };
-}
+import { composeAccountEmail, type AccountEmailAction } from "@/lib/emailTemplates";
 
 function gmailCredentials() {
   const user = process.env.GMAIL_USER?.trim();
@@ -38,8 +26,8 @@ export function canEmailOthers(): boolean {
   return Boolean(process.env.RESEND_API_KEY) && Boolean(from) && !/@resend\.dev>?$/.test(from);
 }
 
-export async function sendAccountEmail(action: Action, email: string, url: string) {
-  const { subject, text } = compose(action, url);
+export async function sendAccountEmail(action: AccountEmailAction, email: string, url: string) {
+  const { subject, text, html, images } = composeAccountEmail(action, email, url);
   const transport = process.env.BASELINE_MAIL_TRANSPORT ?? "resend";
 
   if (transport === "mailpit" && process.env.NODE_ENV !== "production") {
@@ -50,7 +38,8 @@ export async function sendAccountEmail(action: Action, email: string, url: strin
       signal: AbortSignal.timeout(5000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        From: { Email: "baseline@example.test" }, To: [{ Email: email }], Subject: subject, Text: text,
+        From: { Email: "baseline@example.test" }, To: [{ Email: email }], Subject: subject, Text: text, HTML: html,
+        Attachments: images.map((image) => ({ Content: image.base64, Filename: image.filename, ContentID: image.contentId })),
       }),
     });
     if (!response.ok) throw new Error("Local account email delivery failed.");
@@ -63,7 +52,19 @@ export async function sendAccountEmail(action: Action, email: string, url: strin
     if (!credentials) throw new Error("Account email delivery is unavailable.");
     const mailer = nodemailer.createTransport({ service: "gmail", auth: credentials });
     try {
-      await mailer.sendMail({ from: { name: "Baseline+", address: credentials.user }, to: email, subject, text });
+      await mailer.sendMail({
+        from: { name: "Baseline+", address: credentials.user },
+        to: email,
+        subject,
+        text,
+        html,
+        attachments: images.map((image) => ({
+          filename: image.filename,
+          content: Buffer.from(image.base64, "base64"),
+          contentType: "image/png",
+          cid: image.contentId,
+        })),
+      });
     } catch {
       throw new Error("Account email delivery failed.");
     }
@@ -75,6 +76,18 @@ export async function sendAccountEmail(action: Action, email: string, url: strin
   if (transport !== "resend" || !apiKey || !from) {
     throw new Error("Account email delivery is unavailable.");
   }
-  const { error } = await new Resend(apiKey).emails.send({ from, to: [email], subject, text });
+  const { error } = await new Resend(apiKey).emails.send({
+    from,
+    to: [email],
+    subject,
+    text,
+    html,
+    attachments: images.map((image) => ({
+      filename: image.filename,
+      content: image.base64,
+      contentType: "image/png",
+      contentId: image.contentId,
+    })),
+  });
   if (error) throw new Error("Account email delivery failed.");
 }
