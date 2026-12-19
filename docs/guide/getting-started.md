@@ -16,7 +16,7 @@ Choose **Log in** and enter your email and password. Your browser or password ma
 
 Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password. If you know your password and just want a new one, use **Change password** in **Settings > Account**.
 
-Settings has a page for each area: **Account** (your name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
+Settings has a page for each area: **Account** (your photo, name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
 
 To sign out, use **Sign out** at the bottom of the sidebar.
 

@@ -29,9 +29,9 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. Your account, your sign-in and your check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
-**Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
+**Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, profile photo, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
 
 A few things deletion can't reach. Files you've already downloaded are yours to delete. And if Google sign-in was linked, you can also remove Baseline+'s access from your Google account settings.
 
