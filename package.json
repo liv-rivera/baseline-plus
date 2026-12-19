@@ -29,7 +29,9 @@
     "db:migrate:beta-invites": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/009_beta_invites.sql",
     "db:migrate:check-in-faces": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/010_check_in_faces_and_fluid_units.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
-    "test:local-release": "node scripts/local-release-rehearsal.mjs"
+    "test:local-release": "node scripts/local-release-rehearsal.mjs",
+    "email:art": "node scripts/render-email-art.mjs",
+    "email:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/preview-emails.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.6",
@@ -48,6 +50,7 @@
     "@electric-sql/pglite": "^0.6.0",
     "@electric-sql/pglite-socket": "^0.3.0",
     "@playwright/test": "^1.65.1",
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",

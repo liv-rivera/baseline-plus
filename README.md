@@ -73,6 +73,8 @@ For real email there are two options:
 - **Gmail (free).** Make a Gmail account just for Baseline+, turn on 2-Step Verification, and create an app password at myaccount.google.com/apppasswords. Then set `BASELINE_MAIL_TRANSPORT=gmail`, `GMAIL_USER` to the address and `GMAIL_APP_PASSWORD` to the app password. Mail goes out as "Baseline+" from that address. Gmail allows roughly 500 messages a day, which is plenty for a small beta.
 - **Resend.** Set `BASELINE_MAIL_TRANSPORT=resend`, a server-side `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on a domain you've verified with Resend.
 
+The wording and layout of every email live in `src/lib/emailTemplates.ts`. Each email has a plain-text version and a designed HTML version, and its illustration travels inside the message, so nothing depends on the app being online. To see them in a browser, run `npm run email:preview` and open the files in `email-previews/`. The illustrations are SVGs in `scripts/email-art/`. After changing one, run `npm run email:art` to rebuild the PNGs the emails carry.
+
 ### Inviting beta users
 
 Sign-up is invite-only. Signed in as the owner, open **Settings > Beta invites** and add someone's email address. That address can then create an account, and nobody else can. You can copy a sign-up link to send yourself, which opens the create-account form with their address filled in, or have the app email it to them. Removing an invite stops a sign-up that hasn't happened yet. It doesn't touch an account that already exists, so delete that separately if you need to.

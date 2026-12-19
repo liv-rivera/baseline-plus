@@ -35,9 +35,12 @@ it("sends invite emails with the sign-up link", async () => {
   const send = vi.fn().mockResolvedValue({ ok: true });
   vi.stubGlobal("fetch", send);
   await sendAccountEmail("invite", "sam@example.test", "http://localhost:3000/?join=sam%40example.test");
-  expect(JSON.parse(send.mock.calls[0][1].body)).toMatchObject({
+  const body = JSON.parse(send.mock.calls[0][1].body);
+  expect(body).toMatchObject({
     Subject: "You're invited to try Baseline+",
     Text: expect.stringContaining("http://localhost:3000/?join=sam%40example.test"),
+    HTML: expect.stringContaining('href="http://localhost:3000/?join=sam%40example.test"'),
+    Attachments: [{ Filename: "invite.png", ContentID: "invite", Content: expect.any(String) }],
   });
 });
 
@@ -67,9 +70,27 @@ it("sends through Gmail with an app password and can reach invitees", async () =
     from: { name: "Baseline+", address: "baseline.fixture@gmail.com" },
     to: "sam@example.test",
     subject: "You're invited to try Baseline+",
+    html: expect.stringContaining("cid:invite"),
+    attachments: [expect.objectContaining({ cid: "invite", contentType: "image/png" })],
   }));
   await expect(sendAccountEmail("verify", "sam@example.test", "x")).rejects.toThrow("Account email delivery failed.");
   vi.stubEnv("GMAIL_APP_PASSWORD", "");
   expect(canEmailOthers()).toBe(false);
   await expect(sendAccountEmail("verify", "sam@example.test", "x")).rejects.toThrow("unavailable");
+});
+
+it("sends HTML with the illustration inline through Resend", async () => {
+  vi.stubEnv("BASELINE_MAIL_TRANSPORT", "resend");
+  vi.stubEnv("RESEND_API_KEY", "re_fixture");
+  vi.stubEnv("RESEND_FROM_EMAIL", "Baseline+ <hello@baseline.example.test>");
+  const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "fixture" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  vi.stubGlobal("fetch", send);
+  await sendAccountEmail("reset", "sam@example.test", "https://baseline.example.test/reset/abc");
+  const body = JSON.parse(send.mock.calls[0][1].body);
+  expect(body).toMatchObject({
+    subject: "Reset your Baseline+ password",
+    html: expect.stringContaining("cid:reset"),
+    text: expect.stringContaining("https://baseline.example.test/reset/abc"),
+    attachments: [{ filename: "reset.png", content_id: "reset", content_type: "image/png", content: expect.any(String) }],
+  });
 });
