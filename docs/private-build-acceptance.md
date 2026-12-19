@@ -22,4 +22,4 @@ GitHub Actions runs the same checks and the private account rehearsal against Po
 
 ## Remaining owner acceptance
 
-Google client registration requires the owner’s Google Cloud project. Use only openid, email and profile and register the exact callback shown in README. Live Google consent and receipt in the owner mailbox remain separate acceptance tasks. Synthetic callback and Mailpit tests do not establish either result. Real-data backup retention must be agreed and configured before enabling real-data backups. This rehearsal retains no real-data snapshots and adds no recurring service.
+Google client registration requires the owner’s Google Cloud project. Use only openid, email and profile and register the exact callback shown in README. Synthetic callback and Mailpit tests don't prove that real Google consent or real email delivery work, so those were checked separately on the live site: invite and verification email through Resend, and Google sign-in, both on 19 December 2026. Real-data backup retention must be agreed and configured before enabling real-data backups. This rehearsal retains no real-data snapshots and adds no recurring service.

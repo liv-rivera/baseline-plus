@@ -1,6 +1,6 @@
 # Baseline+ user guide
 
-Baseline+ puts your training, sleep and how you felt on one screen, so you can see how they line up over weeks instead of trying to remember. It was built for active people living with a chronic illness, where a hard session or a bad night can show up days later.
+Baseline+ puts your training, sleep and how you felt on one screen, so you can see how they line up over weeks instead of trying to remember. That matters because a hard session or a bad night often shows up days later, not the next morning.
 
 These guides are for people using the app, including beta testers. Each one is short.
 
