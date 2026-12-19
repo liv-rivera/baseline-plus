@@ -18,7 +18,7 @@ Everything else, like comparisons, the weekly recap, import, export and settings
 ## How it's built
 
 - **Expo (React Native, TypeScript).** Same language as the rest of the code, and Android comes from the same codebase.
-- **A JSON API on the web app.** Check-ins currently save through Next.js server actions, which only the web pages can call. New signed-in routes will read check-in settings, save a day and return today's summary, reusing the logic in `src/lib`.
+- **A JSON API on the web app.** The web pages save check-ins through Next.js server actions, which only they can call, so the app uses signed-in JSON routes that read check-in settings, save a day and return today's summary, reusing the logic in `src/lib`. They're described in [api.md](api.md).
 - **Better Auth's Expo plugin**, with the app's URL scheme added to trusted origins, so the app can sign in with email and password and keep its session.
 - **A hosted web app.** The phone needs a real address to talk to, so the site goes on Vercel's free Hobby plan with the existing Neon database first.
 

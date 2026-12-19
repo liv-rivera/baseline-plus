@@ -70,7 +70,11 @@ async function inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promi
   }
 }
 
-class Refusal extends Error {}
+class Refusal extends Error {
+  constructor(message: string, readonly conflict = false) {
+    super(message);
+  }
+}
 
 /** The owner's fields in form order. Retired fields are included only when asked for (history, export). */
 export async function listCheckInFields(
@@ -115,7 +119,8 @@ export async function readCheckIn(owner: string, day: string): Promise<SavedChec
   };
 }
 
-export type SaveResult = { ok: true; revision: string } | { ok: false; message: string };
+/** `conflict` marks a refusal because the day changed since it was read (the API answers 409). */
+export type SaveResult = { ok: true; revision: string } | { ok: false; message: string; conflict?: boolean };
 
 /**
  * Save the submitted answers for one day. `submitted` maps field id to the raw form value;
@@ -133,7 +138,8 @@ export async function saveCheckIn(
   const changes: Array<{ field: CheckInField; answer: CheckInAnswer | null }> = [];
   for (const [fieldId, raw] of Object.entries(submitted)) {
     const field = byId.get(fieldId);
-    if (!field) return { ok: false, message: "A field changed since the form was opened. Reload and try again." };
+    if (!field)
+      return { ok: false, message: "A field changed since the form was opened. Reload and try again.", conflict: true };
     const parsed = parseCheckInAnswer(field, raw);
     if (parsed && "error" in parsed) return { ok: false, message: parsed.error };
     changes.push({ field, answer: parsed });
@@ -146,13 +152,13 @@ export async function saveCheckIn(
           "SELECT 1 FROM daily_check_ins WHERE user_id = $1 AND local_date = $2 AND updated_at::text = $3 FOR UPDATE",
           [owner, day, revision],
         );
-        if (!locked.rowCount) throw new Refusal("This check-in changed in another tab. Reload before editing.");
+        if (!locked.rowCount) throw new Refusal("This check-in changed in another tab. Reload before editing.", true);
       } else {
         const created = await client.query(
           "INSERT INTO daily_check_ins (user_id, local_date) VALUES ($1, $2) ON CONFLICT DO NOTHING",
           [owner, day],
         );
-        if (!created.rowCount) throw new Refusal("A check-in already exists for this day. Reload before editing.");
+        if (!created.rowCount) throw new Refusal("A check-in already exists for this day. Reload before editing.", true);
       }
 
       for (const { field, answer } of changes) {
@@ -206,7 +212,8 @@ export async function saveCheckIn(
       return { ok: true as const, revision: updated.rows[0].revision };
     });
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, message: error.message };
+    if (error instanceof Refusal)
+      return error.conflict ? { ok: false, message: error.message, conflict: true } : { ok: false, message: error.message };
     throw error;
   }
 }

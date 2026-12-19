@@ -46,7 +46,7 @@ export function median(values: number[]): number | null {
  * Median of the days in the `days` before the latest record. Needs at least
  * four recorded days so one or two entries don't pass for a baseline.
  */
-export function priorMedian(rows: DailyMetrics[], latest: DailyMetrics, key: MetricKey, days = 28): number | null {
+export function priorMedian(rows: DailyMetrics[], latest: Pick<DailyMetrics, "date">, key: MetricKey, days = 28): number | null {
   const end = dayNumber(latest.date);
   const values = rows.flatMap((row) => {
     const offset = end - dayNumber(row.date);
@@ -70,6 +70,33 @@ export function recentSeries(rows: DailyMetrics[], latest: DailyMetrics, key: Me
     const row = byDay.get(end - (days - 1 - i));
     return row ? valueOf(row, key) : null;
   });
+}
+
+export type ReadinessBand = {
+  tone: "good" | "steady" | "low" | "none";
+  headline: string;
+  detail: string;
+  /** Points above (positive) or below the 28-day median, or null without enough days. */
+  versusMedian: number | null;
+};
+
+/** Turns the readiness score into one line someone can take in at a glance. */
+export function readinessBand(rows: DailyMetrics[], latest: Pick<DailyMetrics, "date" | "readinessScore">): ReadinessBand {
+  const score = latest.readinessScore;
+  if (score === null) {
+    return { tone: "none", headline: "No readiness score today", detail: "Your other numbers for the day are below.", versusMedian: null };
+  }
+  const baseline = priorMedian(rows, latest, "readinessScore");
+  const diff = baseline === null ? null : Math.round(score - baseline);
+  const detail =
+    diff === null
+      ? "Not enough recent days to compare with your usual yet."
+      : diff === 0
+        ? "Right at your 28-day median."
+        : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? "point" : "points"} ${diff > 0 ? "above" : "below"} your 28-day median.`;
+  if (score >= 70) return { tone: "good", headline: "Ready to train", detail, versusMedian: diff };
+  if (score >= 50) return { tone: "steady", headline: "Take it steady", detail, versusMedian: diff };
+  return { tone: "low", headline: "Recovery day", detail, versusMedian: diff };
 }
 
 export type TrainingSession = { sport: Sport; name: string; minutes: number };

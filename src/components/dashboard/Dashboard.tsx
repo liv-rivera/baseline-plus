@@ -11,6 +11,7 @@ import {
   formatSigned,
   percentChange,
   priorMedian,
+  readinessBand,
   recentSessions,
   sportLabels,
   symptomText,
@@ -60,26 +61,7 @@ function readinessDescription(latest: DailyMetrics) {
   return "Recorded score";
 }
 
-type Band = { tone: "bandGood" | "bandSteady" | "bandLow" | "bandNone"; headline: string; detail: string };
-
-/** Turns the readiness score into one line someone can take in at a glance. */
-function readinessBand(rows: DailyMetrics[], latest: DailyMetrics): Band {
-  const score = latest.readinessScore;
-  if (score === null) {
-    return { tone: "bandNone", headline: "No readiness score today", detail: "Your other numbers for the day are below." };
-  }
-  const baseline = priorMedian(rows, latest, "readinessScore");
-  const diff = baseline === null ? null : Math.round(score - baseline);
-  const versus =
-    diff === null
-      ? "Not enough recent days to compare with your usual yet."
-      : diff === 0
-        ? "Right at your 28-day median."
-        : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? "point" : "points"} ${diff > 0 ? "above" : "below"} your 28-day median.`;
-  if (score >= 70) return { tone: "bandGood", headline: "Ready to train", detail: versus };
-  if (score >= 50) return { tone: "bandSteady", headline: "Take it steady", detail: versus };
-  return { tone: "bandLow", headline: "Recovery day", detail: versus };
-}
+const BAND_CLASS = { good: "bandGood", steady: "bandSteady", low: "bandLow", none: "bandNone" } as const;
 
 function Delta({ pct }: { pct: number | null }) {
   if (pct === null) return <p className={styles.deltaMuted}>Not enough days for a baseline</p>;
@@ -119,7 +101,7 @@ export function Dashboard({ metrics, averages, demo = false }: DashboardProps) {
 
   return (
     <div className={styles.dashboard}>
-      <section className={`${styles.hero} ${styles[band.tone]}`} aria-labelledby="readiness-title">
+      <section className={`${styles.hero} ${styles[BAND_CLASS[band.tone]]}`} aria-labelledby="readiness-title">
         <div className={styles.heroScore}>
           {latest.readinessScore !== null ? (
             <div className={styles.gauge}><ReadinessGauge score={latest.readinessScore} /></div>

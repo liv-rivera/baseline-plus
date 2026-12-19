@@ -1,0 +1,99 @@
+# Check-in and today API
+
+These routes are for the phone app. They return JSON and use the same sign-in as the website: the app sends the Better Auth session cookie, and every route only reads or changes the signed-in person's own records. The web journal still saves through its server actions, and both paths go through the same code in `src/lib/checkIns.ts`, so the rules are identical.
+
+Every response is marked `Cache-Control: private, no-store`. Errors come back as `{ "error": "message" }`, with a message that's fine to show to the person.
+
+| Status | Meaning |
+| --- | --- |
+| 401 | Not signed in, or the session expired |
+| 400 | Bad date or body, or an answer that fails validation (the message names the field) |
+| 409 | The day changed since it was read, or a field changed since the form was loaded. Read again and retry |
+| 415 | A write that wasn't sent as `application/json` |
+| 503 | The database couldn't be reached |
+
+Dates are always the person's local calendar date, `YYYY-MM-DD`.
+
+## GET /api/check-ins/settings
+
+What the app needs to draw the check-in form.
+
+```json
+{
+  "checkInTime": "evening",
+  "fluidUnit": "L",
+  "fields": [
+    { "id": "…", "label": "Energy", "kind": "score", "scoreLabels": ["…5 descriptions…"], "unit": null,
+      "position": 0, "systemKey": "energy", "preset": null, "promptMetrics": ["hrv"], "retired": false }
+  ],
+  "recentTags": ["travel"],
+  "faces": ["😞", "😐", "🙂", "😃"],
+  "limits": { "label": 40, "scoreLabel": 80, "unit": 12, "tags": 20, "tag": 30, "note": 240, "number": 999999.99 }
+}
+```
+
+`fields` lists the active fields in form order. Field kinds and the values they take:
+
+| kind | value |
+| --- | --- |
+| `score` | 1 to 5 |
+| `faces` | 1 to 4 (the four faces, in order) |
+| `yes_no` | `true` or `false` |
+| `number` | 0 to 999999.99, up to two decimals, in the field's `unit` |
+| `notes` | `{ "tags": ["…"], "note": "…" }` |
+
+## GET /api/check-ins/{date}
+
+```json
+{
+  "date": "2026-12-19",
+  "checkIn": { "date": "2026-12-19", "revision": "…", "answers": { "<field id>": { "kind": "score", "score": 3 } } },
+  "prompts": []
+}
+```
+
+`checkIn` is `null` when nothing has been saved for that day. `answers` can include fields that have since been hidden. `prompts` holds up to two questions linked to HRV, resting heart rate or sleep, only for today or yesterday, exactly like the web form (each has `fieldId`, `text` and the numbers behind the "Why?" details).
+
+## PUT /api/check-ins/{date}
+
+```json
+{ "answers": { "<field id>": 4, "<notes field id>": { "tags": ["travel"], "note": "Long day" } }, "revision": "…" }
+```
+
+- Leave `revision` out to create the day (201). To edit, send the `revision` from your last read (200). A missing or old revision on an existing day gets a 409, so an edit made somewhere else is never overwritten.
+- A field sent as `null` or `""` clears that answer. A field left out isn't touched.
+- At least one answer has to remain. To remove the whole day, use DELETE.
+- The response is `{ "date": "…", "revision": "…" }`. Keep the new revision for the next edit.
+
+## DELETE /api/check-ins/{date}?revision=…
+
+Removes the day's check-in and all its answers. Needs the current revision; answers 409 if the day changed or was already cleared.
+
+## GET /api/today?date=YYYY-MM-DD
+
+The summary for the app's today screen. Send the phone's local date; without it the server's UTC date is used, which can be a day off.
+
+```json
+{
+  "date": "2026-12-19",
+  "latestMetricsDate": "2026-12-18",
+  "metrics": { "steps": 8123, "moveCalories": 410, "restMinutes": 445, "breatheMinutes": 10, "readinessScore": 74, "source": "apple_health" },
+  "readiness": { "tone": "good", "headline": "Ready to train", "detail": "3 points above your 28-day median.", "versusMedian": 3, "score": 74 },
+  "vitals": {
+    "hrv": { "value": 48, "status": "usual", "low": 41, "high": 58 },
+    "restingHeartRate": { "value": 61, "status": "above", "low": 54, "high": 59 },
+    "sleepMinutes": null
+  },
+  "checkIn": { "date": "2026-12-19", "revision": "…", "answers": {}, "summary": "Energy 4/5 · Dizziness 2/5" },
+  "prompts": []
+}
+```
+
+- `metrics` is `null` when the day has no totals yet. `latestMetricsDate` says how recent the newest totals are.
+- `readiness` is the same line the dashboard shows at the top. `tone` is `good`, `steady`, `low` or `none` (no score that day).
+- Each vital is `null` when there's no reading for the day. `status` compares it with the middle 80% of the 28 days before (`low` to `high`), and is `unknown` with fewer than 14 days to compare against. Sleep is in minutes, from Apple Health.
+- Only records up to `date` count, so asking about an earlier day shows what that day looked like then.
+
+## Why the writes are safe from other websites
+
+The writes use PUT and DELETE with a JSON body. A browser won't send either to another site without a CORS preflight, and these routes never approve one, so a page elsewhere can't use someone's cookie to change their check-ins. The session cookie is also `SameSite=Lax`.
