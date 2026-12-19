@@ -1,0 +1,5 @@
+[{"summarizedActivitiesExport": [
+  {"activityId": 111, "name": "Evening Breathwork", "activityType": "breathwork", "startTimeLocal": 1795201200000, "startTimeGmt": 1795230000000, "duration": 600000.0},
+  {"activityId": 112, "name": "Morning Run", "activityType": "running", "startTimeLocal": 1795158000000, "duration": 2700000.0, "calories": 2100.0},
+  {"activityId": 113, "name": "Meditation", "activityType": {"typeKey": "meditation"}, "startTimeLocal": 1795202100000, "duration": 300000.0}
+]}]

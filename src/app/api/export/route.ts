@@ -38,7 +38,8 @@ export async function GET(request: Request) {
           soreness: "rating 1–5",
           check_in_answers:
             "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz)",
-          daily_readings: "hrv_sdnn in ms, resting_heart_rate in bpm (daily mean from Apple Health)",
+          daily_readings:
+            "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import",
         },
         date_convention: "Source local calendar date (YYYY-MM-DD)",
         ...rows[0],

@@ -6,6 +6,7 @@ const readDailyMetricsMock = vi.fn();
 const readMetricAveragesMock = vi.fn();
 const insertDailyMetricsMock = vi.fn();
 const insertNewDailyMetricsMock = vi.fn();
+const fillDailyMetricsMock = vi.fn();
 
 vi.mock("@/lib/auth-session", () => ({
   getRequestSession: (headers: Headers) => getRequestSessionMock(headers),
@@ -19,6 +20,7 @@ vi.mock("@/lib/metricsRepository", async () => {
     readMetricAverages: (...args: unknown[]) => readMetricAveragesMock(...args),
     insertDailyMetrics: (...args: unknown[]) => insertDailyMetricsMock(...args),
     insertNewDailyMetrics: (...args: unknown[]) => insertNewDailyMetricsMock(...args),
+    fillDailyMetrics: (...args: unknown[]) => fillDailyMetricsMock(...args),
   };
 });
 
@@ -51,6 +53,7 @@ beforeEach(() => {
   readMetricAveragesMock.mockReset();
   insertDailyMetricsMock.mockReset();
   insertNewDailyMetricsMock.mockReset();
+  fillDailyMetricsMock.mockReset();
 });
 
 describe("GET /api/metrics", () => {
@@ -253,8 +256,48 @@ describe("POST /api/metrics", () => {
     });
 
     it("rejects unknown sources", async () => {
-      const response = await POST(postRequest([{ ...appleHealthDay, source: "garmin" }]));
+      const response = await POST(postRequest([{ ...appleHealthDay, source: "fitbit" }]));
       expect(response.status).toBe(400);
+    });
+  });
+
+  describe("Garmin, Strava and Oura days", () => {
+    const stravaDay = {
+      date: "2026-11-18",
+      source: "strava",
+      steps: null,
+      moveCalories: 1167,
+      restMinutes: null,
+      breatheMinutes: null,
+      readinessScore: null,
+      activities: [
+        { id: "1", name: "Morning Run", durationMinutes: 50, calories: 712 },
+        { id: "2", name: "Late Spin", durationMinutes: 44, calories: 455 },
+      ],
+      stepActivities: [],
+      restPeriods: [],
+      breathworkSessions: [],
+    };
+
+    it.each(["garmin", "strava", "oura"])("accepts %s days with blank totals", async (source) => {
+      insertDailyMetricsMock.mockResolvedValueOnce(1);
+      expect((await POST(postRequest([{ ...stravaDay, source }]))).status).toBe(201);
+      expect(insertDailyMetricsMock).toHaveBeenCalledWith("user-1", [expect.objectContaining({ source, steps: null })]);
+    });
+
+    it("fills blanks on saved days when asked, and says which days were filled and which were left", async () => {
+      fillDailyMetricsMock.mockResolvedValueOnce({ inserted: 1, filledDates: ["2026-11-18"], skippedDates: ["2026-11-19"] });
+      const response = await POST(postRequest([stravaDay, { ...stravaDay, date: "2026-11-19" }, { ...stravaDay, date: "2026-11-20" }], "?existing=fill"));
+      expect(response.status).toBe(201);
+      await expect(response.json()).resolves.toEqual({ inserted: 1, filled: ["2026-11-18"], skipped: ["2026-11-19"] });
+      expect(fillDailyMetricsMock).toHaveBeenCalledWith("user-1", expect.arrayContaining([expect.objectContaining({ source: "strava" })]));
+      expect(insertNewDailyMetricsMock).not.toHaveBeenCalled();
+    });
+
+    it("still checks that workouts add up to Move", async () => {
+      const response = await POST(postRequest([{ ...stravaDay, moveCalories: 1000 }], "?existing=fill"));
+      expect(response.status).toBe(400);
+      expect(fillDailyMetricsMock).not.toHaveBeenCalled();
     });
   });
 });

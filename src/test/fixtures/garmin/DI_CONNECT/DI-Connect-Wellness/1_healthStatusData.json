@@ -1,0 +1,4 @@
+[
+  {"calendarDate": "2026-11-18", "metrics": [{"type": "HRV", "value": 61.0}, {"type": "HR", "value": 52}]},
+  {"calendarDate": "2026-11-21", "metrics": [{"type": "HRV", "value": 48.5}, {"type": "RESPIRATION", "value": 14.2}]}
+]

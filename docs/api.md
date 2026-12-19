@@ -91,7 +91,7 @@ The summary for the app's today screen. Send the phone's local date; without it 
 
 - `metrics` is `null` when the day has no totals yet. `latestMetricsDate` says how recent the newest totals are.
 - `readiness` is the same line the dashboard shows at the top. `tone` is `good`, `steady`, `low` or `none` (no score that day).
-- Each vital is `null` when there's no reading for the day. `status` compares it with the middle 80% of the 28 days before (`low` to `high`), and is `unknown` with fewer than 14 days to compare against. Sleep is in minutes, from Apple Health.
+- Each vital is `null` when there's no reading for the day. `status` compares it with the middle 80% of the 28 days before (`low` to `high`), and is `unknown` with fewer than 14 days to compare against. Sleep is in minutes, from Apple Health, Garmin or Oura. HRV is SDNN (Apple Health) or RMSSD (Garmin, Oura), whichever has more days in the window.
 - Only records up to `date` count, so asking about an earlier day shows what that day looked like then.
 
 ## Why the writes are safe from other websites
