@@ -157,8 +157,9 @@ export function Dashboard({ metrics, averages, demo = false }: DashboardProps) {
             </>
           );
           return href && !demo ? (
-            <Link key={key} href={href} className={`${styles.kpi} ${styles.kpiLink}`} aria-label={`${label}: ${format(value)}. View details`}>
+            <Link key={key} href={href} className={`${styles.kpi} ${styles.kpiLink}`}>
               {body}
+              <span className="visually-hidden">View {label.toLowerCase()} details</span>
             </Link>
           ) : (
             <div key={key} className={styles.kpi}>{body}</div>
@@ -214,7 +215,7 @@ export function Dashboard({ metrics, averages, demo = false }: DashboardProps) {
       <div>
         <section className={styles.panel} aria-labelledby="compare-title">
           <h2 id="compare-title">Comparisons</h2>
-          <div className={styles.tableWrap}>
+          <div className={styles.tableWrap} role="region" aria-label="Comparisons table" tabIndex={0}>
             <table className={styles.table}>
               <thead>
                 <tr>

@@ -159,6 +159,8 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   ).toBe(true);
   await page.goto("/demo");
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "Baseline+", exact: true }),
   ).toBeFocused();

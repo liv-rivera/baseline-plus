@@ -27,12 +27,16 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
 
   return (
     <div className={styles.shell}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <aside className={styles.sidebar}>
         <Link className={styles.brand} href={demo ? "/" : "/home"}>
           <span className={styles.mark} aria-hidden="true">B</span>
           Baseline+
         </Link>
-        <nav className={styles.nav} aria-label="Main">
+        {/* In the demo the items are plain text, so give the scrolling strip its own tab stop. */}
+        <nav className={styles.nav} aria-label="Main" tabIndex={demo ? 0 : undefined}>
           {navItems.map(({ href, label, icon: Icon }) => {
             const active = demo ? href === "/home" : isActive(pathname, href);
             const content = (
@@ -75,7 +79,9 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
         </div>
       </aside>
       <div className={styles.content}>
-        <main className={styles.main}>{children}</main>
+        <main id="main-content" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
         <SiteFooter variant="compact" className={styles.siteFooter} />
       </div>
     </div>
