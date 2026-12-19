@@ -102,6 +102,23 @@ describe("POST /api/metrics", () => {
     expect(insertDailyMetricsMock).not.toHaveBeenCalled();
   });
 
+  it("refuses a write sent from another site before reading the session", async () => {
+    const request = postRequest([validRecord]);
+    request.headers.set("Origin", "https://evil.example");
+    request.headers.set("Host", "localhost");
+    expect((await POST(request)).status).toBe(403);
+    expect(getRequestSessionMock).not.toHaveBeenCalled();
+    expect(insertDailyMetricsMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts a write from the app's own page", async () => {
+    insertDailyMetricsMock.mockResolvedValueOnce(1);
+    const request = postRequest([validRecord]);
+    request.headers.set("Origin", "http://localhost:3000");
+    request.headers.set("Sec-Fetch-Site", "same-origin");
+    expect((await POST(request)).status).toBe(201);
+  });
+
   it("requires a new preview if the active account changed", async () => {
     const request = postRequest([validRecord]);
     request.headers.set("X-Baseline-Preview-Owner", "other-user");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { DatabaseConfigurationError } from "@/lib/database";
 import { getRequestSession } from "@/lib/auth-session";
+import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 import { DuplicateMetricDateError, insertDailyMetrics, insertNewDailyMetrics, readDailyMetrics, readMetricAverages } from "@/lib/metricsRepository";
 import type { DailyMetrics } from "@/types/metrics";
 
@@ -170,6 +171,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   let session;
   try {
     session = await getRequestSession(request.headers);
