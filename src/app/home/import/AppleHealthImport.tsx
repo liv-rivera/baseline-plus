@@ -276,16 +276,16 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
               {pending ? "Adding…" : preview.newDays.length ? "Add days" : "Add heart readings"}
             </button>
           </div>
-          <div className={styles.tableWrap}>
+          <div className={styles.tableWrap} role="region" aria-label="Days to add" tabIndex={0}>
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Steps</th>
-                  <th>Move kcal</th>
-                  <th>Rest min</th>
-                  <th>Breathwork min</th>
-                  <th>From</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Steps</th>
+                  <th scope="col">Move kcal</th>
+                  <th scope="col">Rest min</th>
+                  <th scope="col">Breathwork min</th>
+                  <th scope="col">From</th>
                 </tr>
               </thead>
               <tbody>

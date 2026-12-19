@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRequestSession } from "@/lib/auth-session";
+import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 import { saveVitals, type DayVitals } from "@/lib/vitalsRepository";
 
 export const runtime = "nodejs";
@@ -36,6 +37,7 @@ function parse(payload: unknown): DayVitals[] | string {
 
 /** Saves Apple Health HRV and resting heart rate by day. Re-sending a day replaces it. */
 export async function POST(request: Request) {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   let session;
   try {
     session = await getRequestSession(request.headers);
