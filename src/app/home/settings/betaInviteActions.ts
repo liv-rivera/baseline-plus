@@ -37,7 +37,7 @@ export async function manageInvite(_: InviteState, form: FormData): Promise<Invi
     return { ok: false, message: "Only the owner account can manage invites." };
   const op = String(form.get("op"));
   const done = (message: string): InviteState => {
-    revalidatePath("/home/settings");
+    revalidatePath("/home/settings/invites");
     return { ok: true, message };
   };
   try {
