@@ -28,6 +28,7 @@ const migrationFiles = [
   "008_check_in_fields.sql",
   "009_beta_invites.sql",
   "010_check_in_faces_and_fluid_units.sql",
+  "011_auth_rate_limits.sql",
   "013_garmin_strava_oura_sources.sql",
 ];
 

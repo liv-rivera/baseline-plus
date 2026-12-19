@@ -37,6 +37,16 @@ it("passes the export source along and refuses unknown ones", async () => {
   expect(saveVitals).toHaveBeenCalledTimes(2);
 });
 
+it("refuses a write sent from another site", async () => {
+  const response = await post([{ date: "2026-11-01", hrv: 40, restingHeartRate: null }], {
+    Origin: "https://evil.example",
+    "Sec-Fetch-Site": "cross-site",
+  });
+  expect(response.status).toBe(403);
+  expect(session).not.toHaveBeenCalled();
+  expect(saveVitals).not.toHaveBeenCalled();
+});
+
 it("refuses signed-out requests and a changed account", async () => {
   session.mockResolvedValueOnce(null);
   expect((await post([{ date: "2026-11-01", hrv: 40, restingHeartRate: null }])).status).toBe(401);

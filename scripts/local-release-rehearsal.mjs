@@ -54,16 +54,40 @@ async function ready() {
 }
 const request = (route, options = {}) =>
   fetch(origin + route, { ...options, redirect: "manual" });
-const post = (route, body, cookie) =>
+const post = (route, body, cookie, headers = {}) =>
   request("/api/auth/" + route, {
     method: "POST",
     headers: {
       origin,
       "content-type": "application/json",
       ...(cookie && { cookie }),
+      ...headers,
     },
     body: JSON.stringify(body),
   });
+const postJson = (route, body, cookie, headers = {}) =>
+  request(route, {
+    method: "POST",
+    headers: {
+      origin,
+      "sec-fetch-site": "same-origin",
+      "content-type": "application/json",
+      cookie,
+      ...headers,
+    },
+    body: JSON.stringify(body),
+  });
+const day = (date, steps) => ({
+  date,
+  steps,
+  moveCalories: 0,
+  restMinutes: 0,
+  breatheMinutes: 0,
+  activities: [],
+  stepActivities: [],
+  restPeriods: [],
+  breathworkSessions: [],
+});
 async function login(fixture) {
   let result;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -72,12 +96,17 @@ async function login(fixture) {
       password: fixture.password,
     });
     if (result.status !== 429) break;
-    const seconds = Number(result.headers.get("retry-after")) || 10;
+    const seconds = Number(result.headers.get("x-retry-after")) || 10;
     await new Promise((resolve) =>
       setTimeout(resolve, Math.min(60, seconds + 1) * 1000),
     );
   }
   assert.equal(result.status, 200);
+  const sessionCookie = result.headers
+    .getSetCookie()
+    .find((value) => value.includes("session_token="));
+  assert.match(sessionCookie, /;\s*HttpOnly/i);
+  assert.match(sessionCookie, /;\s*SameSite=Lax/i);
   return result.headers
     .getSetCookie()
     .map((value) => value.split(";")[0])
@@ -145,17 +174,122 @@ try {
       .length,
     0,
   );
+  // Throttles: sign-in allows 3 tries per 10 s per client address, counted in
+  // the database so every server instance shares them.
+  const attempt = (ip) =>
+    post(
+      "sign-in/email",
+      { email: fixtures[0].email, password: "wrong-" + randomUUID() },
+      undefined,
+      { "x-forwarded-for": ip },
+    );
+  for (let i = 0; i < 3; i++)
+    assert.equal((await attempt("203.0.113.7")).status, 401);
+  const throttled = await attempt("203.0.113.7");
+  assert.equal(throttled.status, 429);
+  assert(Number(throttled.headers.get("x-retry-after")) > 0);
+  assert.equal((await attempt("203.0.113.8")).status, 401);
+  assert(
+    (await db.query("SELECT 1 FROM auth_rate_limits WHERE key LIKE '203.0.113.7|%'"))
+      .rows.length > 0,
+  );
+
+  // Trusted origins: auth rejects redirects to other sites.
+  const offsite = await post(
+    "sign-in/email",
+    {
+      email: fixtures[0].email,
+      password: fixtures[0].password,
+      callbackURL: "https://evil.example/home",
+    },
+    undefined,
+    { "x-forwarded-for": "203.0.113.9" },
+  );
+  assert.equal(offsite.status, 403);
+
   for (const fixture of fixtures) {
     let cookie = await login(fixture);
-    const response = await request(
-      "/api/metrics?userId=" +
-        fixtures.find((value) => value.id !== fixture.id).id,
-      { headers: { cookie } },
+    const other = fixtures.find((value) => value.id !== fixture.id);
+
+    // Sessions last 7 days (the cookie flags are checked in login()).
+    const [session] = (
+      await db.query(
+        "SELECT expires_at FROM user_sessions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1",
+        [fixture.id],
+      )
+    ).rows;
+    const days = (new Date(session.expires_at) - Date.now()) / 86_400_000;
+    assert(days > 6.9 && days <= 7, "sessions last 7 days");
+
+    // Account-scoped writes: an import lands only in the signed-in account,
+    // even when the body or headers name the other account.
+    assert.equal(
+      (
+        await postJson("/api/metrics", [{ ...day("2026-11-02", fixture.steps + 1), userId: other.id }], cookie)
+      ).status,
+      201,
     );
+    assert.equal(
+      (
+        await postJson("/api/metrics", [day("2026-11-03", 5)], cookie, {
+          "x-baseline-preview-owner": other.id,
+        })
+      ).status,
+      409,
+    );
+    assert.equal(
+      (
+        await postJson(
+          "/api/vitals",
+          [{ date: "2026-11-02", hrv: 50, restingHeartRate: 55 }],
+          cookie,
+        )
+      ).status,
+      201,
+    );
+    // Writes from another site are refused even with a valid session cookie.
+    for (const route of ["/api/metrics", "/api/vitals"])
+      assert.equal(
+        (
+          await postJson(route, [day("2026-11-04", 1)], cookie, {
+            origin: "https://evil.example",
+            "sec-fetch-site": "cross-site",
+          })
+        ).status,
+        403,
+      );
+    assert.equal(
+      (await post("sign-out", {}, cookie, { origin: "https://evil.example" }))
+        .status,
+      403,
+    );
+    assert.equal(
+      (await request("/api/metrics", { headers: { cookie } })).status,
+      200,
+      "a refused cross-site sign-out leaves the session alone",
+    );
+
+    const response = await request("/api/metrics?userId=" + other.id, {
+      headers: { cookie },
+    });
     assert.equal(response.status, 200);
     const records = (await response.json()).metrics;
-    assert.equal(records.length, 1);
-    assert.equal(records[0].steps, fixture.steps);
+    assert.deepEqual(
+      records.map((record) => [record.date, record.steps]).sort(),
+      [
+        ["2026-11-01", fixture.steps],
+        ["2026-11-02", fixture.steps + 1],
+      ],
+    );
+    assert.deepEqual(
+      (
+        await db.query(
+          "SELECT DISTINCT user_id FROM daily_metric_aggregates WHERE local_date='2026-11-02' AND user_id=$1",
+          [fixture.id],
+        )
+      ).rows.map((row) => row.user_id),
+      [fixture.id],
+    );
     assert.equal((await request("/home", { headers: { cookie } })).status, 200);
     // Phone app API (T275): read the form, save a day, read it back and see it in today's summary.
     const api = (route, options = {}) =>
@@ -169,9 +303,9 @@ try {
     });
     assert.equal(saved.status, 201);
     const { revision } = await saved.json();
-    const day = await (await api("/api/check-ins/2026-11-01")).json();
-    assert.equal(day.checkIn.revision, revision);
-    assert.equal(day.checkIn.answers[energy.id].score, fixture.steps / 10);
+    const savedDay = await (await api("/api/check-ins/2026-11-01")).json();
+    assert.equal(savedDay.checkIn.revision, revision);
+    assert.equal(savedDay.checkIn.answers[energy.id].score, fixture.steps / 10);
     const today = await (await api("/api/today?date=2026-11-01")).json();
     assert.equal(today.metrics.steps, fixture.steps);
     assert.equal(today.checkIn.summary, `Energy ${fixture.steps / 10}/5`);
@@ -193,7 +327,7 @@ try {
     );
   }
   console.log(
-    "PASS local production build, loopback PGlite database, two-account isolation, the check-in API, expired sessions, sign-out and closed registration.",
+    "PASS local production build, loopback PGlite database, two-account isolation, account-scoped writes, cross-site refusals, trusted callback URLs, database-backed sign-in throttles, 7-day sessions, the check-in API, expired sessions, sign-out and closed registration.",
   );
 } finally {
   if (app && app.exitCode === null)

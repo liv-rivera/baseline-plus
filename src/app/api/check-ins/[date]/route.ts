@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { apiError, isJsonRequest, ok, requireOwner, unavailable } from "@/lib/apiSession";
+import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 import { clearCheckIn, listCheckInFields, readCheckIn, saveCheckIn } from "@/lib/checkIns";
 import { buildPrompts, isPromptDate } from "@/lib/checkInPrompts";
 import { validDay } from "@/lib/journal";
@@ -45,6 +46,7 @@ export async function GET(request: Request, context: Context) {
  * clears that answer, and a field left out is not touched (same rules as the web form).
  */
 export async function PUT(request: Request, context: Context) {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   const target = await ownerAndDay(request, context);
   if (target instanceof Response) return target;
   const { owner, date } = target;
@@ -77,6 +79,7 @@ export async function PUT(request: Request, context: Context) {
 
 /** Remove a day's check-in. Needs `?revision=` from the last read, so an edit made elsewhere isn't lost. */
 export async function DELETE(request: Request, context: Context) {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   const target = await ownerAndDay(request, context);
   if (target instanceof Response) return target;
   const { owner, date } = target;

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRequestSession } from "@/lib/auth-session";
+import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 import { saveVitals, type DayVitals, type VitalsSource } from "@/lib/vitalsRepository";
 
 export const runtime = "nodejs";
@@ -41,6 +42,7 @@ const SOURCES: VitalsSource[] = ["apple_health", "garmin", "oura"];
  * export (apple_health when left out). Re-sending a day replaces it.
  */
 export async function POST(request: Request) {
+  if (isCrossSiteRequest(request)) return crossSiteResponse();
   let session;
   try {
     session = await getRequestSession(request.headers);
