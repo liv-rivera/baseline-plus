@@ -1,3 +1,5 @@
+import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
+
 /**
  * Refuses browser requests sent from another site to the app's own write routes.
  *
@@ -8,8 +10,7 @@
  * cookies by accident, so they fall through to the normal sign-in check.
  */
 export function appOrigins(env: Record<string, string | undefined> = process.env): string[] {
-  const configured = env.BETTER_AUTH_URL ?? env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  return [new URL(configured).origin];
+  return [...new Set([new URL(appBaseUrl(env) ?? "http://localhost:3000").origin, ...previewOrigins(env)])];
 }
 
 export function isCrossSiteRequest(request: Request, trusted: string[] = appOrigins()): boolean {
