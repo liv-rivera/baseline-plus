@@ -5,6 +5,11 @@ import { Resend } from "resend";
 
 import { composeAccountEmail, type AccountEmailAction } from "@/lib/emailTemplates";
 
+/** Named so server logs can say an email failed without printing its message or recipient. */
+export class AccountEmailError extends Error {
+  name = "AccountEmailError";
+}
+
 function gmailCredentials() {
   const user = process.env.GMAIL_USER?.trim();
   // Google shows app passwords in groups of four; the spaces aren't part of it.
@@ -42,14 +47,14 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
         Attachments: images.map((image) => ({ Content: image.base64, Filename: image.filename, ContentID: image.contentId })),
       }),
     });
-    if (!response.ok) throw new Error("Local account email delivery failed.");
+    if (!response.ok) throw new AccountEmailError("Local account email delivery failed.");
     return;
   }
 
   if (transport === "gmail") {
     // A dedicated Gmail account sending through Gmail's own SMTP server with an app password.
     const credentials = gmailCredentials();
-    if (!credentials) throw new Error("Account email delivery is unavailable.");
+    if (!credentials) throw new AccountEmailError("Account email delivery is unavailable.");
     const mailer = nodemailer.createTransport({ service: "gmail", auth: credentials });
     try {
       await mailer.sendMail({
@@ -66,7 +71,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
         })),
       });
     } catch {
-      throw new Error("Account email delivery failed.");
+      throw new AccountEmailError("Account email delivery failed.");
     }
     return;
   }
@@ -74,7 +79,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (transport !== "resend" || !apiKey || !from) {
-    throw new Error("Account email delivery is unavailable.");
+    throw new AccountEmailError("Account email delivery is unavailable.");
   }
   const { error } = await new Resend(apiKey).emails.send({
     from,
@@ -89,5 +94,5 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
       contentId: image.contentId,
     })),
   });
-  if (error) throw new Error("Account email delivery failed.");
+  if (error) throw new AccountEmailError("Account email delivery failed.");
 }
