@@ -81,6 +81,25 @@ jobs:
       - run: npm ci
       - run: npm run test:integration
 
+  mobile:
+    name: Mobile app (lint + type check)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx expo lint
+      - run: npx tsc --noEmit
+      - name: Bundle iOS and Android JavaScript
+        run: npx expo export --platform ios --platform android --output-dir /tmp/expo-export
+
   build:
     name: Build
     runs-on: ubuntu-latest
@@ -97,6 +116,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+  health-logs:
+    name: Health check and redacted logs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:health-logs
 
   private-rehearsal:
     name: Private account rehearsal

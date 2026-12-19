@@ -1412,4 +1412,82 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     await pool.query("DELETE FROM users WHERE id=$1", [userId]);
     expect((await pool.query("SELECT count(*)::int AS n FROM profile_photos WHERE user_id=$1", [userId])).rows[0].n).toBe(0);
   });
+
+  describe("phone app API (T275)", () => {
+    it("marks stale saves as conflicts so the API can answer 409", async () => {
+      const { listCheckInFields, saveCheckIn } = await import("./checkIns");
+      const [energy] = await listCheckInFields(userId);
+      const first = await saveCheckIn(userId, "2026-11-25", { [energy.id]: 3 });
+      expect(first).toMatchObject({ ok: true });
+      expect(await saveCheckIn(userId, "2026-11-25", { [energy.id]: 4 })).toMatchObject({ ok: false, conflict: true });
+      expect(await saveCheckIn(userId, "2026-11-25", { [energy.id]: 4 }, "2000-01-01")).toMatchObject({ conflict: true });
+      expect(await saveCheckIn(userId, "2026-11-25", { [energy.id]: 9 }, first.ok ? first.revision : "")).toEqual({
+        ok: false,
+        message: expect.stringMatching(/1 to 5/),
+      });
+      // JSON values (numbers, booleans) save the same as form strings.
+      const fields = await listCheckInFields(userId);
+      const notes = fields.find((f) => f.systemKey === "notes")!;
+      expect(
+        await saveCheckIn(userId, "2026-11-25", { [energy.id]: 4, [notes.id]: { tags: ["travel"], note: "Flight" } }, first.ok ? first.revision : ""),
+      ).toMatchObject({ ok: true });
+    });
+
+    it("builds today's summary from the owner's own records only", async () => {
+      const { insertDailyMetrics } = await import("./metricsRepository");
+      const { saveVitals } = await import("./vitalsRepository");
+      const { listCheckInFields, saveCheckIn } = await import("./checkIns");
+      const { readTodaySummary } = await import("./todaySummary");
+      const today = "2026-12-10";
+      const days = Array.from({ length: 21 }, (_, i) => {
+        const d = new Date(Date.UTC(2026, 10, 20 + i));
+        return d.toISOString().slice(0, 10);
+      });
+      expect(days.at(-1)).toBe(today);
+      await insertDailyMetrics(
+        userId,
+        days.map((date, i) => makeMetric(date, { readinessScore: date === today ? 82 : 70 + (i % 3) })),
+      );
+      await saveVitals(
+        userId,
+        days.map((date) => ({ date, hrv: date === today ? 20 : 50 + (date.charCodeAt(9) % 5), restingHeartRate: 60 })),
+      );
+      const [energy] = await listCheckInFields(userId);
+      await saveCheckIn(userId, today, { [energy.id]: 2 });
+
+      const other = randomUUID();
+      await pool.query("INSERT INTO users (id, email, display_name) VALUES ($1, $2, 'Other')", [other, `${other}@example.com`]);
+      await insertDailyMetrics(other, [makeMetric("2026-12-11", { readinessScore: 10 })]);
+
+      const summary = await readTodaySummary(userId, today, new Date(`${today}T20:00:00Z`));
+      expect(summary).toMatchObject({
+        date: today,
+        latestMetricsDate: today,
+        metrics: { steps: 1000, readinessScore: 82 },
+        readiness: { tone: "good", headline: "Ready to train", score: 82, versusMedian: 11 },
+        vitals: {
+          hrv: { value: 20, status: "below" },
+          restingHeartRate: { value: 60, status: "usual" },
+          sleepMinutes: null,
+        },
+        checkIn: { date: today, summary: "Energy 2/5", answers: { [energy.id]: { kind: "score", score: 2 } } },
+      });
+      expect(summary.prompts).toEqual([
+        expect.objectContaining({ metric: "hrv", direction: "below", fieldId: energy.id }),
+      ]);
+
+      // An earlier day ignores later records, and a day with nothing saved still answers.
+      const earlier = await readTodaySummary(userId, "2026-12-01", new Date(`${today}T20:00:00Z`));
+      expect(earlier).toMatchObject({ metrics: { readinessScore: expect.any(Number) }, checkIn: null, prompts: [] });
+      const empty = await readTodaySummary(other, "2026-12-12", new Date("2026-12-12T08:00:00Z"));
+      expect(empty).toMatchObject({
+        latestMetricsDate: "2026-12-11",
+        metrics: null,
+        readiness: { tone: "none", score: null },
+        vitals: { hrv: null, restingHeartRate: null, sleepMinutes: null },
+        checkIn: null,
+        prompts: [],
+      });
+    });
+  });
 });
