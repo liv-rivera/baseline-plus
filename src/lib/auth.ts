@@ -6,10 +6,12 @@ import {
   APIError,
   createAuthMiddleware,
   getAuthoritativeSessionFromCtx,
+  isAPIError,
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
+import { logAuthEvent } from "@/lib/serverLog";
 
 const configuredBaseURL =
   process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL;
@@ -30,6 +32,20 @@ export const auth = betterAuth({
   baseURL,
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
+  // Keep error objects (stacks, database host, request emails) out of the logs.
+  logger: { log: logAuthEvent },
+  onAPIError: {
+    // Without this, Better Auth's router prints unexpected errors whole (stack,
+    // database host). Log the error's type only and answer with a plain 500.
+    onError(error) {
+      if (isAPIError(error)) {
+        if (error.status === "INTERNAL_SERVER_ERROR") logAuthEvent("error", "INTERNAL_SERVER_ERROR", error);
+        return;
+      }
+      logAuthEvent("error", "Unexpected error in an auth request", error);
+      throw new APIError("INTERNAL_SERVER_ERROR", { message: "Something went wrong. Please try again." });
+    },
+  },
   socialProviders:
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? {

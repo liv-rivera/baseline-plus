@@ -61,7 +61,7 @@ Since then: Settings > Delete all data (PR 13) removes every saved day, activity
 | Ratings and private notes | Retained until the check-in or account is removed | Removal is scoped to the authenticated account and date. Notes are included only in its authorized export and journal. |
 | Sessions | Access ends at expires_at, sign-out, password reset or account deletion | Expiration is enforced on reads. Timed physical purging is currently owner-managed. A recovered database clears every restored session before access resumes. |
 | Verification and OAuth state rows | Access is limited by the stored expiry or token expiry | Reset tokens are single-use, and account deletion clears its reset-token rows. Expired rows can remain physically stored until maintenance or a disposable database reset. A recovered database clears outstanding verification rows before access resumes. |
-| Operational output | The app creates no persistent log files or analytics store | Exclude request bodies, credentials, cookies, action URLs, notes and metric values. Hosted CI captures synthetic test output under repository log retention. The existing coverage artifact expires after 14 days. Review hosted log retention before using real-data operational logs. |
+| Operational output | The app creates no persistent log files or analytics store | Exclude request bodies, credentials, cookies, action URLs, notes and metric values. Hosted CI captures synthetic test output under repository log retention. The existing coverage artifact expires after 14 days. Vercel Hobby keeps runtime logs for one hour (T088). `npm run test:health-logs` checks the server output for leaks. |
 | Rehearsal snapshots | Synthetic data only, in a run-specific temporary directory | The runner deletes its snapshots and generated databases in cleanup. Restore into an isolated target, reconcile deletions after the snapshot, clear recovered authentication state, then verify the retained account before exposing access. |
 | Owner downloads | Controlled by the owner after download | Account deletion cannot remove copies already downloaded outside the app. |
 
@@ -76,3 +76,11 @@ Run npm run test:local-release to build and run the production-mode app on 127.0
 The Mac execution sandbox rejects native PostgreSQL shared-memory creation. PGlite provides a PostgreSQL WASM development backend for this local check. It is a single-connection fixture environment with DATABASE_POOL_MAX=1 and is a development dependency. The standard private account rehearsal continues to use PostgreSQL 16 in CI for migrations, concurrent writes, browser intake, backups, deletion reconciliation and rollback. This records the local release check’s limits and keeps the existing database integration coverage.
 
 The fixture backend follows the [PGlite socket documentation](https://pglite.dev/docs/pglite-socket).
+
+## T088 Health check and redacted logs
+
+`GET /api/health` answers 200 `{"status":"ok"}` when the app can reach its database and 503 when it can't, with no account data and no caching. `npm run test:health-logs` runs the local production build against a disposable PGlite database, exercises the error paths with the database up and down, and fails if the server output contains fixture emails, passwords, cookies, auth tokens, email links, notes, metric values, secrets, stack traces or uncaught errors.
+
+The first run found three things, all fixed: Better Auth printed whole error objects with stacks and the database host, its router printed unexpected errors with `# SERVER_ERROR`, and a dropped idle database connection became an uncaught exception that dumped the pg client. Better Auth now logs through `logAuthEvent` (message plus error type and code only), unexpected auth errors become a plain 500, and the pool has an error listener. No private values were found in any run. The live Vercel logs for the hour checked on 19 Dec 2026 held three lines, none with account data.
+
+The owner recovery steps are in [When the site is down](when-the-site-is-down.md).

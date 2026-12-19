@@ -30,6 +30,7 @@
     "db:migrate:check-in-faces": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/010_check_in_faces_and_fluid_units.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
+    "test:health-logs": "node scripts/health-and-logs-check.mjs",
     "email:art": "node scripts/render-email-art.mjs",
     "email:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/preview-emails.ts"
   },
