@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
 import {
   APIError,
   createAuthMiddleware,
@@ -9,6 +10,7 @@ import {
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
 import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
+import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
 
@@ -25,14 +27,14 @@ if (process.env.NODE_ENV === "production" && !configuredBaseURL) {
   throw new Error("BETTER_AUTH_URL must be configured in production.");
 }
 
-/** The only origin allowed to send cookie-carrying auth requests (sign-out, link Google, delete account). */
-export const appOrigin = new URL(baseURL).origin;
-
 export const auth = betterAuth({
   appName: "Baseline",
   baseURL,
-  // Previews also answer on their per-deployment address.
-  trustedOrigins: [appOrigin, ...previewOrigins()],
+  // The web app, the phone app's baselineplus:// scheme (see authOrigins.ts),
+  // and on previews their per-deployment addresses.
+  trustedOrigins: [...authTrustedOrigins(baseURL), ...previewOrigins()],
+  // Lets the Expo app sign in with email and password and keep its session.
+  plugins: [expo()],
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
   socialProviders:

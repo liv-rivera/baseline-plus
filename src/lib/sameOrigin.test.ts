@@ -7,12 +7,13 @@ const req = (headers: Record<string, string>) =>
 
 describe("appOrigins", () => {
   it("uses BETTER_AUTH_URL, then NEXT_PUBLIC_APP_URL, then localhost", () => {
-    expect(appOrigins({ BETTER_AUTH_URL: "https://baselineplus.app/" })).toEqual(["https://baselineplus.app"]);
-    expect(appOrigins({ NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3317" })).toEqual(["http://127.0.0.1:3317"]);
-    expect(appOrigins({})).toEqual(["http://localhost:3000"]);
+    expect(appOrigins({ BETTER_AUTH_URL: "https://baselineplus.app/" })).toEqual(["https://baselineplus.app", "baselineplus://"]);
+    expect(appOrigins({ NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3317" })).toEqual(["http://127.0.0.1:3317", "baselineplus://"]);
+    expect(appOrigins({})).toEqual(["http://localhost:3000", "baselineplus://"]);
     expect(appOrigins({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "b.vercel.app", VERCEL_URL: "d.vercel.app" })).toEqual([
       "https://b.vercel.app",
       "https://d.vercel.app",
+      "baselineplus://",
     ]);
   });
 });

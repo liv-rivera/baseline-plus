@@ -11,9 +11,9 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 
 ## Trusted origins
 
-- Better Auth trusts only the origin of `BETTER_AUTH_URL`. Auth requests that carry cookies, such as sign-out, must come from that origin, and `callbackURL` values must point to it or be relative. **Tested:** a cross-site sign-out returns 403 and leaves the session alone, and a sign-in with an off-site `callbackURL` returns 403.
+- Better Auth trusts the origin of `BETTER_AUTH_URL`, the phone app's `baselineplus://` scheme, and on Vercel previews their own addresses (`src/lib/authOrigins.ts`, `src/lib/appUrl.ts`). Auth requests that carry cookies, such as sign-out, must come from that origin, and `callbackURL` values must point to it or be relative. **Tested:** a cross-site sign-out returns 403 and leaves the session alone, and a sign-in with an off-site `callbackURL` returns 403.
 - Server actions (journal, check-ins, settings, invites) use Next.js's own check: the `Origin` must match the `Host`, or the action is refused.
-- `POST /api/metrics` and `POST /api/vitals` now refuse requests that the browser marks as cross-site, or whose `Origin` is neither the app's nor the requested host's. That check runs before the session is read (`src/lib/sameOrigin.ts`). **Tested:** 403 with a valid session cookie.
+- `POST /api/metrics` and `POST /api/vitals` now refuse requests that the browser marks as cross-site, or whose `Origin` is none of those trusted origins and not the requested host. Requests from the phone app send no `Origin`, so they go straight to the sign-in check. That check runs before the session is read (`src/lib/sameOrigin.ts`). **Tested:** 403 with a valid session cookie.
 
 ## Throttles
 

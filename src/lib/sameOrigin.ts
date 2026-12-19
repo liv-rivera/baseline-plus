@@ -1,4 +1,5 @@
 import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
+import { APP_SCHEME } from "@/lib/authOrigins";
 
 /**
  * Refuses browser requests sent from another site to the app's own write routes.
@@ -10,7 +11,14 @@ import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
  * cookies by accident, so they fall through to the normal sign-in check.
  */
 export function appOrigins(env: Record<string, string | undefined> = process.env): string[] {
-  return [...new Set([new URL(appBaseUrl(env) ?? "http://localhost:3000").origin, ...previewOrigins(env)])];
+  return [
+    ...new Set([
+      new URL(appBaseUrl(env) ?? "http://localhost:3000").origin,
+      ...previewOrigins(env),
+      // The phone app, if its requests ever carry an Origin.
+      `${APP_SCHEME}://`,
+    ]),
+  ];
 }
 
 export function isCrossSiteRequest(request: Request, trusted: string[] = appOrigins()): boolean {
