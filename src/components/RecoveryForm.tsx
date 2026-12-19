@@ -68,7 +68,7 @@ export function RecoveryForm({
       : `If an account uses ${sentTo}, a reset link is on its way. It works once, for 30 minutes.`;
 
   return (
-    <section className={styles.panel} aria-labelledby="recover-title">
+    <section className={`${styles.panel} ${styles.centered}`} aria-labelledby="recover-title">
       <div className={styles.heading}>
         <p className={styles.eyebrow}>{verify ? "VERIFY YOUR EMAIL" : "ACCOUNT RECOVERY"}</p>
         <h1 id="recover-title">{title}</h1>

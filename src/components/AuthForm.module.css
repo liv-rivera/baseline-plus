@@ -323,3 +323,21 @@
 .panel > .heading:first-child {
   margin-top: 0;
 }
+
+/* Recovery and resend-verification pages: a single card in the middle of the page,
+   so its heading, messages and links sit centred too. Form fields stay left-aligned. */
+.centered {
+  text-align: center;
+}
+
+.centered .heading {
+  margin-top: 4px;
+}
+
+.centered .field {
+  text-align: left;
+}
+
+.centered .links {
+  justify-content: center;
+}
