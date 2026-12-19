@@ -16,8 +16,8 @@ it("links to About, Privacy, Terms and the contact address", () => {
 
 it.each([
   ["About", About, "About Baseline+"],
-  ["Privacy", Privacy, "Privacy policy"],
-  ["Terms", Terms, "Terms of use"],
+  ["Privacy", Privacy, "Privacy Policy"],
+  ["Terms", Terms, "Terms of Use"],
 ])("renders the %s page with the footer", (_name, Page, title) => {
   render(<Page />);
   expect(screen.getByRole("heading", { level: 1, name: title })).toBeInTheDocument();

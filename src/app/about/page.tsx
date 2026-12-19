@@ -35,7 +35,7 @@ export default function About() {
       <h2>Get in touch</h2>
       <p>
         Questions, ideas or bug reports are welcome at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You can
-        also read how your data is handled in the <Link href="/privacy">privacy policy</Link>.
+        also read how your data is handled in our <Link href="/privacy">Privacy Policy</Link>.
       </p>
     </LegalPage>
   );

@@ -3,89 +3,119 @@ import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
 import { CONTACT_EMAIL } from "@/components/SiteFooter";
 
-export const metadata: Metadata = { title: "Terms · Baseline+" };
+export const metadata: Metadata = { title: "Terms of Use · Baseline+" };
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 export default function Terms() {
   return (
     <LegalPage
-      title="Terms of use"
+      title="Terms of Use"
       updated="19 December 2026"
       intro={
         <p>
-          These are the ground rules for using Baseline+ during the beta. They&apos;re written to be read, not
-          skimmed past. If anything is unclear, email {mail}.
+          Please read these Terms carefully. They include important information about your use of Baseline+,
+          including that the Service does not provide medical advice.
         </p>
       }
     >
-      <h2>The basics</h2>
+      <h2>1. Agreement to these Terms</h2>
       <p>
-        By creating an account or using Baseline+, you agree to these terms and to the{" "}
-        <Link href="/privacy">privacy policy</Link>. Baseline+ is run by one person (&quot;I&quot; or &quot;me&quot;
-        below). You need to be at least 18 to use it.
+        These Terms of Use (&quot;Terms&quot;) govern your access to and use of the Baseline+ website, web app and
+        related services (the &quot;Service&quot;), provided by Baseline+ (&quot;Baseline+&quot;, &quot;we&quot;,
+        &quot;us&quot; or &quot;our&quot;). By creating an account or using the Service, you agree to these Terms and
+        to our <Link href="/privacy">Privacy Policy</Link>. If you do not agree, do not use the Service.
       </p>
 
-      <h2>Not medical advice</h2>
+      <h2>2. Eligibility</h2>
+      <p>You must be at least 18 years old to use the Service.</p>
+
+      <h2>3. Not medical advice</h2>
       <p>
-        Baseline+ shows patterns in the data you give it. It isn&apos;t a medical device, it doesn&apos;t diagnose or
-        treat anything, and nothing in it is medical advice. Readiness scores, prompts and charts can be wrong, and
-        they don&apos;t know your full situation. Talk to your doctor or care team before changing your training,
-        medication or treatment, and get help right away if you feel unwell. Don&apos;t rely on Baseline+ in an
-        emergency.
+        The Service displays information and patterns based on data you provide. It is not a medical device and does
+        not diagnose, treat, cure or prevent any disease or condition. Nothing in the Service constitutes medical
+        advice, and readiness scores, prompts and charts may be inaccurate or incomplete. Always consult a qualified
+        healthcare professional before making decisions about your training, medication or treatment. Do not use the
+        Service in an emergency. If you think you may have a medical emergency, call your local emergency number
+        immediately.
       </p>
 
-      <h2>It&apos;s a beta</h2>
+      <h2>4. Beta service</h2>
       <p>
-        Baseline+ is free during the beta and still changing. Features may move, break or go away, and there may be
-        downtime. I do my best to keep your data safe, but please keep your own copy of anything important with{" "}
-        <strong>Settings &gt; Your data &gt; Download my records</strong>.
+        The Service is currently offered as a beta. Features may change, be interrupted or be discontinued, and the
+        Service may contain errors. We recommend that you regularly export a copy of your data using{" "}
+        <strong>Settings &gt; Your data &gt; Download my records</strong>. The Service is currently provided free of
+        charge. We will give you notice before introducing any fees.
       </p>
 
-      <h2>Your account</h2>
+      <h2>5. Your account</h2>
+      <p>
+        You are responsible for providing accurate account information, keeping your password confidential, and all
+        activity that occurs under your account. Each account is for one individual, and invitations are personal and
+        may not be transferred. Notify us promptly at {mail} if you suspect unauthorized access to your account.
+      </p>
+
+      <h2>6. Your content</h2>
+      <p>
+        You retain all rights to the data and content you submit to the Service (&quot;Your Content&quot;). You grant
+        us a limited, non-exclusive license to host, store, process and display Your Content solely to provide the
+        Service to you, as described in our Privacy Policy. This license ends when Your Content is deleted from the
+        Service. You represent that you have the right to submit Your Content.
+      </p>
+
+      <h2>7. Acceptable use</h2>
+      <p>You agree not to:</p>
       <ul>
-        <li>Use your own email address and keep your password to yourself.</li>
-        <li>One account per person. Invites are personal, so please don&apos;t pass yours on.</li>
-        <li>Let me know at {mail} if you think someone else has got into your account.</li>
+        <li>access or attempt to access another user&apos;s account or data;</li>
+        <li>interfere with, disrupt, overload or attack the Service or its infrastructure;</li>
+        <li>scrape, copy, reverse-engineer or decompile the Service, except as permitted by law;</li>
+        <li>use the Service for any unlawful purpose or in violation of these Terms; or</li>
+        <li>upload content that you do not have the right to share.</li>
       </ul>
-
-      <h2>Your data stays yours</h2>
       <p>
-        You own everything you put into Baseline+. You give me permission to store and process it only so the app can
-        work for you, as the privacy policy explains. You can download or delete it at any time.
+        If you discover a security vulnerability, please report it to {mail} and do not test or exploit it further.
       </p>
 
-      <h2>Fair use</h2>
-      <p>Please don&apos;t:</p>
-      <ul>
-        <li>try to get into other people&apos;s accounts or data;</li>
-        <li>attack, overload, scrape or reverse-engineer the service;</li>
-        <li>upload anything that isn&apos;t yours to upload, or use Baseline+ for anything illegal.</li>
-      </ul>
-      <p>If you find a security problem, please email {mail} instead of testing it further. Thank you.</p>
-
-      <h2>Ending things</h2>
+      <h2>8. Our intellectual property</h2>
       <p>
-        You can delete your account whenever you want, from Settings. I may suspend or close an account that breaks
-        these terms. If the beta ends or Baseline+ shuts down, I&apos;ll give you at least 30 days&apos; notice by
-        email so you can download your records first.
+        The Service, including its software, design and branding, is owned by Baseline+ and its licensors. Except for
+        the limited right to use the Service under these Terms, no rights are granted to you.
       </p>
 
-      <h2>Limits</h2>
+      <h2>9. Suspension and termination</h2>
       <p>
-        Baseline+ is provided as it is, without promises that it will always be available, accurate or fit for a
-        particular purpose. As far as the law allows, I&apos;m not liable for indirect losses or for decisions made
-        based on what the app shows. Nothing in these terms takes away rights you have under the law where you live.
+        You may stop using the Service and delete your account at any time from Settings. We may suspend or terminate
+        your access if you violate these Terms or if necessary to protect the Service or other users. If we decide to
+        discontinue the Service, we will give you at least 30 days&apos; notice by email so that you can export your
+        data.
       </p>
 
-      <h2>Changes</h2>
+      <h2>10. Disclaimers</h2>
       <p>
-        If these terms change in a way that matters, I&apos;ll email you before the change takes effect. If you keep
-        using Baseline+ after that, the new terms apply.
+        TO THE FULLEST EXTENT PERMITTED BY LAW, THE SERVICE IS PROVIDED &quot;AS IS&quot; AND &quot;AS
+        AVAILABLE&quot;, WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF
+        MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE
+        SERVICE WILL BE UNINTERRUPTED, ERROR-FREE OR SECURE.
       </p>
 
-      <h2>Contact</h2>
-      <p>Questions about these terms go to {mail}.</p>
+      <h2>11. Limitation of liability</h2>
+      <p>
+        TO THE FULLEST EXTENT PERMITTED BY LAW, BASELINE+ WILL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
+        CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF DATA, ARISING OUT OF OR RELATING TO YOUR USE OF THE
+        SERVICE, OR FOR ANY DECISIONS YOU MAKE BASED ON INFORMATION SHOWN IN THE SERVICE. Some jurisdictions do not
+        allow certain limitations of liability, so some of the above may not apply to you. Nothing in these Terms
+        limits any rights you have under applicable consumer protection law.
+      </p>
+
+      <h2>12. Changes to these Terms</h2>
+      <p>
+        We may update these Terms from time to time. If we make material changes, we will notify you by email before
+        the changes take effect. Your continued use of the Service after the changes take effect constitutes
+        acceptance of the updated Terms.
+      </p>
+
+      <h2>13. Contact us</h2>
+      <p>If you have questions about these Terms, contact us at {mail}.</p>
     </LegalPage>
   );
 }
