@@ -1,61 +1,37 @@
 name: CI
 
+# Kept small so the repo fits GitHub Free's 2,000 Actions minutes a month if it
+# goes private. GitHub bills every job rounded up to a whole minute, so checks
+# share as few jobs as possible.
+#
+# - "Checks" (lint, types, unit and database tests) runs on every PR push,
+#   drafts included. It skips the work when a PR only touches docs, Markdown
+#   or the phone app.
+# - "Release checks" (production builds: sign-in, health/log, auth and
+#   write protections, private rehearsal) waits until a PR is ready for review.
+# - "Mobile app" runs only when mobile/ changes.
+# - Nothing runs on pushes to main: the "require branches to be up to date"
+#   rule means the PR already tested exactly what lands on main. Run it by
+#   hand from the Actions tab (Run workflow) when you want a full pass.
+
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  lint:
-    name: Lint
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-
-  typecheck:
-    name: Type check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx next typegen
-      - run: npx tsc --noEmit
-
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run test:coverage
-      - uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 14
-
-  test-integration:
-    name: Test (DB integration)
-    runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:16
@@ -70,20 +46,138 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/baseline_test
+    outputs:
+      web: ${{ steps.changes.outputs.web }}
+      mobile: ${{ steps.changes.outputs.mobile }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The PR merge commit plus its first parent (the tip of main), so the
+          # changed files can be listed without fetching history.
+          fetch-depth: 2
+      - name: See what this PR changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only HEAD^1 HEAD > /tmp/changed.txt
+          cat /tmp/changed.txt
+          # Anything outside docs, Markdown files and the phone app counts as
+          # a web app change (workflow and config files included).
+          if grep -qvE '^(docs/|mobile/)|\.md$' /tmp/changed.txt; then
+            echo "web=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "web=false" >> "$GITHUB_OUTPUT"
+            echo "Only docs, Markdown or mobile/ changed: skipping the web checks."
+          fi
+          if grep -qE '^(mobile/|\.github/workflows/)' /tmp/changed.txt; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mobile=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.web == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.changes.outputs.web == 'true'
+        run: npm ci
+      - name: Lint
+        if: steps.changes.outputs.web == 'true'
+        run: npm run lint
+      - name: Type check
+        if: steps.changes.outputs.web == 'true'
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+      - name: Unit tests
+        if: steps.changes.outputs.web == 'true'
+        run: npm run test:coverage
+      - name: Database integration tests
+        if: steps.changes.outputs.web == 'true'
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/baseline_test
+        run: npm run test:integration
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.changes.outputs.web == 'true'
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 3
+
+  release:
+    name: Release checks
+    needs: checks
+    # Skipped (which counts as passing) for drafts and docs-only PRs. Marking a
+    # draft "Ready for review" starts it.
+    if: >-
+      needs.checks.outputs.web == 'true' &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The private rehearsal rolls back to an older commit.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:integration
+      # The next two each make their own production build (with their own
+      # settings), so a failed build shows up here. No separate build step.
+      - name: App sign-in (production build)
+        run: npm run test:app-sign-in
+      - name: Health check and redacted logs
+        run: npm run test:health-logs
+      - name: Auth and write protections (production build)
+        run: npm run test:local-release
+      - name: Use PostgreSQL 16 backup utilities
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16
+          fi
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - run: npx playwright install --with-deps chromium
+      - name: Install Mailpit
+        # The release binary, checksum pinned. Faster than compiling it with Go.
+        run: |
+          curl -sSLf -o /tmp/mailpit.tgz \
+            https://github.com/axllent/mailpit/releases/download/v1.34.0/mailpit-linux-amd64.tar.gz
+          echo "af236b42f171b1c74f0ac5ff444f44d36f2f2ecc0134f5a2f1d4e307e56a0d2c  /tmp/mailpit.tgz" | sha256sum -c -
+          tar -xzf /tmp/mailpit.tgz -C /tmp mailpit
+      - name: Private account rehearsal (accounts, records and restore)
+        env:
+          BASELINE_REHEARSAL: synthetic
+          BASELINE_QA_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+        run: |
+          /tmp/mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025 >/tmp/mailpit.log 2>&1 &
+          npm run test:private-rehearsal
 
   mobile:
-    name: Mobile app (lint + type check)
+    name: Mobile app
+    needs: checks
+    if: needs.checks.outputs.mobile == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: mobile
@@ -99,89 +193,3 @@ jobs:
       - run: npx tsc --noEmit
       - name: Bundle iOS and Android JavaScript
         run: npx expo export --platform ios --platform android --output-dir /tmp/expo-export
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    needs: [lint, typecheck, test, test-integration]
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/baseline_ci
-      BETTER_AUTH_SECRET: ci-build-placeholder-secret-not-used-in-prod-32chars
-      BETTER_AUTH_URL: http://localhost:3000
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-
-  health-logs:
-    name: Health check and redacted logs
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run test:health-logs
-
-  private-rehearsal:
-    name: Private account rehearsal
-    runs-on: ubuntu-24.04
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        ports: [5432:5432]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      BASELINE_REHEARSAL: synthetic
-      BASELINE_QA_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Use PostgreSQL 16 backup utilities
-        run: |
-          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ]; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-16
-          fi
-          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
-      - run: npx playwright install --with-deps chromium
-      - uses: actions/setup-go@v5
-        with:
-          go-version: 'stable'
-      - run: go install github.com/axllent/mailpit@v1.34.0
-      - name: Rehearse accounts, records and restore
-        run: |
-          "$(go env GOPATH)/bin/mailpit" --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025 >/tmp/mailpit.log 2>&1 &
-          npm run test:private-rehearsal
-
-  app-sign-in:
-    name: App sign-in (production build)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run test:app-sign-in
