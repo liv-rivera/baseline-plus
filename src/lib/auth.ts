@@ -8,11 +8,11 @@ import {
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
+import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
 
-const configuredBaseURL =
-  process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+const configuredBaseURL = appBaseUrl();
 const baseURL = configuredBaseURL ?? "http://localhost:3000";
 const secret = process.env.BETTER_AUTH_SECRET;
 
@@ -28,6 +28,8 @@ if (process.env.NODE_ENV === "production" && !configuredBaseURL) {
 export const auth = betterAuth({
   appName: "Baseline",
   baseURL,
+  // Previews also answer on their per-deployment address.
+  trustedOrigins: [new URL(baseURL).origin, ...previewOrigins()],
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
   socialProviders:

@@ -1,0 +1,45 @@
+name: Staging
+
+# Vercel builds a preview (staging) site for every pull request and branch.
+# Once a preview is up, this resets the staging database to fresh demo data
+# using that commit's migrations, then runs the smoke tests against the site.
+on:
+  deployment_status:
+
+concurrency:
+  group: staging-database
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Staging smoke tests
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      contains(github.event.deployment.environment, 'Preview')
+    runs-on: ubuntu-latest
+    env:
+      STAGING_URL: ${{ github.event.deployment_status.environment_url }}
+      BASELINE_DEMO_PASSWORD: ${{ secrets.STAGING_DEMO_PASSWORD }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Reset the staging database
+        run: npm run staging:reset
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke-test the preview site
+        run: npm run test:staging
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: staging-test-results
+          path: test-results/
+          retention-days: 7
