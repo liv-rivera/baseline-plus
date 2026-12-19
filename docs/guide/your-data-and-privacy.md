@@ -1,6 +1,6 @@
 # Your data and privacy
 
-The full privacy policy and terms are on the site, linked from the footer of every page (**Privacy** and **Terms**). Questions go to hello@baselineplus.app.
+The full Privacy Policy, Terms of Use and our Trust & security principles are on the site, linked from the footer of every page. Questions go to hello@baselineplus.app.
 
 ## What Baseline+ stores
 

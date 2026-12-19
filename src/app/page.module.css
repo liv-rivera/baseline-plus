@@ -63,6 +63,20 @@
   line-height: 1.6;
 }
 
+.page .footer {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding-right: 40px;
+  padding-left: 40px;
+}
+
+@media (max-width: 600px) {
+  .page .footer {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+}
+
 @media (max-width: 600px) {
   .main {
     width: min(100%, 500px);

@@ -1,0 +1,149 @@
+/* Full footer: public pages */
+.full {
+  background: var(--brand);
+  color: rgba(234, 246, 239, 0.78);
+  font-size: 14px;
+}
+
+.inner {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: 56px clamp(20px, 4vw, 48px) 32px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 48px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--brand-ink);
+  color: var(--brand);
+  font-size: 16px;
+}
+
+.blurb {
+  max-width: 280px;
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.column h2 {
+  margin-bottom: 14px;
+  color: var(--brand-ink);
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.column ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.column a:hover,
+.compactLinks a:hover {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 40px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(234, 246, 239, 0.16);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.disclaimer {
+  max-width: 640px;
+  color: rgba(234, 246, 239, 0.62);
+}
+
+.copy {
+  flex: none;
+  color: rgba(234, 246, 239, 0.62);
+}
+
+@media (max-width: 860px) {
+  .top {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Compact footer: sign-in page and the app */
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 20px 0 24px;
+  color: #819088;
+  font-size: 13px;
+}
+
+.compactLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.compactLinks a {
+  color: var(--muted);
+}
+
+.compactLinks a:hover {
+  color: var(--accent);
+}
+
+.compactCopy {
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .compact {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .compactLinks {
+    justify-content: center;
+  }
+}

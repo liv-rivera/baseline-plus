@@ -1,42 +1,75 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage } from "@/components/legal/LegalPage";
-import { CONTACT_EMAIL } from "@/components/SiteFooter";
+import { buttonStyles, CallToAction, Cards, Hero, PublicPage, Section } from "@/components/site/PublicPage";
 
 export const metadata: Metadata = { title: "About · Baseline+" };
 
 export default function About() {
   return (
-    <LegalPage title="About Baseline+">
-      <p>
-        Baseline+ is a training and recovery dashboard for active people living with a chronic illness, and for
-        anyone else who wants their health numbers and their training in the same place.
-      </p>
-      <p>
-        Most training apps assume you&apos;re healthy and just need a recovery score. Most symptom trackers
-        ignore training altogether. If you run, ride or practise yoga with something like POTS, you end up guessing
-        how the two affect each other. Baseline+ puts your daily activity, sleep, heart rate variability and a short
-        daily check-in side by side, so you can see how training and symptoms line up over weeks instead of day to
-        day.
-      </p>
+    <PublicPage>
+      <Hero kicker="About Baseline+" title="Our mission is to take the guesswork out of training with a chronic illness.">
+        <p>
+          Baseline+ brings your activity, recovery and symptoms into one place, so you can see how they affect each
+          other over weeks, not just day to day.
+        </p>
+      </Hero>
 
-      <h2>Where it&apos;s at</h2>
-      <p>
-        Baseline+ started as a personal project and is still run by one person. A small, invite-only beta is planned
-        for 2027, along with an iPhone app. It&apos;s free while it&apos;s in beta.
-      </p>
+      <Section title="Why we built it">
+        <p>
+          Most training apps assume a healthy athlete who just needs a recovery score. Most symptom trackers leave
+          training out entirely. If you run, ride, swim or practise yoga while managing something like POTS, you end up
+          keeping the two in separate places and guessing how they connect.
+        </p>
+        <p>
+          Baseline+ started as one person&apos;s answer to that problem: a single dashboard that puts heart rate
+          variability, resting heart rate, sleep, training and a short daily check-in side by side. It&apos;s now being
+          shaped into something others can use too.
+        </p>
+      </Section>
 
-      <h2>What it isn&apos;t</h2>
-      <p>
-        Baseline+ isn&apos;t a medical device and doesn&apos;t give medical advice. It shows you patterns in your own
-        data. Decisions about your health and treatment belong with you and your care team.
-      </p>
+      <Section title="What we believe" muted>
+        <Cards
+          items={[
+            {
+              title: "Your baseline, not someone else’s",
+              body: "Everything is compared with your own recent history, because “normal” looks different for every body.",
+            },
+            {
+              title: "Symptoms are data too",
+              body: "How you feel belongs next to what your watch measured. Check-ins are built around your condition, not a generic form.",
+            },
+            {
+              title: "Your data stays yours",
+              body: (
+                <>
+                  No ads, no tracking, no selling. Export or delete it any time. Read our{" "}
+                  <Link href="/security">trust principles</Link>.
+                </>
+              ),
+            },
+            {
+              title: "Information, not a diagnosis",
+              body: "Baseline+ shows patterns to talk through with your care team. It doesn’t replace them.",
+            },
+          ]}
+        />
+      </Section>
 
-      <h2>Get in touch</h2>
-      <p>
-        Questions, ideas or bug reports are welcome at <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You can
-        also read how your data is handled in our <Link href="/privacy">Privacy Policy</Link>.
-      </p>
-    </LegalPage>
+      <Section title="Where we are">
+        <p>
+          Baseline+ is in private development. A small, invite-only beta is planned for 2027, alongside an iPhone app.
+          It&apos;s free while in beta. If you&apos;d like to hear when it opens, <Link href="/contact">get in touch</Link>.
+        </p>
+      </Section>
+
+      <CallToAction title="See what Baseline+ looks like">
+        <Link className={buttonStyles.primary} href="/demo">
+          Explore a sample dashboard
+        </Link>
+        <Link className={buttonStyles.secondary} href="/how-it-works">
+          How it works
+        </Link>
+      </CallToAction>
+    </PublicPage>
   );
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookOpen, LayoutDashboard, Settings, Upload } from "lucide-react";
-import { SiteFooter } from "@/components/SiteFooter";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { UserDetailsPopup } from "@/components/UserDetailsPopup";
 import { SignOutButton } from "./SignOutButton";
 import styles from "./AppShell.module.css";
@@ -76,7 +76,7 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
       </aside>
       <div className={styles.content}>
         <main className={styles.main}>{children}</main>
-        <SiteFooter className={styles.siteFooter} />
+        <SiteFooter variant="compact" className={styles.siteFooter} />
       </div>
     </div>
   );
