@@ -16,6 +16,7 @@ export default function Contact() {
         <p>Pick the option that fits, and we&apos;ll get back to you as soon as we can.</p>
       </Hero>
       <Section>
+        <h2 className="visually-hidden">Ways to reach us</h2>
         <Cards
           items={[
             {
