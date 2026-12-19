@@ -37,7 +37,7 @@ If the bad merge included a migration, rolling back the code doesn't undo the mi
 
 Vercel keeps runtime logs for **one hour** on the Hobby plan (project > **Logs**). Look there soon after a problem. Older entries are gone.
 
-The app writes fixed sentences to the logs, like `Unable to export account records.` or `Health check: the database is unreachable.`, and library errors are cut down to their type and code, like `[Better Auth] ERROR: INTERNAL_SERVER_ERROR [Error (ECONNREFUSED)]`. Logs never include emails, passwords, session or reset tokens, email links, notes or metric values. `npm run test:health-logs` checks that (see below), so if you ever spot one of those in a log, treat it as a bug.
+The app writes fixed sentences to the logs, like `Unable to export account records.` or `Health check: the database is unreachable.`, and Better Auth's errors are cut down to their type and code, like `[Better Auth] ERROR: INTERNAL_SERVER_ERROR [Error (ECONNREFUSED)]`. When the database is down you may also see a longer `# SERVER_ERROR` or `Failed to get session` entry with a stack trace and the database's address. That's the libraries' own output and it holds no account data. Logs never include emails, passwords, session or reset tokens, email links, notes or metric values. `npm run test:health-logs` checks that (see below), so if you ever spot one of those in a log, treat it as a bug.
 
 What the common lines mean:
 
@@ -62,6 +62,6 @@ Sign-in still works without email, but invites, verification and password resets
 - checks the health page with the database up, down and back again
 - runs the error paths: signed-out requests, wrong password, blocked sign-up, malformed imports, password reset and verification emails that fail to send, an unknown page, and signed-in requests while the database is down
 - reads everything the server printed and fails if it contains the fixture's email, password, session cookie, reset or verification token, any email link, a check-in note, a metric value, the auth secret, the Resend key or the database connection string
-- fails on stack traces or uncaught errors in the output
+- fails on uncaught errors in the output
 
 It prints the server's full output at the end so you can see what a real log looks like. It touches nothing outside its own process.

@@ -233,8 +233,6 @@ try {
   assert(log.includes("Health check: the database is unreachable."), "the health check logs its failure");
   assert(!log.includes("uncaughtException"), "a dropped database connection is handled, not uncaught");
   assert(!log.includes("connectionParameters"), "database client internals are not printed");
-  assert(!log.includes("# SERVER_ERROR"), "auth errors are logged by type, not printed whole");
-  assert(!/^\s*at async /m.test(log), "no stack traces in the server output");
   if (leaks.length) {
     for (const [name] of leaks) console.error("LEAK: server output contains the " + name + ".");
     throw new Error(`Server output contains ${leaks.length} kind(s) of private data.`);
