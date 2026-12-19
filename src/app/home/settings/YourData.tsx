@@ -1,5 +1,5 @@
 /**
- * Settings > Your data (T081): what Baseline+ keeps, what the download holds, what each kind of
+ * Settings > Data & privacy (T081): what Baseline+ keeps, what the download holds, what each kind of
  * deletion removes, and how long the database host's restore history can hold deleted data.
  * Keep this in step with docs/guide/your-data-and-privacy.md.
  */

@@ -1,0 +1,291 @@
+/* Settings: a header, a sub-navigation and one page of settings at a time.
+   Form controls inside .body take their look from journal.module.css (.page). */
+.layout {
+  display: grid;
+  width: min(100%, 1000px);
+  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-areas:
+    "header header"
+    "nav body";
+  gap: 20px 32px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.header {
+  grid-area: header;
+}
+
+.header h1 {
+  color: var(--ink);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700;
+}
+
+.nav {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  grid-area: nav;
+  gap: 2px;
+}
+
+.link,
+.active {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.link:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.link:focus-visible,
+.active:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.layout .body {
+  grid-area: body;
+  width: 100%;
+  margin: 0;
+}
+
+.lede {
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+section > h2 + .row,
+section > h2 + * + .row:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row h3 {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.row p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.layout .body .row button {
+  flex: none;
+}
+
+.layout .body .secondary {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.layout .body .secondary:hover {
+  background: var(--surface-muted);
+}
+
+.layout .body details.inline {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.inline > summary {
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.inline form {
+  max-width: 460px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+
+.layout .body .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status:empty {
+  display: none;
+}
+
+.nameForm {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px 20px;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.badge,
+.badgeWarn {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.badgeWarn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.planHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.planHead h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+
+.layout .body .includes li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.includes li::before {
+  position: absolute;
+  left: 2px;
+  color: var(--accent);
+  content: "✓";
+  font-weight: 700;
+}
+
+.layout .body .quiet {
+  background: var(--surface-muted);
+}
+
+.layout .body .danger {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--line));
+}
+
+.danger h2 {
+  color: var(--warn);
+}
+
+.layout .body .danger details {
+  background: var(--warn-soft);
+}
+
+.layout .body .danger button {
+  background: var(--warn);
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "header"
+      "nav"
+      "body";
+    gap: 14px;
+  }
+
+  .nav {
+    position: static;
+    display: flex;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .link,
+  .active {
+    flex: none;
+    min-height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+
+  .active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nameForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

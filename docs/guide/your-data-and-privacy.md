@@ -19,7 +19,7 @@ Baseline+ doesn't sell or share your data. There are no ads or analytics tracker
 
 ## Downloading your records
 
-Go to **Settings > Your data** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), including days older than the dashboard shows. The Journal page has the same download at the bottom.
+Go to **Settings > Data & privacy** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), including days older than the dashboard shows. The Journal page has the same download at the bottom.
 
 The file contains your health data, so keep it somewhere private.
 
@@ -29,9 +29,9 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. Your account, your sign-in and your check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. Your account, your sign-in and your check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
-**Your whole account.** At the bottom of Settings, **Delete my account** removes your account, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
+**Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
 
 A few things deletion can't reach. Files you've already downloaded are yours to delete. And if Google sign-in was linked, you can also remove Baseline+'s access from your Google account settings.
 
@@ -39,10 +39,10 @@ A few things deletion can't reach. Files you've already downloaded are yours to 
 
 Baseline+ doesn't make its own copies of your data. The company that hosts the database (Neon) keeps a restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up to 6 hours, then it's gone for good.
 
-The same explanation is in the app under **Settings > Your data**.
+The same explanation is in the app under **Settings > Data & privacy**.
 
 ## Keeping your account safe
 
 - Use a password you don't use anywhere else, at least 12 characters long.
 - Sign out on shared computers with **Sign out** at the bottom of the sidebar.
-- If you think someone else knows your password, reset it. That signs out every other device.
+- If you think someone else knows your password, change it in **Settings > Account** and leave **Sign out my other devices** ticked, or reset it from the log-in page. Either way every other device is signed out. **Sign out other devices** on the same page does that without changing the password.
