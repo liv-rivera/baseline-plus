@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DailyMetrics } from "@/types/metrics";
-import { checkInLine, formatMinutes, percentChange, priorMedian, recentSeries, recentSessions, sportOf, symptomText, trainingDays } from "./dashboardStats";
+import { checkInLine, formatMinutes, percentChange, priorMedian, readinessBand, recentSeries, recentSessions, sportOf, symptomText, trainingDays } from "./dashboardStats";
 
 const day = (date: string, overrides: Partial<DailyMetrics> = {}): DailyMetrics => ({
   date, steps: 1000, moveCalories: 100, restMinutes: 400, breatheMinutes: 0, readinessScore: 70,
@@ -65,5 +65,16 @@ describe("dashboard stats", () => {
     expect(formatMinutes(45)).toBe("45m");
     expect(formatMinutes(417)).toBe("6h 57m");
     expect(formatMinutes(null)).toBe("—");
+  });
+
+  it("turns readiness into a band with the difference from the 28-day median", () => {
+    const rows = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"].map((d) => day(d, { readinessScore: 60 }));
+    expect(readinessBand([...rows, day("2026-11-05", { readinessScore: 75 })], day("2026-11-05", { readinessScore: 75 }))).toEqual({
+      tone: "good", headline: "Ready to train", detail: "15 points above your 28-day median.", versusMedian: 15,
+    });
+    expect(readinessBand(rows, { date: "2026-11-05", readinessScore: 59 })).toMatchObject({ tone: "steady", detail: "1 point below your 28-day median.", versusMedian: -1 });
+    expect(readinessBand(rows, { date: "2026-11-05", readinessScore: 60 })).toMatchObject({ detail: "Right at your 28-day median.", versusMedian: 0 });
+    expect(readinessBand([], { date: "2026-11-05", readinessScore: 30 })).toMatchObject({ tone: "low", headline: "Recovery day", versusMedian: null });
+    expect(readinessBand(rows, { date: "2026-11-05", readinessScore: null })).toMatchObject({ tone: "none", versusMedian: null });
   });
 });
