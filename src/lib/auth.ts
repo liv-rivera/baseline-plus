@@ -9,12 +9,12 @@ import {
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
+import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
 import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
 
-const configuredBaseURL =
-  process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+const configuredBaseURL = appBaseUrl();
 const baseURL = configuredBaseURL ?? "http://localhost:3000";
 const secret = process.env.BETTER_AUTH_SECRET;
 
@@ -30,8 +30,9 @@ if (process.env.NODE_ENV === "production" && !configuredBaseURL) {
 export const auth = betterAuth({
   appName: "Baseline",
   baseURL,
-  // The web app plus the phone app's baselineplus:// scheme (see authOrigins.ts).
-  trustedOrigins: authTrustedOrigins(baseURL),
+  // The web app, the phone app's baselineplus:// scheme (see authOrigins.ts),
+  // and on previews their per-deployment addresses.
+  trustedOrigins: [...authTrustedOrigins(baseURL), ...previewOrigins()],
   // Lets the Expo app sign in with email and password and keep its session.
   plugins: [expo()],
   secret: secret ?? "baseline-development-only-secret-change-me",

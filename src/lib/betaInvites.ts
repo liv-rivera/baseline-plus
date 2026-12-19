@@ -1,5 +1,6 @@
 import "server-only";
 
+import { appBaseUrl } from "@/lib/appUrl";
 import { getDatabasePool } from "@/lib/database";
 
 /** Invite-only beta sign-up. The owner and listed addresses are the only ones that can register. */
@@ -98,6 +99,6 @@ export async function inviteExists(email: string): Promise<boolean> {
 
 /** The link an invitee opens to land on the create-account form with their address filled in. */
 export function signUpLink(email: string): string {
-  const base = (process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const base = appBaseUrl() ?? "http://localhost:3000";
   return `${base}/?join=${encodeURIComponent(normalizeEmail(email))}`;
 }
