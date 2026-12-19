@@ -48,6 +48,6 @@ it("reports a link conflict without exposing another identity", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Link Google" }));
   expect(screen.getByRole("status")).toHaveTextContent("Could not change");
   expect(client.linkSocial).toHaveBeenCalledWith(
-    expect.objectContaining({ errorCallbackURL: "/home/settings?error=link" }),
+    expect.objectContaining({ errorCallbackURL: "/home/settings/account?error=link" }),
   );
 });

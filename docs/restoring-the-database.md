@@ -2,7 +2,7 @@
 
 The owner's database runs on Neon's free plan. Baseline+ doesn't make its own backups. Neon keeps a restore history instead: up to 6 hours of changes (capped at 1 GB of changes per project). Free projects get one manual snapshot and no scheduled backups. So you can rewind the database to any moment in the last 6 hours, and anything older than that is gone.
 
-That also means a deleted record can be recovered for up to 6 hours after it's deleted, and then it can't. Settings > Your data and the [data and privacy guide](guide/your-data-and-privacy.md) tell users the same thing.
+That also means a deleted record can be recovered for up to 6 hours after it's deleted, and then it can't. Settings > Data & privacy and the [data and privacy guide](guide/your-data-and-privacy.md) tell users the same thing.
 
 Use this page when something went wrong in the last few hours, such as a bad import, a wrong migration, or a delete you didn't mean.
 

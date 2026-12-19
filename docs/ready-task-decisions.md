@@ -52,7 +52,7 @@ The browser rehearsal times the supported synthetic intake from opening Import d
 
 ## T078 Data retention and deletion rules
 
-Since then: Settings > Delete all data (PR 13) removes every saved day, activity, import and check-in in one step while keeping the account, sign-in methods, provider connections and check-in field setup. Deleting a custom check-in field removes its answers too. Hiding one keeps them.
+Since then: Settings > Delete all data (PR 13, now under Data & privacy) removes every saved day, activity, import and check-in in one step while keeping the account, sign-in methods, provider connections and check-in field setup. Deleting a custom check-in field removes its answers too. Hiding one keeps them.
 
 | Data | Retention rule | Removal and restore behavior |
 | --- | --- | --- |
