@@ -13,6 +13,7 @@ import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
 import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
+import { logAuthEvent } from "@/lib/serverLog";
 
 const configuredBaseURL = appBaseUrl();
 const baseURL = configuredBaseURL ?? "http://localhost:3000";
@@ -37,6 +38,8 @@ export const auth = betterAuth({
   plugins: [expo()],
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
+  // Keep error objects (stacks, database host, request emails) out of the logs.
+  logger: { log: logAuthEvent },
   socialProviders:
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? {

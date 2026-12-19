@@ -110,6 +110,18 @@ jobs:
       - run: npm ci
       - run: npm run test:local-release
 
+  health-logs:
+    name: Health check and redacted logs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:health-logs
+
   private-rehearsal:
     name: Private account rehearsal
     runs-on: ubuntu-24.04
