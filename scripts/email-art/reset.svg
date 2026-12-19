@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200">
+  <rect width="480" height="200" rx="16" fill="#e3f2ea"/>
+  <path d="M24 132 C 64 112, 92 150, 128 138 S 176 108, 212 126 S 286 150, 320 128 S 392 104, 456 124" fill="none" stroke="#0f7a4f" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>
+  <line x1="24" y1="164" x2="456" y2="164" stroke="#0f7a4f" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <circle cx="58" cy="52" r="6" fill="#e4572e" fill-opacity=".75"/>
+  <circle cx="92" cy="84" r="4" fill="#2f6fdb" fill-opacity=".7"/>
+  <circle cx="416" cy="58" r="5" fill="#8a5cc7" fill-opacity=".7"/>
+  <circle cx="428" cy="104" r="7" fill="#13a3b5" fill-opacity=".6"/>
+  <path d="M206 94 V72 a34 34 0 0 1 68 0 V94" fill="none" stroke="#0f3d2e" stroke-width="12" stroke-linecap="round"/>
+  <rect x="188" y="88" width="104" height="80" rx="14" fill="#0f3d2e"/>
+  <circle cx="240" cy="120" r="10" fill="#e3f2ea"/>
+  <rect x="235" y="124" width="10" height="22" rx="5" fill="#e3f2ea"/>
+  <g transform="rotate(-32 308 136)">
+    <circle cx="308" cy="136" r="21" fill="#c48a12" stroke="#e3f2ea" stroke-width="4"/>
+    <circle cx="308" cy="136" r="8" fill="#e3f2ea"/>
+    <rect x="327" y="131" width="62" height="10" rx="5" fill="#c48a12"/>
+    <rect x="368" y="138" width="8" height="13" rx="2.5" fill="#c48a12"/>
+    <rect x="380" y="138" width="8" height="9" rx="2.5" fill="#c48a12"/>
+  </g>
+  <path d="M150 56 Q150 66 160 66 Q150 66 150 76 Q150 66 140 66 Q150 66 150 56Z" fill="#c48a12"/>
+  <path d="M160 134 Q160 140 166 140 Q160 140 160 146 Q160 140 154 140 Q160 140 160 134Z" fill="#2f6fdb"/>
+  <path d="M352 58 Q352 66 360 66 Q352 66 352 74 Q352 66 344 66 Q352 66 352 58Z" fill="#e4572e"/>
+</svg>

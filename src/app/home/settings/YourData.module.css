@@ -1,0 +1,14 @@
+.body {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.body h3 {
+  margin: 10px 0 0;
+}
+
+.body p,
+.body ul {
+  margin: 0;
+}

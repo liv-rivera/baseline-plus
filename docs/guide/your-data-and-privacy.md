@@ -5,7 +5,9 @@
 - Your account: email address, password (stored securely, never in plain text), and a linked Google account if you add one.
 - Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.
 - Activities that came with your data, such as runs or rides.
+- Daily HRV and resting heart rate, if you import them from Apple Health.
 - Your check-ins and your check-in setup.
+- Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
 When you import from Apple Health, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily totals.
 
@@ -15,7 +17,7 @@ Baseline+ doesn't sell or share your data. There are no ads or analytics tracker
 
 ## Downloading your records
 
-Go to **Settings > Your data** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in, including days older than the dashboard shows. The Journal page has the same download at the bottom.
+Go to **Settings > Your data** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), including days older than the dashboard shows. The Journal page has the same download at the bottom.
 
 The file contains your health data, so keep it somewhere private.
 
@@ -33,7 +35,9 @@ A few things deletion can't reach. Files you've already downloaded are yours to 
 
 ## Backups
 
-Baseline+ doesn't make its own backups of your data. The company that hosts the database keeps a short restore history of its own, so deleted data can stay there for a limited time before it's gone for good. Before the beta opens, this page will say exactly how long that is.
+Baseline+ doesn't make its own copies of your data. The company that hosts the database (Neon) keeps a restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up to 6 hours, then it's gone for good.
+
+The same explanation is in the app under **Settings > Your data**.
 
 ## Keeping your account safe
 

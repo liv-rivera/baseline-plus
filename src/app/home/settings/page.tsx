@@ -5,7 +5,11 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { SignInMethods } from "./SignInMethods";
 import { CheckInSettings } from "./CheckInSettings";
-import { getCheckInTime, listCheckInFields } from "@/lib/checkIns";
+import { BetaInvites } from "./BetaInvites";
+import { YourData } from "./YourData";
+import { isOwnerEmail, listInvites, signUpLink } from "@/lib/betaInvites";
+import { canEmailOthers } from "@/lib/accountEmail";
+import { getCheckInTime, getFluidUnit, listCheckInFields } from "@/lib/checkIns";
 import styles from "../journal/journal.module.css";
 export default async function Settings({
   searchParams,
@@ -17,6 +21,15 @@ export default async function Settings({
   const accounts = await auth.api.listUserAccounts({
     headers: await headers(),
   });
+  const owner = session.user.emailVerified && isOwnerEmail(session.user.email);
+  const invites = owner
+    ? (await listInvites()).map((invite) => ({
+        ...invite,
+        createdAt: invite.createdAt.toISOString(),
+        emailedAt: invite.emailedAt?.toISOString() ?? null,
+        link: signUpLink(invite.email),
+      }))
+    : [];
   return (
     <div className={styles.page}>
       <h1>Account settings</h1>
@@ -35,15 +48,11 @@ export default async function Settings({
       <CheckInSettings
         owner={session.user.id}
         time={await getCheckInTime(session.user.id)}
+        fluidUnit={await getFluidUnit(session.user.id)}
         fields={await listCheckInFields(session.user.id, { includeRetired: true })}
       />
-      <section>
-        <h2>Your data</h2>
-        <p>Download everything Baseline+ stores for you as a JSON file.</p>
-        <a className="button-secondary" style={{ justifySelf: "start" }} href="/api/export" download>
-          Download my records
-        </a>
-      </section>
+      {owner && <BetaInvites invites={invites} canEmail={canEmailOthers()} />}
+      <YourData />
       <DeleteAllData owner={session.user.id} />
       <div className={styles.danger}>
         <DeleteAccount owner={session.user.id} />

@@ -4,12 +4,14 @@ import { revalidatePath } from "next/cache";
 import { getRequestSession } from "@/lib/auth-session";
 import {
   addCheckInField,
+  applyCheckInPreset,
   countFieldAnswers,
   deleteCheckInField,
   listCheckInFields,
   reorderCheckInFields,
   setCheckInFieldRetired,
   setCheckInTime,
+  setFluidUnit,
   updateCheckInField,
 } from "@/lib/checkIns";
 import { CHECK_IN_FIELD_KINDS, type CheckInFieldKind } from "@/lib/checkInValues";
@@ -37,6 +39,17 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
         if (time !== "morning" && time !== "evening") return { ok: false, message: "Choose morning or evening." };
         await setCheckInTime(owner, time);
         return done(time === "morning" ? "Check-ins now describe last night and today." : "Check-ins now describe the day just finished.");
+      }
+      case "fluid-unit": {
+        const unit = form.get("fluidUnit");
+        if (unit !== "L" && unit !== "oz") return { ok: false, message: "Choose litres or ounces." };
+        await setFluidUnit(owner, unit);
+        return done(unit === "oz" ? "Fluids are now in US fluid ounces. Saved amounts were converted." : "Fluids are now in litres. Saved amounts were converted.");
+      }
+      case "labels": {
+        const labels = form.getAll("scoreLabel").map(String);
+        const result = await updateCheckInField(owner, fieldId, { scoreLabels: labels });
+        return result.ok ? done(`Saved the descriptions for ${result.field.label}.`) : { ok: false, message: result.message };
       }
       case "add": {
         const kind = String(form.get("kind")) as CheckInFieldKind;
@@ -75,10 +88,29 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
           ? done("Field and its answers deleted.")
           : { ok: false, message: "Energy, Soreness and Notes can be hidden but not deleted." };
       }
+      case "preset": {
+        const result = await applyCheckInPreset(owner, String(form.get("preset") ?? ""));
+        if (!result.ok) return { ok: false, message: result.message };
+        return done(describePreset(result.added, result.restored, result.skipped));
+      }
       default:
         return { ok: false, message: "Unknown change." };
     }
   } catch {
     return { ok: false, message: "Could not save. Please try again." };
   }
+}
+
+function list(labels: string[]): string {
+  if (labels.length <= 1) return labels.join("");
+  return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+}
+
+function describePreset(added: string[], restored: string[], skipped: string[]): string {
+  const parts: string[] = [];
+  if (added.length) parts.push(`Added ${list(added)}.`);
+  if (restored.length) parts.push(`Brought back ${list(restored)}.`);
+  if (!added.length && !restored.length) return "You already have every field in this set.";
+  if (skipped.length) parts.push(`You already had ${list(skipped)}.`);
+  return parts.join(" ");
 }

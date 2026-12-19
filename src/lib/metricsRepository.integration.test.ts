@@ -26,6 +26,8 @@ const migrationFiles = [
   "006_check_ins.sql",
   "007_apple_health_source.sql",
   "008_check_in_fields.sql",
+  "009_beta_invites.sql",
+  "010_check_in_faces_and_fluid_units.sql",
 ];
 
 const makeMetric = (
@@ -120,11 +122,42 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     const leftovers = await pool.query(
       `SELECT (SELECT count(*) FROM daily_check_ins WHERE user_id=$1)::int AS check_ins,
               (SELECT count(*) FROM metric_contributions c JOIN daily_metrics m ON m.id=c.daily_metric_id WHERE m.user_id=$1)::int AS contributions,
+              (SELECT count(*) FROM check_in_answers WHERE user_id=$1)::int AS answers,
+              (SELECT count(*) FROM check_in_fields WHERE user_id=$1)::int AS fields,
               (SELECT count(*) FROM users WHERE id=$1)::int AS account`,
       [userId],
     );
-    expect(leftovers.rows[0]).toEqual({ check_ins: 0, contributions: 0, account: 1 });
+    // The check-in setup (which fields to ask) stays, like the account; the answers go.
+    expect(leftovers.rows[0]).toEqual({ check_ins: 0, contributions: 0, answers: 0, fields: 3, account: 1 });
     expect(await readDailyMetrics(otherUser)).toHaveLength(1);
+  });
+
+  it("saves Apple Health heart readings by day and replaces them on a new import", async () => {
+    const { saveVitals } = await import("./vitalsRepository");
+    const read = (owner: string) =>
+      pool.query(
+        `SELECT local_date::text AS date, metric_key, value::float AS value, unit FROM daily_metric_aggregates
+          WHERE user_id=$1 ORDER BY local_date, metric_key`,
+        [owner],
+      );
+    expect(await saveVitals(userId, [])).toEqual({ saved: 0 });
+    expect(
+      await saveVitals(userId, [
+        { date: "2026-11-01", hrv: 44.5, restingHeartRate: 58 },
+        { date: "2026-11-02", hrv: null, restingHeartRate: 60 },
+        { date: "2026-11-03", hrv: null, restingHeartRate: null },
+      ]),
+    ).toEqual({ saved: 2 });
+    await saveVitals(userId, [{ date: "2026-11-01", hrv: 47, restingHeartRate: null }]);
+    expect((await read(userId)).rows).toEqual([
+      { date: "2026-11-01", metric_key: "hrv_sdnn", value: 47, unit: "ms" },
+      { date: "2026-11-01", metric_key: "resting_heart_rate", value: 58, unit: "bpm" },
+      { date: "2026-11-02", metric_key: "resting_heart_rate", value: 60, unit: "bpm" },
+    ]);
+    expect((await read(legacyUser)).rows).toEqual([]);
+    const { deleteAllRecords } = await import("./deleteAllData");
+    await deleteAllRecords(userId);
+    expect((await read(userId)).rows).toEqual([]);
   });
 
   it("keeps check-ins independent and rejects stale, conflicting and unconfirmed changes", async () => {
@@ -419,6 +452,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     expect((await GET(new Request(origin + "/api/export"))).status).toBe(401);
     const { insertDailyMetrics } = await import("./metricsRepository");
     await insertDailyMetrics(userId, [makeMetric(date)]);
+    const { saveVitals } = await import("./vitalsRepository");
+    await saveVitals(userId, [{ date, hrv: 42, restingHeartRate: null }]);
     const response = await GET(request);
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(await response.json()).toMatchObject({
@@ -433,7 +468,17 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
           ]),
         },
       ],
-      check_ins: [{ date, note: "Owned fixture" }],
+      check_ins: [
+        {
+          date,
+          note: "Owned fixture",
+          answers: [expect.objectContaining({ field: "Notes", note: "Owned fixture" })],
+        },
+      ],
+      check_in_fields: expect.arrayContaining([
+        expect.objectContaining({ label: "Energy", kind: "score", hidden: false, score_labels: expect.any(Array) }),
+      ]),
+      daily_readings: [expect.objectContaining({ date, metric: "hrv_sdnn", value: 42, unit: "ms" })],
     });
     expect(
       (await call("unlink-account", { accountId: "other" }, { cookie })).status,
@@ -589,6 +634,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       "user_sessions",
       "user_accounts",
       "daily_check_ins",
+      "check_in_answers",
+      "check_in_fields",
       "daily_metrics",
     ]) {
       expect(
@@ -678,6 +725,25 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       }
     },
   );
+
+  it("lets an invited address register and stops it once the invite is removed", async () => {
+    vi.stubEnv("BASELINE_OWNER_EMAIL", "owner@example.test");
+    try {
+      const { auth } = await import("@/lib/auth");
+      const { addInvite, removeInvite } = await import("@/lib/betaInvites");
+      const invited = randomUUID() + "@example.test";
+      const removed = randomUUID() + "@example.test";
+      await addInvite(invited.toUpperCase(), "Fixture", userId);
+      await addInvite(removed, null, userId);
+      await removeInvite(removed);
+      for (const email of [invited, removed])
+        await auth.api.signUpEmail({ body: { email, name: "Invitee", password: randomUUID() } }).catch(() => undefined);
+      const { rows } = await pool.query("SELECT email FROM users WHERE email = ANY($1)", [[invited, removed]]);
+      expect(rows).toEqual([{ email: invited }]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 
   it("inserts and reads back daily metrics with their contributions", async () => {
     const { insertDailyMetrics, readDailyMetrics, readMetricAverages } =
@@ -940,6 +1006,121 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(saved?.answers[notes.id]).toEqual({ kind: "notes", tags: [], note: "Easy spin" });
     });
 
+    // T057: what the journal form actually sends. It posts every active field, empty when skipped.
+    function formAnswers(fields: Array<{ id: string; kind: string }>, answers: Record<string, unknown>) {
+      return Object.fromEntries(
+        fields.map((f) => [f.id, answers[f.id] ?? (f.kind === "notes" ? { tags: [], note: "" } : "")]),
+      );
+    }
+
+    it("saves a check-in where most questions were skipped, as not recorded", async () => {
+      const { applyCheckInPreset, listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      expect(await applyCheckInPreset(userId, "pots")).toMatchObject({ ok: true });
+      const fields = await listCheckInFields(userId);
+      const byLabel = (label: string) => fields.find((f) => f.label === label)!;
+
+      // Only Dizziness answered: the scores, yes/no questions, faces, fluids and notes were skipped.
+      const saved = await saveCheckIn(userId, day, formAnswers(fields, { [byLabel("Dizziness").id]: "3" }));
+      if (!saved.ok) throw new Error(saved.message);
+      const read = await readCheckIn(userId, day);
+      expect(read?.answers).toEqual({ [byLabel("Dizziness").id]: { kind: "score", score: 3 } });
+      // Skipped is not a low score, a "no" or zero, in the answers or the legacy columns.
+      const { rows } = await pool.query(
+        `SELECT (SELECT count(*) FROM check_in_answers WHERE user_id=$1 AND local_date=$2)::int AS answers,
+                c.energy, c.soreness, c.note
+         FROM daily_check_ins c WHERE c.user_id=$1 AND c.local_date=$2`,
+        [userId, day],
+      );
+      expect(rows[0]).toEqual({ answers: 1, energy: null, soreness: null, note: "" });
+
+      // A note with only spaces and an empty tag list counts as skipped too.
+      const notes = fields.find((f) => f.systemKey === "notes")!;
+      const blank = await saveCheckIn(
+        userId,
+        day,
+        formAnswers(fields, { [byLabel("Dizziness").id]: "3", [notes.id]: { tags: ["  "], note: "   " } }),
+        saved.revision,
+      );
+      if (!blank.ok) throw new Error(blank.message);
+      expect((await readCheckIn(userId, day))?.answers[notes.id]).toBeUndefined();
+    });
+
+    it("refuses a form with every question skipped and leaves no empty day behind", async () => {
+      const { listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const fields = await listCheckInFields(userId);
+      expect(await saveCheckIn(userId, day, formAnswers(fields, {}))).toMatchObject({
+        ok: false,
+        message: /at least one field/,
+      });
+      expect(await readCheckIn(userId, day)).toBeNull();
+
+      // Skipping everything on an existing check-in is refused too, and the saved answers stay.
+      const energy = fields.find((f) => f.systemKey === "energy")!;
+      const first = await saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "4" }));
+      if (!first.ok) throw new Error(first.message);
+      expect(await saveCheckIn(userId, day, formAnswers(fields, {}), first.revision)).toMatchObject({ ok: false });
+      const kept = await readCheckIn(userId, day);
+      expect(kept?.answers[energy.id]).toEqual({ kind: "score", score: 4 });
+      expect(kept?.revision).toBe(first.revision);
+    });
+
+    it("keeps one result when the same check-in or edit is submitted twice", async () => {
+      const { listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const fields = await listCheckInFields(userId);
+      const [energy, soreness] = fields;
+
+      // A double-tap on Save for a new day: one save wins, the other is told to reload.
+      const answers = formAnswers(fields, { [energy.id]: "2" });
+      const firsts = await Promise.all([saveCheckIn(userId, day, answers), saveCheckIn(userId, day, answers)]);
+      expect(firsts.filter((r) => r.ok)).toHaveLength(1);
+      expect(firsts.find((r) => !r.ok)).toMatchObject({ message: /already exists/ });
+      const created = firsts.find((r) => r.ok)!;
+      if (!created.ok) throw new Error("unreachable");
+
+      // Two edits sent with the same revision: the second can't overwrite the first.
+      const edits = await Promise.all([
+        saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "3" }), created.revision),
+        saveCheckIn(userId, day, formAnswers(fields, { [energy.id]: "2", [soreness.id]: "5" }), created.revision),
+      ]);
+      expect(edits.filter((r) => r.ok)).toHaveLength(1);
+      expect(edits.find((r) => !r.ok)).toMatchObject({ message: /another tab/ });
+      const winner = edits.findIndex((r) => r.ok);
+      expect((await readCheckIn(userId, day))?.answers).toEqual(
+        winner === 0
+          ? { [energy.id]: { kind: "score", score: 3 } }
+          : { [energy.id]: { kind: "score", score: 2 }, [soreness.id]: { kind: "score", score: 5 } },
+      );
+      const { rows } = await pool.query(
+        "SELECT count(*)::int AS n FROM daily_check_ins WHERE user_id=$1 AND local_date=$2",
+        [userId, day],
+      );
+      expect(rows[0].n).toBe(1);
+    });
+
+    it("works for someone who never fills in a check-in", async () => {
+      const { insertDailyMetrics, readDailyMetrics } = await import("./metricsRepository");
+      const { readCheckIn, listCheckInFields } = await import("./checkIns");
+      const { readDay, recentCheckIns } = await import("./journal");
+      const { personalRecap } = await import("./personalRecap");
+      const dates = Array.from({ length: 14 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`);
+      await insertDailyMetrics(userId, dates.map((date) => makeMetric(date)));
+
+      const rows = await readDailyMetrics(userId);
+      expect(rows).toHaveLength(14);
+      expect(rows.every((row) => row.checkIn === undefined)).toBe(true);
+      expect(await readCheckIn(userId, dates[0])).toBeNull();
+      expect((await readDay(userId, dates[0])).checkIn).toBeUndefined();
+      expect(await recentCheckIns(userId)).toEqual([]);
+      // The default fields exist but hold no answers.
+      expect(await listCheckInFields(userId)).toHaveLength(3);
+      const { rows: answers } = await pool.query("SELECT count(*)::int AS n FROM check_in_answers WHERE user_id=$1", [userId]);
+      expect(answers[0].n).toBe(0);
+      // The weekly recap still works, and counts no checked-in days.
+      const recap = personalRecap(rows, rows[rows.length - 1], 7, "steps");
+      expect(recap.week.median).toBe(1000);
+      expect([recap.week.checkInCount, recap.previousWeek.checkInCount]).toEqual([0, 0]);
+    });
+
     it("retires, restores, renames and deletes fields without touching other days", async () => {
       const {
         addCheckInField, clearCheckIn, countFieldAnswers, deleteCheckInField, listCheckInFields,
@@ -977,6 +1158,223 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(await clearCheckIn(userId, "2026-11-21", other!.revision)).toBe(true);
       const { rows } = await pool.query("SELECT count(*)::int AS n FROM check_in_answers WHERE user_id=$1", [userId]);
       expect(rows[0].n).toBe(0);
+    });
+
+    it("reads each day's symptoms with its metrics and workouts, by the same local date", async () => {
+      const { addCheckInField, listCheckInFields, saveCheckIn, setCheckInFieldRetired } = await import("./checkIns");
+      const { insertDailyMetrics, readDailyMetrics } = await import("./metricsRepository");
+      const { readDay } = await import("./journal");
+      const dizziness = await addCheckInField(userId, { label: "Dizziness", kind: "score" });
+      const fluids = await addCheckInField(userId, { label: "Fluids", kind: "number", unit: "L" });
+      const flare = await addCheckInField(userId, { label: "Flare today", kind: "yes_no" });
+      if (!dizziness.ok || !fluids.ok || !flare.ok) throw new Error("field setup failed");
+      const fields = await listCheckInFields(userId);
+      const energy = fields.find((f) => f.systemKey === "energy")!;
+      const notes = fields.find((f) => f.systemKey === "notes")!;
+
+      await insertDailyMetrics(userId, [
+        makeMetric(day, { activities: [{ id: "a1", name: "Easy ride", durationMinutes: 40, calories: 200 }] }),
+        makeMetric("2026-11-21"),
+      ]);
+      const saved = await saveCheckIn(userId, day, {
+        [energy.id]: "2",
+        [dizziness.field.id]: "4",
+        [fluids.field.id]: "2.25",
+        [flare.field.id]: "yes",
+        [notes.id]: { tags: ["heat"], note: "" },
+      });
+      if (!saved.ok) throw new Error(saved.message);
+      // A hidden field's answers still belong to the day.
+      await setCheckInFieldRetired(userId, flare.field.id, true);
+
+      const [withCheckIn, without] = await readDailyMetrics(userId);
+      expect(withCheckIn.checkIn).toEqual({
+        energy: 2,
+        soreness: null,
+        symptoms: [
+          { label: "Dizziness", kind: "score", value: 4, unit: null },
+          { label: "Fluids", kind: "number", value: 2.25, unit: "L" },
+          { label: "Flare today", kind: "yes_no", value: true, unit: null },
+        ],
+        tags: ["heat"],
+      });
+      expect(withCheckIn.activities).toEqual([expect.objectContaining({ name: "Easy ride", durationMinutes: 40 })]);
+      // A day with metrics but no check-in, and a check-in with no metrics, both still read.
+      expect(without.checkIn).toBeUndefined();
+      await saveCheckIn(userId, "2026-11-22", { [energy.id]: "4" });
+      expect(await readDailyMetrics(userId)).toHaveLength(2);
+      expect((await readDay(userId, day)).activities).toEqual([{ name: "Easy ride", minutes: 40, calories: 200 }]);
+      expect((await readDay(userId, "2026-11-22")).activities).toEqual([]);
+      // Nothing leaks to another account on the same date.
+      expect((await readDailyMetrics(legacyUser)).find((m) => m.date === day)?.checkIn?.symptoms ?? []).toEqual([]);
+    });
+
+    it("reads prompt history: newest HRV and resting HR aggregates, Apple Health sleep only", async () => {
+      const { readPromptHistory } = await import("./promptHistory");
+      const { insertDailyMetrics } = await import("./metricsRepository");
+      const add = (date: string, key: string, value: number, version = 1, owner = userId) =>
+        pool.query(
+          `INSERT INTO daily_metric_aggregates (id, user_id, local_date, metric_key, value, unit, aggregation_method,
+             selected_source_policy, input_fingerprint, aggregation_version)
+           VALUES ($1, $2, $3, $4, $5, $6, 'mean', 'apple_health', 'fixture', $7)`,
+          [randomUUID(), owner, date, key, value, key === "hrv_sdnn" ? "ms" : "bpm", version],
+        );
+      await add(day, "hrv_sdnn", 41.5);
+      await add(day, "hrv_sdnn", 39, 2); // a newer calculation of the same day wins
+      await add("2026-11-19", "resting_heart_rate", 58);
+      await add("2026-10-01", "resting_heart_rate", 99); // outside the 28-day window
+      await add(day, "resting_heart_rate", 70, 1, legacyUser); // someone else
+      await insertDailyMetrics(userId, [
+        makeMetric(day, { source: "apple_health", restMinutes: 410, restPeriods: [] }),
+        makeMetric("2026-11-19", { restMinutes: 30 }), // CSV "rest" isn't sleep
+      ]);
+      expect(await readPromptHistory(userId, day)).toEqual({
+        hrv: [{ date: day, value: 39 }],
+        resting_heart_rate: [{ date: "2026-11-19", value: 58 }],
+        sleep_duration: [{ date: day, value: 410 }],
+      });
+    });
+
+    it("adds the POTS starter set once, skipping fields the owner already has", async () => {
+      const { addCheckInField, applyCheckInPreset, listCheckInFields, setCheckInFieldRetired } = await import("./checkIns");
+      expect(await applyCheckInPreset(userId, "nope")).toMatchObject({ ok: false });
+      // The owner already tracks dizziness, and once tracked fluids but hid the field.
+      const dizziness = await addCheckInField(userId, { label: "dizziness", kind: "score" });
+      const fluids = await addCheckInField(userId, { label: "Fluids", kind: "number", unit: "ml" });
+      if (!dizziness.ok || !fluids.ok) throw new Error("field setup failed");
+      await setCheckInFieldRetired(userId, fluids.field.id, true);
+
+      expect(await applyCheckInPreset(userId, "pots")).toEqual({
+        ok: true,
+        added: ["Brain fog", "Flare today", "Salt", "Compression worn", "Meds taken"],
+        restored: ["Fluids"],
+        skipped: ["Dizziness"],
+      });
+      const fields = await listCheckInFields(userId, { includeRetired: true });
+      expect(fields.filter((f) => f.label.toLowerCase() === "dizziness")).toHaveLength(1);
+      // The restored field keeps the owner's own unit and history.
+      expect(fields.filter((f) => f.label === "Fluids")).toEqual([
+        expect.objectContaining({ id: fluids.field.id, unit: "ml", retired: false }),
+      ]);
+      expect(fields.find((f) => f.label === "Salt")).toMatchObject({
+        kind: "faces",
+        unit: null,
+        preset: "pots",
+        scoreLabels: ["About 10 mg to 1 g", "About 1 to 3 g", "About 3 to 6 g", "About 6 to 10 g"],
+      });
+      const brainFog = fields.find((f) => f.label === "Brain fog")!;
+      expect(brainFog).toMatchObject({ kind: "score", promptMetrics: ["sleep_duration"] });
+      expect(brainFog.scoreLabels).toHaveLength(5);
+      expect(fields.at(-1)?.systemKey).toBe("notes");
+
+      // Running it again changes nothing.
+      expect(await applyCheckInPreset(userId, "pots")).toMatchObject({ ok: true, added: [], restored: [] });
+      expect(await listCheckInFields(userId, { includeRetired: true })).toHaveLength(fields.length);
+
+      // Another account is unaffected.
+      expect((await listCheckInFields(legacyUser)).map((f) => f.label)).not.toContain("Salt");
+    });
+
+    it("saves faces answers as 1 to 4 and shows them on the day", async () => {
+      const { applyCheckInPreset, listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const { CHECK_IN_JSON } = await import("./checkInJson");
+      await applyCheckInPreset(userId, "pots");
+      const salt = (await listCheckInFields(userId)).find((f) => f.label === "Salt")!;
+      const faceDay = "2026-11-21";
+      expect(await saveCheckIn(userId, faceDay, { [salt.id]: "5" })).toMatchObject({ ok: false });
+      expect(await saveCheckIn(userId, faceDay, { [salt.id]: "3" })).toMatchObject({ ok: true });
+      expect((await readCheckIn(userId, faceDay))?.answers[salt.id]).toEqual({ kind: "faces", score: 3 });
+      const { rows } = await pool.query(
+        `SELECT ${CHECK_IN_JSON} AS c FROM daily_check_ins c WHERE c.user_id=$1 AND c.local_date=$2`,
+        [userId, faceDay],
+      );
+      expect(rows[0].c.symptoms).toContainEqual({ label: "Salt", kind: "faces", value: 3, unit: null, description: "About 3 to 6 g" });
+    });
+
+    it("switches fluids between litres and ounces, converting saved answers", async () => {
+      const { addCheckInField, applyCheckInPreset, getFluidUnit, listCheckInFields, readCheckIn, saveCheckIn, setFluidUnit } =
+        await import("./checkIns");
+      const owner = randomUUID();
+      await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Fluids')", [owner, `${owner}@example.test`]);
+      expect(await getFluidUnit(owner)).toBe("L");
+      await applyCheckInPreset(owner, "pots");
+      const water = await addCheckInField(owner, { label: "Water at work", kind: "number", unit: "L" });
+      const sodium = await addCheckInField(owner, { label: "Sodium tabs", kind: "number", unit: "g" });
+      if (!water.ok || !sodium.ok) throw new Error("field setup failed");
+      const fluids = (await listCheckInFields(owner)).find((f) => f.label === "Fluids")!;
+      await saveCheckIn(owner, "2026-11-20", { [fluids.id]: "2", [water.field.id]: "0.5", [sodium.field.id]: "3" });
+
+      await setFluidUnit(owner, "oz");
+      expect(await getFluidUnit(owner)).toBe("oz");
+      let fields = await listCheckInFields(owner);
+      expect(fields.find((f) => f.id === fluids.id)?.unit).toBe("oz");
+      expect(fields.find((f) => f.id === sodium.field.id)?.unit).toBe("g");
+      let answers = (await readCheckIn(owner, "2026-11-20"))!.answers;
+      expect(answers[fluids.id]).toEqual({ kind: "number", number: 67.63 });
+      expect(answers[water.field.id]).toEqual({ kind: "number", number: 16.91 });
+      expect(answers[sodium.field.id]).toEqual({ kind: "number", number: 3 });
+
+      // Saving the same unit again changes nothing; switching back converts again.
+      await setFluidUnit(owner, "oz");
+      expect((await readCheckIn(owner, "2026-11-20"))!.answers[fluids.id]).toEqual({ kind: "number", number: 67.63 });
+      await setFluidUnit(owner, "L");
+      fields = await listCheckInFields(owner);
+      expect(fields.find((f) => f.id === fluids.id)?.unit).toBe("L");
+      answers = (await readCheckIn(owner, "2026-11-20"))!.answers;
+      expect(answers[fluids.id]).toEqual({ kind: "number", number: 2 });
+
+      // A new starter set uses the chosen unit, and other accounts are untouched.
+      await setFluidUnit(owner, "oz");
+      const second = randomUUID();
+      await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Second')", [second, `${second}@example.test`]);
+      await pool.query("INSERT INTO check_in_settings (user_id, fluid_unit) VALUES ($1,'oz')", [second]);
+      await applyCheckInPreset(second, "pots");
+      expect((await listCheckInFields(second)).find((f) => f.label === "Fluids")?.unit).toBe("oz");
+      expect(await getFluidUnit(userId)).toBe("L");
+      await pool.query("DELETE FROM users WHERE id = ANY($1)", [[owner, second]]);
+    });
+
+    it("turns an unused POTS Salt number field into faces, leaving one with history alone", async () => {
+      const migration = readFileSync(new URL("../../database/migrations/010_check_in_faces_and_fluid_units.sql", import.meta.url), "utf8");
+      const update = migration.slice(migration.indexOf("UPDATE check_in_fields f"), migration.indexOf("COMMIT;"));
+      const fresh = randomUUID();
+      const used = randomUUID();
+      for (const id of [fresh, used])
+        await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Salt')", [id, `${id}@example.test`]);
+      const insertSalt = (owner: string) =>
+        pool.query<{ id: string }>(
+          "INSERT INTO check_in_fields (user_id,label,kind,unit,position,preset) VALUES ($1,'Salt','number','g',5,'pots') RETURNING id",
+          [owner],
+        );
+      await insertSalt(fresh);
+      const usedSalt = (await insertSalt(used)).rows[0].id;
+      await pool.query("INSERT INTO daily_check_ins (user_id, local_date) VALUES ($1,'2026-11-20')", [used]);
+      await pool.query("INSERT INTO check_in_answers (user_id, local_date, field_id, number) VALUES ($1,'2026-11-20',$2,4.5)", [used, usedSalt]);
+      await pool.query(update);
+      const { rows } = await pool.query(
+        "SELECT user_id, kind, unit, cardinality(score_labels) AS labels FROM check_in_fields WHERE label='Salt' AND user_id = ANY($1)",
+        [[fresh, used]],
+      );
+      expect(rows.find((r) => r.user_id === fresh)).toMatchObject({ kind: "faces", unit: null, labels: 4 });
+      expect(rows.find((r) => r.user_id === used)).toMatchObject({ kind: "number", unit: "g", labels: null });
+      await pool.query("DELETE FROM users WHERE id = ANY($1)", [[fresh, used]]);
+    });
+
+    it("lets only one of two first saves for the same day win", async () => {
+      const { listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
+      const energy = (await listCheckInFields(userId)).find((f) => f.systemKey === "energy")!;
+      const race = "2026-11-23";
+      const results = await Promise.all([
+        saveCheckIn(userId, race, { [energy.id]: "2" }),
+        saveCheckIn(userId, race, { [energy.id]: "5" }),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      expect(results.find((r) => !r.ok)).toMatchObject({ message: /Reload/ });
+      const winner = results.findIndex((r) => r.ok);
+      expect((await readCheckIn(userId, race))?.answers[energy.id]).toEqual({
+        kind: "score",
+        score: winner === 0 ? 2 : 5,
+      });
     });
 
     it("defaults the check-in time to evening and removes everything with the account", async () => {

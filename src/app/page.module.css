@@ -122,3 +122,16 @@
   text-align: center;
   font-size: 14px;
 }
+
+.recoverPage {
+  grid-template-rows: 1fr;
+  justify-items: center;
+  padding: 32px 16px;
+}
+
+/* Centre the warm glow behind the card instead of the bottom-left corner. */
+.recoverPage {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(213, 123, 88, 0.1), transparent 45%),
+    linear-gradient(118deg, #edf3ef 0%, #f6f7f3 55%, #e9f0eb 100%);
+}
