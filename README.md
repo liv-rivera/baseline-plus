@@ -193,6 +193,7 @@ Use the sample CSV in `public/examples` to exercise daily intake. The JSON API a
 - [Metric and date contract](docs/metric-date-contract.md): what a day, a total and a comparison mean.
 - [Private build acceptance](docs/private-build-acceptance.md): migrations, rollback and the reproducible account rehearsal.
 - [Mobile app plan](docs/mobile-app.md): what the iPhone companion app does, how it's built, and what it costs.
+- [Phone app](mobile/README.md): the Expo app in `mobile/`, and how to run it in the iOS Simulator or on your own iPhone for free.
 - [Restoring the database](docs/restoring-the-database.md): Neon's 6-hour restore history, step-by-step restore, and redoing deletions afterwards.
 - [Ready task decisions](docs/ready-task-decisions.md): decisions behind manual entry, check-ins, comparisons, intake and retention, recorded on 26 November 2026.
 
