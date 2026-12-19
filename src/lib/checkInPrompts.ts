@@ -4,7 +4,8 @@ import type { CheckInField, PromptMetric } from "./checkInValues";
 // database access, so every rule and every sentence can be unit tested.
 //
 // The rules, as agreed in the T256 design:
-// - Metrics: HRV (SDNN, as Apple Health records it), resting heart rate and last night's sleep.
+// - Metrics: HRV (SDNN from Apple Health, or RMSSD from Garmin and Oura, never mixed), resting
+//   heart rate and last night's sleep.
 // - Usual range: the middle 80% (10th to 90th percentile) of the previous 28 days, not counting today.
 // - Enough data: at least 14 of those 28 days need a value.
 // - Fresh data: the metric needs a value for the check-in date itself.

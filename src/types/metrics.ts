@@ -54,7 +54,21 @@ export type DayCheckIn = {
   tags?: string[];
 };
 
-export type MetricSource = "demo" | "import" | "manual" | "apple_health";
+export type MetricSource = "demo" | "import" | "manual" | "apple_health" | "garmin" | "strava" | "oura";
+
+/** Sources that come from a device or app export, where a blank total means "not recorded". */
+export const EXPORT_SOURCES = ["apple_health", "garmin", "strava", "oura"] as const;
+export type ExportSource = (typeof EXPORT_SOURCES)[number];
+
+export const SOURCE_NAMES: Record<MetricSource, string> = {
+  demo: "Sample data",
+  import: "CSV import",
+  manual: "Entered by hand",
+  apple_health: "Apple Health",
+  garmin: "Garmin",
+  strava: "Strava",
+  oura: "Oura",
+};
 
 export type DailyMetrics = {
   date: string;

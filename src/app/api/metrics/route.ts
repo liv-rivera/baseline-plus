@@ -1,8 +1,17 @@
 import { NextResponse } from "next/server";
 import { DatabaseConfigurationError } from "@/lib/database";
 import { getRequestSession } from "@/lib/auth-session";
-import { DuplicateMetricDateError, insertDailyMetrics, insertNewDailyMetrics, readDailyMetrics, readMetricAverages } from "@/lib/metricsRepository";
-import type { DailyMetrics } from "@/types/metrics";
+import {
+  DuplicateMetricDateError,
+  fillDailyMetrics,
+  insertDailyMetrics,
+  insertNewDailyMetrics,
+  readDailyMetrics,
+  readMetricAverages,
+} from "@/lib/metricsRepository";
+import { EXPORT_SOURCES, type DailyMetrics, type ExportSource } from "@/types/metrics";
+
+const isExportSource = (value: unknown): value is ExportSource => EXPORT_SOURCES.includes(value as ExportSource);
 
 export const runtime = "nodejs";
 
@@ -77,15 +86,15 @@ const parseMetricBatch = (payload: unknown): DailyMetrics[] => {
     }
     dates.add(date);
 
-    if (item.source !== undefined && item.source !== "import" && item.source !== "apple_health") {
-      throw new MetricsPayloadError("source must be import or apple_health.");
+    if (item.source !== undefined && item.source !== "import" && !isExportSource(item.source)) {
+      throw new MetricsPayloadError(`source must be import or one of ${EXPORT_SOURCES.join(", ")}.`);
     }
-    const source = item.source === "apple_health" ? "apple_health" : "import";
+    const source = isExportSource(item.source) ? item.source : "import";
 
-    // Apple Health days can be missing a total (no sleep data, say). CSV rows can't.
+    // Export days can be missing a total (no sleep data, say). CSV rows can't.
     const metricFields = ["steps", "moveCalories", "restMinutes", "breatheMinutes"] as const;
     for (const field of metricFields) {
-      if (source === "apple_health" && item[field] === null) continue;
+      if (source !== "import" && item[field] === null) continue;
       if (!isNonNegativeInteger(item[field])) {
         throw new MetricsPayloadError(`${field} must be a non-negative whole number.`);
       }
@@ -216,8 +225,14 @@ export async function POST(request: Request) {
 
   try {
     // ?existing=skip keeps days already saved and reports them, instead of
-    // rejecting the whole import.
-    if (new URL(request.url).searchParams.get("existing") === "skip") {
+    // rejecting the whole import. ?existing=fill also fills in blank totals on
+    // those days, so a second source can add what the first one didn't record.
+    const existing = new URL(request.url).searchParams.get("existing");
+    if (existing === "fill") {
+      const { inserted, filledDates, skippedDates } = await fillDailyMetrics(session.user.id, metrics);
+      return NextResponse.json({ inserted, filled: filledDates, skipped: skippedDates }, { status: 201 });
+    }
+    if (existing === "skip") {
       const { inserted, skippedDates } = await insertNewDailyMetrics(session.user.id, metrics);
       return NextResponse.json({ inserted, skipped: skippedDates }, { status: 201 });
     }

@@ -21,7 +21,20 @@ it("saves valid days for the signed-in owner only", async () => {
   const response = await post(days, { "X-Baseline-Preview-Owner": "owner-1" });
   expect(response.status).toBe(201);
   expect(await response.json()).toEqual({ saved: 2 });
-  expect(saveVitals).toHaveBeenCalledWith("owner-1", days);
+  expect(saveVitals).toHaveBeenCalledWith("owner-1", days, "apple_health");
+});
+
+it("passes the export source along and refuses unknown ones", async () => {
+  const days = [{ date: "2026-11-01", hrv: 62, restingHeartRate: 51 }];
+  const send = (source: string) =>
+    POST(new Request(`http://localhost/api/vitals?source=${source}`, { method: "POST", body: JSON.stringify(days) }));
+  expect((await send("oura")).status).toBe(201);
+  expect(saveVitals).toHaveBeenLastCalledWith("owner-1", days, "oura");
+  expect((await send("garmin")).status).toBe(201);
+  expect(saveVitals).toHaveBeenLastCalledWith("owner-1", days, "garmin");
+  const refused = await send("strava");
+  expect(refused.status).toBe(400);
+  expect(saveVitals).toHaveBeenCalledTimes(2);
 });
 
 it("refuses signed-out requests and a changed account", async () => {

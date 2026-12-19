@@ -10,6 +10,7 @@ import { readPromptHistory } from "@/lib/promptHistory";
 import { CheckInForm } from "./CheckInForm";
 import { DayForm } from "./DayForm";
 import { DayPicker } from "./DayPicker";
+import { SOURCE_NAMES, type MetricSource } from "@/types/metrics";
 import styles from "./journal.module.css";
 export default async function Journal({
   searchParams,
@@ -46,7 +47,7 @@ export default async function Journal({
           <h2>Daily totals</h2>
           {metric && (
             <p>
-              Original source: {metric.source === "apple_health" ? "Apple Health" : metric.source}
+              Original source: {SOURCE_NAMES[metric.source as MetricSource] ?? metric.source}
               {metric.manually_corrected && " · Manually corrected"}
             </p>
           )}

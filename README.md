@@ -34,10 +34,11 @@ npm run db:migrate:apple-health
 npm run db:migrate:check-in-fields
 npm run db:migrate:beta-invites
 npm run db:migrate:check-in-faces
+npm run db:migrate:import-sources
 npm run db:seed
 ```
 
-Run the migrations in that order. They map to `database/migrations/001` through `010`.
+Run the migrations in that order. They map to the files in `database/migrations/`, oldest first.
 
 If `psql` fails with an error about `root.crt` on a managed database like Neon, add `PGSSLROOTCERT=system` to `.env.local` (or put it in front of the command). That tells `psql` to trust the system's certificates.
 

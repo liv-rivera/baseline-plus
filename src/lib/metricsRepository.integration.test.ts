@@ -28,6 +28,7 @@ const migrationFiles = [
   "008_check_in_fields.sql",
   "009_beta_invites.sql",
   "010_check_in_faces_and_fluid_units.sql",
+  "013_garmin_strava_oura_sources.sql",
 ];
 
 const makeMetric = (
@@ -287,9 +288,85 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       [id(), userId],
     )).rejects.toThrow(/daily_metrics_has_a_total_check/);
     await expect(pool.query(
-      "INSERT INTO daily_metrics (id, user_id, metric_date, steps, source) VALUES ($1, $2, '2026-11-09', 10, 'garmin')",
+      "INSERT INTO daily_metrics (id, user_id, metric_date, steps, source) VALUES ($1, $2, '2026-11-09', 10, 'fitbit')",
       [id(), userId],
     )).rejects.toThrow(/daily_metrics_source_check/);
+    for (const [day, source] of [["10", "garmin"], ["11", "strava"], ["12", "oura"]]) {
+      await pool.query(
+        `INSERT INTO daily_metrics (id, user_id, metric_date, steps, source) VALUES ($1, $2, '2026-11-${day}', 10, $3)`,
+        [id(), userId, source],
+      );
+    }
+  });
+
+  it("fills blank totals on saved days from a second source without replacing anything", async () => {
+    const { fillDailyMetrics, insertNewDailyMetrics, readDailyMetrics } = await import("./metricsRepository");
+    const { changeDay, readDay } = await import("./journal");
+    const blank = { readinessScore: null, activities: [], stepActivities: [], restPeriods: [], breathworkSessions: [] };
+    // Apple Health first: steps and move, no sleep on any day.
+    await insertNewDailyMetrics(userId, ["2026-11-18", "2026-11-19", "2026-11-20"].map((date) => ({
+      ...blank, date, source: "apple_health" as const, steps: 8000, moveCalories: 400, restMinutes: null, breatheMinutes: null,
+    })));
+    // Someone corrects the 20th by hand, so it's off limits.
+    const day20 = await readDay(userId, "2026-11-20");
+    await changeDay(userId, entry({ date: "2026-11-20", action: "metric", revision: day20.metric.revision, steps: "8100", calories: "400", rest: "", breathe: "" }));
+
+    const oura = (date: string) => ({
+      ...blank,
+      date,
+      source: "oura" as const,
+      steps: 9999,
+      moveCalories: 999,
+      restMinutes: 446,
+      breatheMinutes: 17,
+      breathworkSessions: [
+        { id: "m1", name: "Meditation", durationMinutes: 12 },
+        { id: "m2", name: "Breathing", durationMinutes: 5 },
+      ],
+    });
+    expect(await fillDailyMetrics(userId, ["2026-11-18", "2026-11-20", "2026-11-21"].map(oura))).toEqual({
+      inserted: 1,
+      filledDates: ["2026-11-18"],
+      skippedDates: ["2026-11-20"],
+    });
+    // Running it again changes nothing.
+    expect(await fillDailyMetrics(userId, [oura("2026-11-18")])).toEqual({ inserted: 0, filledDates: [], skippedDates: ["2026-11-18"] });
+
+    const byDate = Object.fromEntries((await readDailyMetrics(userId)).map((day) => [day.date, day]));
+    expect(byDate["2026-11-18"]).toMatchObject({
+      source: "apple_health",
+      steps: 8000,
+      moveCalories: 400,
+      restMinutes: 446,
+      breatheMinutes: 17,
+    });
+    expect(byDate["2026-11-18"].breathworkSessions).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "Meditation", durationMinutes: 12 }),
+      expect.objectContaining({ name: "Breathing", durationMinutes: 5 }),
+    ]));
+    expect(byDate["2026-11-19"]).toMatchObject({ restMinutes: null, breatheMinutes: null });
+    expect(byDate["2026-11-20"]).toMatchObject({ steps: 8100, manuallyCorrected: true });
+    expect(byDate["2026-11-20"].restMinutes ?? null).toBeNull();
+    expect(byDate["2026-11-21"]).toMatchObject({ source: "oura", steps: 9999, restMinutes: 446 });
+  });
+
+  it("keeps Garmin and Oura HRV (RMSSD) apart from Apple Health HRV (SDNN)", async () => {
+    const { saveVitals } = await import("./vitalsRepository");
+    await saveVitals(userId, [{ date: "2026-11-18", hrv: 44, restingHeartRate: 58 }]);
+    await saveVitals(userId, [{ date: "2026-11-18", hrv: 71, restingHeartRate: 49 }], "oura");
+    await saveVitals(userId, [{ date: "2026-11-19", hrv: 61, restingHeartRate: null }], "garmin");
+    const { rows } = await pool.query(
+      `SELECT local_date::text AS date, metric_key, value::float AS value, input_fingerprint FROM daily_metric_aggregates
+        WHERE user_id=$1 ORDER BY local_date, metric_key`,
+      [userId],
+    );
+    expect(rows).toEqual([
+      { date: "2026-11-18", metric_key: "hrv_rmssd", value: 71, input_fingerprint: "oura_export" },
+      { date: "2026-11-18", metric_key: "hrv_sdnn", value: 44, input_fingerprint: "apple_health_export" },
+      // The newest import's resting heart rate wins, and says where it came from.
+      { date: "2026-11-18", metric_key: "resting_heart_rate", value: 49, input_fingerprint: "oura_export" },
+      { date: "2026-11-19", metric_key: "hrv_rmssd", value: 61, input_fingerprint: "garmin_export" },
+    ]);
   });
 
   it("keeps absent check-ins absent and resolves concurrent saves without overwriting", async () => {
