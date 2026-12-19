@@ -2,6 +2,8 @@
 
 Baseline+ is getting a small companion app, iPhone first and Android after. It sits beside the web app rather than replacing it. The plan was agreed on 19 December 2026.
 
+Where things stand: the site is live, the privacy policy is up, the JSON API and the server side of app sign-in are done, and the app shell is in `mobile/`. Next are the app's sign-in screen, the check-in, Apple Health sync and the today view.
+
 ## Why an app
 
 The web app can only get Apple Health data from a full export: a zip you make on the phone, move to a computer and upload. A native app can read Apple Health directly through HealthKit, so HRV, resting heart rate, sleep, steps and workouts arrive on their own. That's the main reason for the app. Apple also turns down App Store apps that just wrap a website, so the app needs to do something the site can't.
@@ -20,7 +22,7 @@ Everything else, like comparisons, the weekly recap, import, export and settings
 - **Expo (React Native, TypeScript).** Same language as the rest of the code, and Android comes from the same codebase.
 - **A JSON API on the web app.** The web pages save check-ins through Next.js server actions, which only they can call, so the app uses signed-in JSON routes that read check-in settings, save a day and return today's summary, reusing the logic in `src/lib`. They're described in [api.md](api.md).
 - **Better Auth's Expo plugin**, with the app's URL scheme added to trusted origins, so the app can sign in with email and password and keep its session.
-- **A hosted web app.** The phone needs a real address to talk to, so the site goes on Vercel's free Hobby plan with the existing Neon database first.
+- **A hosted web app.** The phone needs a real address to talk to. The site runs at https://baselineplus.app on Vercel's free Hobby plan with the Neon database.
 
 ## How the app signs in
 
@@ -66,10 +68,10 @@ Google Play makes new personal accounts run a closed test with at least 12 teste
 
 ## Order
 
-1. Put the web app online
-2. Privacy policy page (App Store and Play review both ask for one)
-3. JSON API and app sign-in
-4. App shell, then sign-in, check-in, Apple Health sync and the today view
+1. Put the web app online (done)
+2. Privacy policy page, which App Store and Play review both ask for (done)
+3. JSON API and app sign-in on the server (done)
+4. App shell (done), then sign-in, check-in, Apple Health sync and the today view
 5. TestFlight build on the owner's iPhone, which is also how beta testers will get the app
 6. Android
 
