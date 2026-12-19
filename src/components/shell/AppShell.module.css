@@ -133,9 +133,23 @@
   font-size: 13px;
 }
 
-.main {
+.content {
+  display: flex;
   min-width: 0;
-  padding: 32px clamp(16px, 4vw, 48px) 64px;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px clamp(16px, 4vw, 48px) 48px;
+}
+
+.siteFooter {
+  margin: 0 clamp(16px, 4vw, 48px);
+  padding-right: 0;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
 }
 
 @media (max-width: 860px) {
