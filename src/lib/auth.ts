@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
 import {
   APIError,
   createAuthMiddleware,
@@ -10,6 +11,7 @@ import {
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
 import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
+import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
 import { logAuthEvent } from "@/lib/serverLog";
@@ -30,8 +32,11 @@ if (process.env.NODE_ENV === "production" && !configuredBaseURL) {
 export const auth = betterAuth({
   appName: "Baseline",
   baseURL,
-  // Previews also answer on their per-deployment address.
-  trustedOrigins: [new URL(baseURL).origin, ...previewOrigins()],
+  // The web app, the phone app's baselineplus:// scheme (see authOrigins.ts),
+  // and on previews their per-deployment addresses.
+  trustedOrigins: [...authTrustedOrigins(baseURL), ...previewOrigins()],
+  // Lets the Expo app sign in with email and password and keep its session.
+  plugins: [expo()],
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
   // Keep error objects (stacks, database host, request emails) out of the logs.
