@@ -22,6 +22,31 @@ Everything else, like comparisons, the weekly recap, import, export and settings
 - **Better Auth's Expo plugin**, with the app's URL scheme added to trusted origins, so the app can sign in with email and password and keep its session.
 - **A hosted web app.** The phone needs a real address to talk to, so the site goes on Vercel's free Hobby plan with the existing Neon database first.
 
+## How the app signs in
+
+The server side is in place. `src/lib/auth.ts` loads Better Auth's Expo plugin (`@better-auth/expo`) and trusts the app's URL scheme, `baselineplus://`, alongside the website (the list lives in `src/lib/authOrigins.ts`).
+
+A phone app's requests don't carry an `Origin` header the way a browser's do, so the Expo client sends `expo-origin: baselineplus://` instead and the plugin checks that against the trusted list. Anything else, like another app's scheme, is turned away. Expo Go addresses (`exp://...`) are only trusted when the server runs in development.
+
+On the phone, the client stores the session cookie in the iOS Keychain (through `expo-secure-store`) and sends it back on every request, so the app stays signed in for the same 7 days as the website. Signing out ends the session on the server too. For the app's own API calls (check-ins, today), it reads the cookie with `authClient.getCookie()`, sends it in a `Cookie` header and sets `credentials: "omit"`.
+
+The app needs `better-auth`, `@better-auth/expo`, `expo-secure-store` and `expo-network`, on the same Better Auth version as the website:
+
+```ts
+import { createAuthClient } from "better-auth/react";
+import { expoClient } from "@better-auth/expo/client";
+import * as SecureStore from "expo-secure-store";
+
+export const authClient = createAuthClient({
+  baseURL: process.env.EXPO_PUBLIC_API_URL ?? "https://baselineplus.app",
+  plugins: [
+    expoClient({ scheme: "baselineplus", storagePrefix: "baselineplus", storage: SecureStore }),
+  ],
+});
+```
+
+`npm run test:app-sign-in` builds the site, signs in the way the app does and checks that the session holds, that other schemes are refused and that signing out works. It runs in CI. Sign-up and password reset stay on the website for now.
+
 ## Keeping it free for as long as possible
 
 Nothing beyond the domain gets paid for until it has to be.
