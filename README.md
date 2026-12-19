@@ -85,11 +85,23 @@ The sign-in page offers verification resend and password recovery. Each email en
 
 For synthetic testing, use a throwaway database and an owner address at `example.test`. Integration tests need their own empty database too. On a managed database, use the provider's TLS connection string.
 
-## The live site
+## The live site and staging
 
-The app runs at https://baselineplus.app on Vercel's free Hobby plan, using the same Neon database as local development. Only `main` deploys; other branches don't build on Vercel. `vercel.json` pins the server code to Portland (`pdx1`) so it sits next to the database in us-west-2.
+There are three copies of the app, each with its own Neon database branch:
 
-Production settings live in the Vercel project, not in the repo. They match `.env.example`, with three differences: `DATABASE_URL` uses Neon's pooled connection string (the host has `-pooler` in it), `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are `https://baselineplus.app`, and `BETTER_AUTH_SECRET` is its own value, separate from the one on your laptop. Run migrations from your machine as before; Vercel doesn't run them.
+| | Address | Database |
+|---|---|---|
+| Production | https://baselineplus.app (deploys from `main`) | Neon `production` branch, real data |
+| Staging | A Vercel preview for every pull request and branch | Neon `staging` branch, demo data only |
+| Your laptop | http://localhost:3000 | Neon `dev` branch, a copy of production you can break |
+
+Everything runs on free plans: Vercel Hobby and Neon's free tier. `vercel.json` pins the server code to Portland (`pdx1`) so it sits next to the database in us-west-2.
+
+**Production** settings live in the Vercel project (Production environment), not in the repo. They match `.env.example`, except that `DATABASE_URL` uses Neon's pooled connection string (the host has `-pooler` in it), `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are `https://baselineplus.app`, and `BETTER_AUTH_SECRET` is its own value. Vercel doesn't run migrations, so apply a pull request's migration to the production branch yourself before you merge it.
+
+**Staging.** Vercel builds a preview of every pull request. Previews use the Preview settings in Vercel, which point at the staging database and leave `BETTER_AUTH_URL` unset (each preview works out its own address; see `src/lib/appUrl.ts`). Google sign-in is off there. When a preview is ready, the **Staging** workflow wipes the staging database, rebuilds it with that commit's migrations and the demo seed, and runs `e2e/staging-smoke.spec.ts` against the preview: public pages, demo login, saving a day and a check-in, and signing out. The result shows up as a check on the pull request. Preview sites sit behind Vercel's login, so open them while signed in to Vercel; the tests get through with Vercel's automation bypass secret.
+
+The workflow needs three repository secrets: `STAGING_DATABASE_URL` (the staging branch's pooled connection string), `STAGING_DEMO_PASSWORD` (the demo account's password on staging, 12+ characters) and `VERCEL_AUTOMATION_BYPASS_SECRET`. To rebuild staging by hand: `STAGING_DATABASE_URL=... BASELINE_DEMO_PASSWORD=... npm run staging:reset`. The reset refuses to touch a database with any account other than the demo account, so it can't wipe production by mistake.
 
 ## Data Model
 
