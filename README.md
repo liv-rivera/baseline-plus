@@ -35,6 +35,7 @@ npm run db:migrate:check-in-fields
 npm run db:migrate:beta-invites
 npm run db:migrate:check-in-faces
 npm run db:migrate:auth-rate-limits
+npm run db:migrate:profile-photos
 npm run db:migrate:import-sources
 npm run db:seed
 ```

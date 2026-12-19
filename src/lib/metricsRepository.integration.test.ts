@@ -29,6 +29,7 @@ const migrationFiles = [
   "009_beta_invites.sql",
   "010_check_in_faces_and_fluid_units.sql",
   "011_auth_rate_limits.sql",
+  "012_profile_photos.sql",
   "013_garmin_strava_oura_sources.sql",
 ];
 
@@ -1468,6 +1469,26 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         expect(rows[0].n).toBe(0);
       }
     });
+  });
+
+  it("saves, replaces and removes a profile photo, keeping users.image in step", async () => {
+    const { saveProfilePhoto, readProfilePhoto, removeProfilePhoto } = await import("./profilePhotoRepository");
+    const first = await saveProfilePhoto(userId, "image/jpeg", new Uint8Array([0xff, 0xd8, 0xff, 1]));
+    const second = await saveProfilePhoto(userId, "image/webp", new Uint8Array([82, 73, 70, 70, 2]));
+    expect(second).toMatch(/^\/api\/profile-photo\?v=\d+$/);
+    expect((await readProfilePhoto(userId))).toMatchObject({ content_type: "image/webp", data: Buffer.from([82, 73, 70, 70, 2]) });
+    const { rows } = await pool.query("SELECT image FROM users WHERE id=$1", [userId]);
+    expect(rows[0].image).toBe(second);
+    expect(first).toMatch(/^\/api\/profile-photo/);
+    await expect(
+      pool.query("INSERT INTO profile_photos (user_id, content_type, data) VALUES ($1, 'image/svg+xml', '\\x00')", [userId]),
+    ).rejects.toThrow();
+    await removeProfilePhoto(userId);
+    expect(await readProfilePhoto(userId)).toBeNull();
+    expect((await pool.query("SELECT image FROM users WHERE id=$1", [userId])).rows[0].image).toBeNull();
+    await saveProfilePhoto(userId, "image/png", new Uint8Array([0x89, 80, 78, 71]));
+    await pool.query("DELETE FROM users WHERE id=$1", [userId]);
+    expect((await pool.query("SELECT count(*)::int AS n FROM profile_photos WHERE user_id=$1", [userId])).rows[0].n).toBe(0);
   });
 
   describe("phone app API (T275)", () => {

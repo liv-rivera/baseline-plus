@@ -29,6 +29,7 @@
     "db:migrate:beta-invites": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/009_beta_invites.sql",
     "db:migrate:check-in-faces": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/010_check_in_faces_and_fluid_units.sql",
     "db:migrate:auth-rate-limits": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/011_auth_rate_limits.sql",
+    "db:migrate:profile-photos": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/012_profile_photos.sql",
     "db:migrate:import-sources": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/013_garmin_strava_oura_sources.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
