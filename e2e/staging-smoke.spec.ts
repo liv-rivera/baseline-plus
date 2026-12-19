@@ -50,7 +50,9 @@ test("the demo account logs in, saves a day and a check-in, and signs out", asyn
     .toBe(4321);
 
   await page.goto("/home/settings");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/home\/settings\/account$/);
+  // exact: the Account page also has "Sign out other devices".
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   expect((await page.request.get("/api/metrics")).status()).toBe(401);
 });

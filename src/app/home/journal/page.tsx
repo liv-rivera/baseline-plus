@@ -108,7 +108,7 @@ export default async function Journal({
           <h2 id="check-in">Check-in</h2>
           <p>
             Every field is optional. Leave anything you didn&apos;t notice empty.{" "}
-            <Link href="/home/settings#check-in-fields">Change fields</Link>
+            <Link href="/home/settings/check-in#check-in-fields">Change fields</Link>
           </p>
           <CheckInForm
             key={date + "check-in"}
