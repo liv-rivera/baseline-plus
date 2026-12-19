@@ -397,16 +397,16 @@ export default function ImportDataPage() {
                   {preview.length} records will be added.
                 </p>
               )}
-              <div className={styles.tableWrap}>
+              <div className={styles.tableWrap} role="region" aria-label="Records to add" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Steps</th>
-                      <th>Move kcal</th>
-                      <th>Rest min</th>
-                      <th>Breathwork min</th>
-                      <th>Readiness</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Steps</th>
+                      <th scope="col">Move kcal</th>
+                      <th scope="col">Rest min</th>
+                      <th scope="col">Breathwork min</th>
+                      <th scope="col">Readiness</th>
                     </tr>
                   </thead>
                   <tbody>

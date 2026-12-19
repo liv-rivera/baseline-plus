@@ -115,7 +115,7 @@
   justify-content: space-between;
   gap: 8px 24px;
   padding: 20px 0 24px;
-  color: #819088;
+  color: var(--muted);
   font-size: 13px;
 }
 
