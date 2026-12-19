@@ -2,7 +2,7 @@
 
 Baseline+ is a training and recovery dashboard for active people living with a chronic illness. It brings your daily activity, sleep and how you felt into one place, so you can see how training and symptoms line up over weeks rather than guessing day to day.
 
-Right now it's a personal project with a single owner account. A small invite-only beta is planned for 2027. It's built with Next.js, TypeScript, PostgreSQL and Better Auth, and it runs on free tiers.
+Right now it's a personal project with a single owner account. Next up is a small iPhone companion app for the daily check-in and automatic Apple Health sync, with Android to follow. A small invite-only beta comes after that, around March 2027. It's built with Next.js, TypeScript, PostgreSQL and Better Auth, and it runs on free tiers.
 
 Baseline+ is not a medical device and doesn't give medical advice.
 
@@ -186,6 +186,7 @@ Use the sample CSV in `public/examples` to exercise daily intake. The JSON API a
 - [User guide](docs/guide/README.md): plain-language help for people using the app.
 - [Metric and date contract](docs/metric-date-contract.md): what a day, a total and a comparison mean.
 - [Private build acceptance](docs/private-build-acceptance.md): migrations, rollback and the reproducible account rehearsal.
+- [Mobile app plan](docs/mobile-app.md): what the iPhone companion app does, how it's built, and what it costs.
 - [Restoring the database](docs/restoring-the-database.md): Neon's 6-hour restore history, step-by-step restore, and redoing deletions afterwards.
 - [Ready task decisions](docs/ready-task-decisions.md): decisions behind manual entry, check-ins, comparisons, intake and retention, recorded on 26 November 2026.
 
