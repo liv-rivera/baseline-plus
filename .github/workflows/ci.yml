@@ -161,3 +161,15 @@ jobs:
         run: |
           "$(go env GOPATH)/bin/mailpit" --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025 >/tmp/mailpit.log 2>&1 &
           npm run test:private-rehearsal
+
+  app-sign-in:
+    name: App sign-in (production build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:app-sign-in

@@ -33,10 +33,12 @@
     "email:art": "node scripts/render-email-art.mjs",
     "staging:reset": "node scripts/reset-staging-database.mjs",
     "test:staging": "playwright test -c playwright.staging.config.ts",
-    "email:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/preview-emails.ts"
+    "email:preview": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/preview-emails.ts",
+    "test:app-sign-in": "node scripts/app-sign-in-check.mjs"
   },
   "dependencies": {
-    "better-auth": "^1.7.6",
+    "@better-auth/expo": "^1.7.31",
+    "better-auth": "^1.7.31",
     "fflate": "^0.8.2",
     "lucide-react": "^1.48.0",
     "next": "16.3.3",
