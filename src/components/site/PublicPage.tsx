@@ -13,6 +13,9 @@ const nav = [
 export function PublicPage({ children }: { children: ReactNode }) {
   return (
     <div className={styles.page}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link className={styles.brand} href="/">
@@ -31,7 +34,9 @@ export function PublicPage({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main id="main-content" tabIndex={-1} className={styles.main}>
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
