@@ -2,12 +2,14 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
+import { expo } from "@better-auth/expo";
 import {
   APIError,
   createAuthMiddleware,
   getAuthoritativeSessionFromCtx,
 } from "better-auth/api";
 import { sendAccountEmail } from "@/lib/accountEmail";
+import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
 import { getDatabasePool } from "@/lib/database";
 
@@ -28,6 +30,10 @@ if (process.env.NODE_ENV === "production" && !configuredBaseURL) {
 export const auth = betterAuth({
   appName: "Baseline",
   baseURL,
+  // The web app plus the phone app's baselineplus:// scheme (see authOrigins.ts).
+  trustedOrigins: authTrustedOrigins(baseURL),
+  // Lets the Expo app sign in with email and password and keep its session.
+  plugins: [expo()],
   secret: secret ?? "baseline-development-only-secret-change-me",
   database: getDatabasePool(),
   socialProviders:
