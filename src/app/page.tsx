@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import styles from "./page.module.css";
 import { AuthForm } from "@/components/AuthForm";
+import { SiteFooter } from "@/components/site/SiteFooter";
 import { getRequestSession } from "@/lib/auth-session";
 
 export const dynamic = "force-dynamic";
@@ -53,9 +54,7 @@ export default async function Landing({
           </p>
         </div>
       </main>
-      <footer className={styles.footer}>
-        BASELINE <span aria-hidden="true">·</span> DAILY METRICS
-      </footer>
+      <SiteFooter variant="compact" className={styles.footer} />
     </div>
   );
 }

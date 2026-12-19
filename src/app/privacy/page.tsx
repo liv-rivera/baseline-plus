@@ -1,0 +1,251 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalDocument, Sections } from "@/components/site/LegalDocument";
+import { CONTACT_EMAIL } from "@/components/site/siteLinks";
+
+export const metadata: Metadata = { title: "Privacy Policy · Baseline+" };
+
+const mail = <a href={`mailto:${CONTACT_EMAIL}?subject=Privacy`}>{CONTACT_EMAIL}</a>;
+
+const sections = [
+  {
+    id: "about",
+    title: "About this policy",
+    body: (
+      <p>
+        This Privacy Policy explains how Baseline+ (&quot;Baseline+&quot;, &quot;we&quot;, &quot;us&quot; or
+        &quot;our&quot;) collects, uses, shares and protects information about you when you use the Baseline+ website,
+        web app and related services (the &quot;Service&quot;). It should be read together with our{" "}
+        <Link href="/terms">Terms of Use</Link>. A plain-language overview of our commitments is on our{" "}
+        <Link href="/security">Trust &amp; security</Link> page.
+      </p>
+    ),
+  },
+  {
+    id: "collect",
+    title: "Information we collect",
+    body: (
+      <>
+        <h3>Information you provide</h3>
+        <ul>
+          <li>
+            <strong>Account information:</strong> your email address and password. Passwords are stored only as a
+            secure hash.
+          </li>
+          <li>
+            <strong>Health and fitness information:</strong> data you import or enter, including daily totals (such as
+            steps, active energy, rest and breathwork), activities (such as runs or rides), readiness scores, heart rate
+            variability and resting heart rate.
+          </li>
+          <li>
+            <strong>Check-in information:</strong> symptom scores, notes, tags and other answers you record in daily
+            check-ins, and the check-in fields you configure.
+          </li>
+          <li>
+            <strong>Communications:</strong> the content of emails you send us.
+          </li>
+        </ul>
+        <h3>Information from other sources</h3>
+        <ul>
+          <li>
+            <strong>Google:</strong> if you link a Google account, the account identifier and email address Google
+            provides for sign-in.
+          </li>
+          <li>
+            <strong>Invitations:</strong> if you were invited, the email address the invitation was sent to, the date
+            it was sent, and any private note added by the account owner who sent it.
+          </li>
+        </ul>
+        <h3>Information collected automatically</h3>
+        <ul>
+          <li>
+            Session cookies, and the limited technical data (such as IP address and browser type) that our hosting
+            and infrastructure providers process to deliver and secure the Service.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "apple-health",
+    title: "Apple Health imports",
+    body: (
+      <p>
+        When you import an Apple Health export, the export file is processed in your browser on your own device. Only
+        the resulting daily totals are sent to our servers. The original export file is never uploaded to or stored by
+        Baseline+.
+      </p>
+    ),
+  },
+  {
+    id: "use",
+    title: "How we use information",
+    body: (
+      <>
+        <p>We use the information described above only to:</p>
+        <ul>
+          <li>provide, operate and maintain the Service, including your dashboard, journal and check-in prompts;</li>
+          <li>create and secure your account and authenticate you when you sign in;</li>
+          <li>send service emails, such as invitations, email verification and password resets;</li>
+          <li>respond to your requests and support inquiries; and</li>
+          <li>comply with legal obligations and enforce our Terms of Use.</li>
+        </ul>
+        <p>
+          We do not send marketing emails, display advertising, or use analytics or tracking tools in the Service. We do
+          not record your health data or check-in notes in application logs, and we do not use your data to train AI
+          models.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "health",
+    title: "Health information",
+    body: (
+      <p>
+        We treat all health and fitness information you provide as sensitive. We collect it only to provide the Service
+        to you, and we do not sell it or use it for advertising. Baseline+ is not a healthcare provider or health plan,
+        and the Service is generally not subject to the U.S. Health Insurance Portability and Accountability Act
+        (HIPAA). We nonetheless apply the commitments in this policy to all of your health information.
+      </p>
+    ),
+  },
+  {
+    id: "share",
+    title: "How we share information",
+    body: (
+      <>
+        <p>
+          <strong>We do not sell or rent your personal information</strong>, and we do not share it with advertisers,
+          data brokers, employers or insurers. We share information only as follows:
+        </p>
+        <ul>
+          <li>
+            <strong>Service providers</strong> that process data on our behalf and under our instructions: Neon
+            (database hosting), Resend (email delivery), Google (optional sign-in) and our website hosting provider.
+          </li>
+          <li>
+            <strong>Legal requirements</strong>, where disclosure is required by law, regulation or valid legal
+            process, or is necessary to protect the rights, safety or security of our users or others.
+          </li>
+          <li>
+            <strong>Business transfers</strong>, in connection with a merger, acquisition or sale of assets. We will
+            notify you before your information becomes subject to a different privacy policy.
+          </li>
+          <li>
+            <strong>With your consent</strong>, or at your direction.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies",
+    body: (
+      <p>
+        We use only strictly necessary cookies, to keep you signed in and secure your session. We do not use
+        advertising, analytics or third-party tracking cookies.
+      </p>
+    ),
+  },
+  {
+    id: "rights",
+    title: "Your rights and choices",
+    body: (
+      <>
+        <p>You can do the following at any time in the app:</p>
+        <ul>
+          <li>
+            <strong>Access and export</strong> your data from <strong>Settings &gt; Your data &gt; Download my records</strong>.
+          </li>
+          <li>
+            <strong>Correct or delete</strong> individual days from the Journal.
+          </li>
+          <li>
+            <strong>Delete all your data</strong> from <strong>Settings &gt; Delete all data</strong>, keeping your
+            account.
+          </li>
+          <li>
+            <strong>Delete your account</strong> from <strong>Settings</strong>, which removes your account, sign-in
+            methods, records and check-ins.
+          </li>
+        </ul>
+        <p>
+          Depending on where you live, you may have additional rights, such as the right to request access to,
+          correction of, or deletion of your personal information, or to object to or restrict certain processing. To
+          exercise these rights, contact us at {mail}. We will not discriminate against you for exercising them.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "retention",
+    title: "Data retention",
+    body: (
+      <p>
+        We keep your information for as long as your account is active. We do not maintain separate backups of your
+        data. Our database provider retains a restore history of up to 6 hours for recovery purposes, after which
+        deleted data is permanently removed. Invitation records remain on the sending account owner&apos;s invitation
+        list until removed; you may ask us to remove yours by contacting us.
+      </p>
+    ),
+  },
+  {
+    id: "security",
+    title: "Security",
+    body: (
+      <p>
+        We use reasonable technical and organizational measures to protect your information, including encryption in
+        transit and hashed passwords. No method of transmission or storage is completely secure, and we cannot
+        guarantee absolute security. If we become aware of a security incident affecting your personal information, we
+        will notify you as required by applicable law. See <Link href="/security">Trust &amp; security</Link> for
+        details.
+      </p>
+    ),
+  },
+  {
+    id: "international",
+    title: "International processing",
+    body: (
+      <p>
+        Your information may be processed and stored in countries other than the one in which you live, including the
+        United States, where data protection laws may differ from those in your country.
+      </p>
+    ),
+  },
+  {
+    id: "children",
+    title: "Children",
+    body: (
+      <p>
+        The Service is intended for adults aged 18 and over. We do not knowingly collect personal information from
+        anyone under 18. If you believe a minor has provided us with information, please contact us and we will delete
+        it.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes to this policy",
+    body: (
+      <p>
+        We may update this policy from time to time. If we make material changes, we will notify you by email before
+        the changes take effect. The &quot;Last updated&quot; date above shows when this policy was last revised.
+      </p>
+    ),
+  },
+  {
+    id: "contact",
+    title: "Contact us",
+    body: <p>If you have questions about this policy or our privacy practices, contact us at {mail}.</p>,
+  },
+];
+
+export default function Privacy() {
+  return (
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 19, 2026">
+      <Sections sections={sections} />
+    </LegalDocument>
+  );
+}

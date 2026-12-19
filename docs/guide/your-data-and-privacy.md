@@ -1,5 +1,7 @@
 # Your data and privacy
 
+The full Privacy Policy, Terms of Use and our Trust & security principles are on the site, linked from the footer of every page. Questions go to hello@baselineplus.app.
+
 ## What Baseline+ stores
 
 - Your account: email address, password (stored securely, never in plain text), and a linked Google account if you add one.
