@@ -49,7 +49,21 @@ Go to **Settings > Daily check-in**.
 - **Yes / no** for things like "took my rescue medication" or "had a flare".
 - **Number**, with an optional unit, for things like fluids or electrolyte tablets.
 
-**POTS starter set.** If you have POTS, or something like it, the starter set adds Dizziness, Brain fog, Flare today, Fluids (in your chosen unit), Salt (faces), Compression worn and Meds taken in one go. Anything you already track under the same name is left alone, and a field you'd hidden comes back instead of being added twice. Rename, hide or reorder them afterwards like any other field. The box disappears once you have every field in the set.
+**Starter sets.** Open **Starter sets** to add a group of fields in one go. Each set says which fields it would add, and only lists the ones you don't have yet. There's one for:
+
+- **POTS:** Dizziness, Brain fog, Flare today, Fluids (in your chosen unit), Salt (faces), Compression worn, Meds taken.
+- **ME/CFS and Long COVID:** Crash symptoms, Brain fog, Dizziness, Restful sleep (faces), Crash today, Stayed within my limits.
+- **Hypermobility and EDS:** Joint pain, Joint instability, Stomach upset, Dizziness, Subluxation or dislocation, Brace or tape used, Physio exercises done.
+- **Fibromyalgia:** Widespread pain, Stiffness, Brain fog, Restful sleep, Flare today, Meds taken.
+- **Migraine and headache:** Headache, Nausea, Light or sound sensitivity, Migraine attack, Relief meds taken, Period today.
+- **Arthritis and autoimmune:** Joint pain, Morning stiffness (minutes), Swollen joints, Rash or skin flare, Flare today, Meds taken.
+- **Gut conditions:** Stomach pain, Bloating, Urgency, Toilet trips, Flare today, Meds taken.
+- **Asthma and breathing:** Breathlessness, Cough or wheeze, Reliever puffs, Preventer taken.
+- **Type 1 diabetes:** Time in range (%), Lows, Carbs before exercise (g), Low during exercise, Insulin changed for exercise. It uses time in range and a count of lows, so it works whether your meter shows mg/dL or mmol/L.
+- **Period and cycle:** Period today, Cramps, Bloating, Low mood, Headache.
+- **Everyday training:** Stress, Mood (faces), Restful sleep, Caffeine (cups), Alcohol (drinks). No condition needed.
+
+They're a starting point, not a clinical list. You can add more than one set: a field two sets share, like Brain fog or Meds taken, is only added once. Anything you already track under the same name is left alone, and a field you'd hidden comes back instead of being added twice. Rename, hide or reorder them afterwards like any other field. A set disappears from the list once you have all of its fields.
 
 **Edit descriptions.** Faces fields have an **Edit descriptions** link under their name, so you can change the description under each face. For example, change the Salt amounts to the ranges you use.
 
