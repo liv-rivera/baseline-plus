@@ -86,6 +86,12 @@ The sign-in page offers verification resend and password recovery. Each email en
 
 For synthetic testing, use a throwaway database and an owner address at `example.test`. Integration tests need their own empty database too. On a managed database, use the provider's TLS connection string.
 
+## The live site
+
+The app runs at https://baselineplus.app on Vercel's free Hobby plan, using the same Neon database as local development. Only `main` deploys; other branches don't build on Vercel. `vercel.json` pins the server code to Portland (`pdx1`) so it sits next to the database in us-west-2.
+
+Production settings live in the Vercel project, not in the repo. They match `.env.example`, with three differences: `DATABASE_URL` uses Neon's pooled connection string (the host has `-pooler` in it), `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are `https://baselineplus.app`, and `BETTER_AUTH_SECRET` is its own value, separate from the one on your laptop. Run migrations from your machine as before; Vercel doesn't run them.
+
 ## Data Model
 
 `users` owns daily records. `daily_metrics` remains the dashboard projection, one row per user and local date, indexed by `(user_id, metric_date DESC)`. `metric_contributions` stores the existing detail-page contributions.
