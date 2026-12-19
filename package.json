@@ -40,9 +40,9 @@
   "dependencies": {
     "@better-auth/expo": "^1.7.31",
     "better-auth": "^1.7.31",
-    "fflate": "^0.8.2",
+    "fflate": "^0.8.4",
     "lucide-react": "^1.48.0",
-    "next": "16.3.3",
+    "next": "^16.5.3",
     "nodemailer": "^10.6.1",
     "papaparse": "^5.7.0",
     "pg": "^8.23.0",
@@ -65,13 +65,13 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/coverage-v8": "^5.0.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "^16.5.3",
     "jsdom": "^29.1.1",
     "typescript": "^5",
-    "vitest": "^5.0.2"
+    "vitest": "^5.1.2"
   }
 }
