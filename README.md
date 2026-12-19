@@ -206,6 +206,7 @@ Use the sample CSV in `public/examples` to exercise daily intake. The JSON API a
 - [Metric and date contract](docs/metric-date-contract.md): what a day, a total and a comparison mean.
 - [Private build acceptance](docs/private-build-acceptance.md): migrations, rollback and the reproducible account rehearsal.
 - [Mobile app plan](docs/mobile-app.md): what the iPhone companion app does, how it's built, and what it costs.
+- [Phone app](mobile/README.md): the Expo app in `mobile/`, and how to run it in the iOS Simulator or on your own iPhone for free.
 - [Check-in and today API](docs/api.md): the signed-in JSON routes the phone app uses to read the check-in form, save a day and show today's summary.
 - [When the site is down](docs/when-the-site-is-down.md): the health page, Vercel rollback, reading the logs, and `npm run test:health-logs`.
 - [Restoring the database](docs/restoring-the-database.md): Neon's 6-hour restore history, step-by-step restore, and redoing deletions afterwards.

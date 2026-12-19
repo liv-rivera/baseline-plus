@@ -12,6 +12,7 @@ export default defineConfig({
     environment: "node",
     globals: true,
     include: ["**/*.integration.test.ts"],
+    exclude: ["**/node_modules/**", "mobile/**"],
     testTimeout: 20_000,
     hookTimeout: 20_000,
   },
