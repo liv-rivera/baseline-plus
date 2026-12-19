@@ -161,7 +161,7 @@ export const UserDetailsPopup = () => {
                     {signingOut ? "Signing out..." : "Sign out"}
                   </button>
                 </div>
-              <a href="/home/settings">Manage sign-in methods</a>
+              <a href="/home/settings/account">Account settings</a>
             </section>
             {notice && <p className={styles.notice} role="status">{notice}</p>}
           </div>

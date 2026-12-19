@@ -12,9 +12,11 @@ If the email doesn't turn up after a few minutes, check your spam folder and mak
 
 ## Signing in
 
-Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. If Google sign-in is offered, you can link your Google account in **Settings** once you've signed in with your password, as long as your Google account uses the same email address. After that, **Continue with Google** works too.
+Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. If Google sign-in is offered, you can link your Google account in **Settings > Account** once you've signed in with your password, as long as your Google account uses the same email address. After that, **Continue with Google** works too.
 
-Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password.
+Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password. If you know your password and just want a new one, use **Change password** in **Settings > Account**.
+
+Settings has a page for each area: **Account** (your name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
 
 To sign out, use **Sign out** at the bottom of the sidebar.
 

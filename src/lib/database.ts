@@ -2,6 +2,8 @@ import "server-only";
 
 import { Pool } from "pg";
 
+import { logIdleDatabaseError } from "@/lib/serverLog";
+
 export class DatabaseConfigurationError extends Error {
   constructor(message: string) {
     super(message);
@@ -27,6 +29,7 @@ export function getDatabasePool(): Pool {
       connectionTimeoutMillis: 5_000,
       allowExitOnIdle: process.env.NODE_ENV !== "production",
     });
+    globalWithPool.baselineDatabasePool.on("error", logIdleDatabaseError);
   }
 
   return globalWithPool.baselineDatabasePool;

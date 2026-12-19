@@ -70,7 +70,7 @@ describe("UserDetailsPopup", () => {
   it("opens account settings from the profile", async () => {
     render(<UserDetailsPopup />);
     await userEvent.click(screen.getByRole("button", {name:"Open account details"}));
-    expect(screen.getByRole("link", {name:"Manage sign-in methods"})).toHaveAttribute("href","/home/settings");
+    expect(screen.getByRole("link", {name:"Account settings"})).toHaveAttribute("href","/home/settings/account");
   });
 
   it("shows the signed-in profile and signs out", async () => {

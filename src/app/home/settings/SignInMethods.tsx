@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import styles from "./settings.module.css";
 export function SignInMethods({
   googleId,
   enabled,
@@ -23,8 +24,8 @@ export function SignInMethods({
         ? await authClient.unlinkAccount({ accountId: googleId })
         : await authClient.linkSocial({
             provider: "google",
-            callbackURL: "/home/settings",
-            errorCallbackURL: "/home/settings?error=link",
+            callbackURL: "/home/settings/account",
+            errorCallbackURL: "/home/settings/account?error=link",
           });
       if (result.error) throw new Error();
       if (linked) {
@@ -61,17 +62,32 @@ export function SignInMethods({
     }
   }
   return (
-    <section>
-      <h2>Sign-in methods</h2>
-      <p>Email and password</p>
-      <p>Google: {linked ? "connected" : "disconnected"}</p>
-      {(enabled || linked) && (
-        <button disabled={busy} onClick={change}>
-          {linked ? "Disconnect Google" : "Link Google"}
-        </button>
-      )}
-      <details>
+    <>
+      <div className={styles.row}>
+        <div>
+          <h3>Google</h3>
+          <p>
+            {linked
+              ? "Connected. You can sign in with Google or your password."
+              : "Not connected. Link Google to sign in without typing your password."}
+          </p>
+        </div>
+        {(enabled || linked) && (
+          <button
+            className={linked ? styles.secondary : undefined}
+            disabled={busy}
+            onClick={change}
+          >
+            {linked ? "Disconnect Google" : "Link Google"}
+          </button>
+        )}
+      </div>
+      <details className={styles.inline}>
         <summary>Sign in again to change methods</summary>
+        <p className={styles.hint}>
+          For your safety, linking or disconnecting Google only works within
+          five minutes of signing in.
+        </p>
         <form onSubmit={reauthenticate}>
           <label>
             Email{" "}
@@ -94,7 +110,7 @@ export function SignInMethods({
           <button disabled={busy}>Verify password</button>
         </form>
       </details>
-      <p role="status">{message}</p>
-    </section>
+      <p role="status" className={styles.status}>{message}</p>
+    </>
   );
 }
