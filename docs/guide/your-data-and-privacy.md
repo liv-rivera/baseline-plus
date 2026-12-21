@@ -8,6 +8,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.
 - Activities that came with your data, such as runs or rides.
 - Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.
+- If you connect Oura or Garmin, the access they gave Baseline+, encrypted. Disconnecting deletes it.
 - Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
 - Your check-ins and your check-in setup.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
@@ -30,7 +31,7 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. It also disconnects Oura and Garmin, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
 **Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, profile photo, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
 

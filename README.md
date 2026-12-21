@@ -37,6 +37,7 @@ npm run db:migrate:check-in-faces
 npm run db:migrate:auth-rate-limits
 npm run db:migrate:profile-photos
 npm run db:migrate:import-sources
+npm run db:migrate:device-sync
 npm run db:migrate:apple-health-details
 npm run db:seed
 ```
@@ -121,9 +122,9 @@ The workflow needs three repository secrets: `STAGING_DATABASE_URL` (the staging
 
 The provider foundation adds `provider_connections` for consent/scopes and encrypted-token fields, `provider_records` for external identity and normalization status, `activities` and `activity_sources` for cross-provider workout reconciliation, typed `metric_observations`, `daily_metric_aggregates`, and algorithm-versioned `recovery_scores`. `provider_sync_cursors` and `provider_sync_jobs` support backfill and incremental work; `provider_webhook_events` stores only event identifiers/status, not raw webhook payloads. Provider records can carry retention deadlines so provider-specific purge policies can be enforced.
 
-These tables are foundation only: provider OAuth, webhook handlers, workers, device companions, and the new aggregate/score pipeline are not implemented yet. Strava is intentionally not connected: its June 2026 API policy appears to prohibit the persistent storage and cross-source analytics Baseline+ needs. Obtain written provider clarification and legal approval before implementing any Strava-derived storage or scoring. Garmin also requires program approval and may license specific commercial metrics; Oura requires app approval above 10 users.
+Oura and Garmin sync use `provider_connections` for the connection and its encrypted access (see [Connected devices](#connected-devices)). The other tables are foundation only: webhook handlers, workers, device companions, and the new aggregate/score pipeline are not implemented yet. Strava is intentionally not connected: its API policy caps storage at seven days and appears to prohibit the cross-source analytics Baseline+ needs. Obtain written provider clarification and legal approval before implementing any Strava-derived storage or scoring.
 
-Before building connectors, use the authenticated server session as the sole source of user identity. Store provider tokens only encrypted at rest, never return credentials to the client, request minimal scopes, verify webhook signatures, enqueue event processing, and implement disconnect, provider revocation, user deletion, retention purges, and periodic reconciliation.
+Before building more connectors, use the authenticated server session as the sole source of user identity. Store provider tokens only encrypted at rest, never return credentials to the client, request minimal scopes, verify webhook signatures, enqueue event processing, and implement disconnect, provider revocation, user deletion, retention purges, and periodic reconciliation.
 
 Chart queries read a bounded window of recent records; averages are computed in PostgreSQL across the user's full history. Imports are validated on the server and inserted in a transaction. For CSV imports, if any date already exists, the whole batch is rejected. Apple Health imports skip dates that already exist instead (see below). `DATABASE_POOL_MAX` tunes the application connection pool; serverless deployments should use a provider's pooled connection endpoint.
 
@@ -131,7 +132,7 @@ Chart queries read a bounded window of recent records; averages are computed in 
 
 The welcome page supports email and password sign-up and log-in, plus Google when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Google never creates an account by itself: it only signs in to an existing one that uses the same verified email. New accounts must verify their email before signing in; after following the link, they are signed in and sent on to `/home` (the link lands on `/`, which forwards signed-in visitors and explains an expired or used link). The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar.
 
-Settings is split into pages under `/home/settings`: **Account** (name, email, password, Google, closing the account), **Plan & billing** (free during the beta), **Daily check-in**, **Data & privacy** (download and delete), and **Beta invites**, which only the owner sees. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
+Settings is split into pages under `/home/settings`: **Account** (name, email, password, Google, closing the account), **Plan & billing** (free during the beta), **Daily check-in**, **Connected devices** (Oura and Garmin sync), **Data & privacy** (download and delete), and **Beta invites**, which only the owner sees. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
 
 ## CSV import
 
@@ -144,6 +145,22 @@ date,steps,moveCalories,restMinutes,breatheMinutes,readinessScore
 Each row belongs to the calendar date supplied by the source. Enter a local YYYY-MM-DD date, including for historical records after travel. The importer does not shift a row to the server timezone or infer how to split a session crossing midnight. Supply daily totals for steps (count), move (active kcal), rest and breathwork (minutes, 0–1440 each). Rest is the source's recorded rest time; it does not imply measured sleep. The four totals are required: zero means an observed zero. Leave an unknown readiness score blank or omit its column. A supplied 0–100 score comes from the source and is displayed with its origin. Baseline+ does not calculate a readiness score.
 
 CSV rows store totals without creating event details. The import preview identifies the destination account. Any duplicate date rejects the entire batch. To transfer totals previously saved by this browser, open **Import earlier browser data**, preview them and confirm the account. The original browser copy is retained. Existing database rows and any earlier contribution history are preserved by migration 005. Before reverting to a schema that requires scores, review missing scores explicitly; assigning zero would change their meaning.
+
+## Connected devices
+
+**Settings > Connected devices** syncs Oura and Garmin without export files. A connected service syncs when its owner opens the app (at most once an hour), when they press Sync now, and once a day from the Vercel cron job in `vercel.json`, which is all the Hobby plan allows. The first sync reads the last 90 days. Later ones re-read a week, because rings and watches upload late and sleep gets revised.
+
+To turn it on, set these in `.env.local`, or in Vercel's Production environment for the live site, then redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `DEVICE_SYNC_KEY` | `openssl rand -base64 32`. Encrypts saved access. If it's lost or changed, everyone has to disconnect and connect again. |
+| `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET` | From an app made at [developer.ouraring.com](https://developer.ouraring.com), with the redirect address `<BETTER_AUTH_URL>/api/connections/oura/callback` and the `daily` and `session` scopes. |
+| `CRON_SECRET` | `openssl rand -hex 32`. Vercel sends it with the daily run, and the route refuses everyone else. |
+
+**Oura** works for any account, up to 10 people until Oura approves the app. Each person needs an active Oura Membership. **Garmin** uses its Personal API with a key from Garmin Connect. Garmin's terms only allow a personal key in a tool its owner runs, so only `BASELINE_OWNER_EMAIL` sees the form. Other people would need Garmin's Starter Access. Keys last up to a year, then a new one has to be pasted in. **Apple Health** has no web access at all and needs the iPhone app.
+
+A sync fills in blank totals and updates numbers it wrote itself. `synced_day_totals` remembers what it wrote, so it never changes another source's total, a day corrected by hand, or a day that was deleted. Heart readings follow the same rule per day. The code is in `src/lib/deviceSync/`. Garmin doesn't document its responses, so that reader follows other open-source clients.
 
 ## Apple Health import
 
@@ -204,7 +221,7 @@ The check-in on each journal day uses the fields set under Settings > Daily chec
 
 ### Backup and deletion
 
-There are two ways to remove data. **Delete all data**, under **Settings > Data & privacy**, clears every saved day, activity, Apple Health and CSV import, and check-in, but keeps the account, its sign-in methods and any provider connections. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
+There are two ways to remove data. **Delete all data**, under **Settings > Data & privacy**, clears every saved day, activity, Apple Health and CSV import, and check-in, and disconnects Oura and Garmin so the next sync can't bring the days back. It keeps the account and its sign-in methods. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
 
 **Delete my account**, at the bottom of **Settings > Account**, requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. The owner's database is on Neon's free plan, whose restore history keeps up to 6 hours of changes, so deleted records can be recovered from it for up to 6 hours and then they're gone. The app makes no other copies of real data. **Settings > Data & privacy** explains this to users. If a restore is ever needed, follow [Restoring the database](docs/restoring-the-database.md), which covers reapplying deletions made after the restore point.
 

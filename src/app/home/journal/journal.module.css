@@ -33,7 +33,7 @@
   font-size: 14px;
 }
 
-.page a:not(.button):not(.button-secondary) {
+.page a:not(:global(.button)):not(:global(.button-secondary)) {
   color: var(--accent);
   font-weight: 600;
 }
