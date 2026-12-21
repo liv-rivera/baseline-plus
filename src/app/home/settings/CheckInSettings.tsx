@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { CHECK_IN_PRESETS } from "@/lib/checkInPresets";
+import { CHECK_IN_PRESETS, missingPresetFields } from "@/lib/checkInPresets";
 import { type CheckInField, type CheckInTime, FACES, type FluidUnit } from "@/lib/checkInValues";
 import { type ManageState, manageCheckIn } from "./checkInSettingsActions";
 import styles from "./checkInSettings.module.css";
@@ -135,19 +135,36 @@ export function CheckInSettings({
         <button disabled={pending}>Add field</button>
       </form>
 
-      {CHECK_IN_PRESETS.filter((preset) =>
-        preset.fields.some((f) => !active.some((a) => a.label.toLowerCase() === f.label.toLowerCase())),
-      ).map((preset) => (
-        <form key={preset.id} action={act} className={styles.preset}>
-          {hidden("preset")}
-          <input type="hidden" name="preset" value={preset.id} />
-          <div>
-            <strong>{preset.name}</strong>
-            <p>{preset.description}</p>
-          </div>
-          <button className={styles.quiet} disabled={pending}>Add {preset.name}</button>
-        </form>
-      ))}
+      {(() => {
+        const offered = CHECK_IN_PRESETS.map((preset) => ({
+          preset,
+          missing: missingPresetFields(preset, active.map((field) => field.label)),
+        })).filter(({ missing }) => missing.length > 0);
+        if (offered.length === 0) return null;
+        return (
+          <details className={styles.presets}>
+            <summary>Starter sets ({offered.length})</summary>
+            <p className={styles.note}>
+              Ready-made fields that people with these conditions often track. They&apos;re a starting point, not a
+              clinical list: rename, hide or reorder anything afterwards. Fields you already have are left alone.
+            </p>
+            {offered.map(({ preset, missing }) => (
+              <form key={preset.id} action={act} className={styles.preset}>
+                {hidden("preset")}
+                <input type="hidden" name="preset" value={preset.id} />
+                <div>
+                  <strong>{preset.name}</strong>
+                  <p>{preset.description}</p>
+                  <p>Adds {missing.map((field) => field.label).join(", ")}.</p>
+                </div>
+                <button className={styles.quiet} disabled={pending} aria-label={`Add ${preset.name} starter set`}>
+                  Add
+                </button>
+              </form>
+            ))}
+          </details>
+        );
+      })()}
 
       {retired.length > 0 && (
         <details>

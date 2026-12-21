@@ -190,3 +190,17 @@
 .labels button {
   justify-self: start;
 }
+
+.section .presets {
+  display: grid;
+  gap: 10px;
+}
+
+.section .presets summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.section .presets > p {
+  margin: 0;
+}
