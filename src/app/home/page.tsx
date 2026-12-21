@@ -2,17 +2,24 @@
 
 import Link from "next/link";
 import { Dashboard } from "@/components/dashboard/Dashboard";
+import { QuickCheckIn } from "@/components/dashboard/QuickCheckIn";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 import styles from "./page.module.css";
 
 export default function Home() {
-  const { metrics: dailyMetrics, averages, loading, error } = useDailyMetrics();
+  const { metrics: dailyMetrics, averages, loading, error, refreshQuietly } = useDailyMetrics();
   const latest = dailyMetrics[dailyMetrics.length - 1];
 
-  if (loading || error || !latest) {
+  // A failed background refresh keeps the records already on screen.
+  if (loading || !latest) {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Dashboard</h1>
+        {!loading && !error && (
+          <div className={styles.quick}>
+            <QuickCheckIn />
+          </div>
+        )}
         <section className={styles.dataState} role={error ? "alert" : "status"}>
           <h2>{error ? "Could not load dashboard" : loading ? "Loading dashboard" : "No metric records yet"}</h2>
           <p>
@@ -20,7 +27,7 @@ export default function Home() {
               ? "Try loading your records again."
               : loading
                 ? "Loading your records."
-                : "Open the daily journal or import a file to add your first record."}
+                : "Import a file or type in a day's totals to fill your dashboard. You can check in above without any."}
           </p>
           {!loading && !error && (
             <div className={styles.actions}>
@@ -35,5 +42,5 @@ export default function Home() {
     );
   }
 
-  return <Dashboard metrics={dailyMetrics} averages={averages} />;
+  return <Dashboard metrics={dailyMetrics} averages={averages} onCheckInSaved={refreshQuietly} />;
 }

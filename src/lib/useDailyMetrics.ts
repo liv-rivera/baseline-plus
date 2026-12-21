@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Averages, DailyMetrics } from "@/types/metrics";
 
 type MetricsResponse = {
@@ -21,6 +21,8 @@ export function useDailyMetrics() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  /** Reads the records again behind the current screen, for after a check-in is saved. */
+  const refreshQuietly = useCallback(() => setRefreshKey((key) => key + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,6 +36,7 @@ export function useDailyMetrics() {
         }
 
         const data = payload as MetricsResponse;
+        setError(null);
         setMetrics(data.metrics);
         setAverages(data.averages);
       } catch (loadError) {
@@ -58,6 +61,7 @@ export function useDailyMetrics() {
     averages,
     loading,
     error,
+    refreshQuietly,
     refresh: () => {
       setLoading(true);
       setError(null);

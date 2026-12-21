@@ -19,6 +19,7 @@ import {
   type MetricKey,
 } from "@/lib/dashboardStats";
 import type { Averages, DailyMetrics } from "@/types/metrics";
+import { QuickCheckIn } from "./QuickCheckIn";
 import { TrainingChart } from "./TrainingChart";
 import styles from "./Dashboard.module.css";
 
@@ -27,6 +28,8 @@ type DashboardProps = {
   averages: Averages;
   /** Read-only sample: no links into account pages. */
   demo?: boolean;
+  /** Called after today's quick check-in saves, to read the records again. */
+  onCheckInSaved?: () => void;
 };
 
 const ranges = [
@@ -89,18 +92,19 @@ function Scale({ label, value }: { label: string; value: number | null | undefin
 }
 
 /** The whole signed-in dashboard. /demo renders this same component with sample records. */
-export function Dashboard({ metrics, averages, demo = false }: DashboardProps) {
+export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: DashboardProps) {
   const [range, setRange] = useState<number>(42);
   const latest = metrics[metrics.length - 1];
   const trends = calculateTrend(metrics);
   const changes = calculateChange(averages, latest);
   const days = trainingDays(metrics, latest, range);
   const sessions = recentSessions(metrics);
-  const journalHref = `/home/journal?date=${latest.date}`;
+  const journalHref = `/home/journal?date=${latest.date}#check-in`;
   const band = readinessBand(metrics, latest);
 
   return (
     <div className={styles.dashboard}>
+      {!demo && <QuickCheckIn onSaved={onCheckInSaved} />}
       <section className={`${styles.hero} ${styles[BAND_CLASS[band.tone]]}`} aria-labelledby="readiness-title">
         <div className={styles.heroScore}>
           {latest.readinessScore !== null ? (
@@ -135,7 +139,10 @@ export function Dashboard({ metrics, averages, demo = false }: DashboardProps) {
           {!latest.checkIn && <p className={styles.heroSource}>No check-in for {shortDate(latest.date)}.</p>}
           {!demo && (
             <div className={styles.headerActions}>
-              <Link className="button" href={journalHref}>{latest.checkIn ? "Edit check-in" : "Add a check-in"}</Link>
+              {/* The latest day with data is often not today, so the button names it. */}
+              <Link className="button-secondary" href={journalHref}>
+                {latest.checkIn ? "Edit check-in" : "Add a check-in"} for {shortDate(latest.date)}
+              </Link>
               <Link className="button-secondary" href="/home/import">Import data</Link>
             </div>
           )}
