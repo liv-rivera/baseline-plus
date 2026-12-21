@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonStyles, CallToAction, Cards, Hero, PhotoBand, PhotoCredits, PublicPage, Section } from "@/components/site/PublicPage";
+import { buttonStyles, CallToAction, Cards, Hero, PhotoBand, PublicPage, Section } from "@/components/site/PublicPage";
 
 export const metadata: Metadata = { title: "About · Baseline+" };
 
@@ -65,10 +65,6 @@ export default function About() {
           Baseline+ is in private development. A small, invite-only beta is planned for 2027, alongside an iPhone app.
           It&apos;s free while in beta. If you&apos;d like to hear when it opens, <Link href="/contact">get in touch</Link>.
         </p>
-      </Section>
-
-      <Section title="Photo credits" intro="Every photo on this site is a real photograph from Unsplash, lightly colour-graded. We never use AI-generated images.">
-        <PhotoCredits />
       </Section>
 
       <CallToAction title="See what Baseline+ looks like">

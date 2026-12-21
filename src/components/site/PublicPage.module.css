@@ -197,11 +197,15 @@
 .credits {
   display: grid;
   gap: 6px;
-  margin-top: 20px;
+  margin-top: 32px;
   padding: 0;
   list-style: none;
   color: var(--muted);
   font-size: 14px;
+}
+
+.credits li {
+  margin: 0;
 }
 
 .credits a {
