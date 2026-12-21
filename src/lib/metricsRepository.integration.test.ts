@@ -1354,6 +1354,28 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect((await listCheckInFields(legacyUser)).map((f) => f.label)).not.toContain("Salt");
     });
 
+    it("adds a second starter set without repeating the fields two sets share", async () => {
+      const { applyCheckInPreset, listCheckInFields } = await import("./checkIns");
+      await applyCheckInPreset(userId, "pots");
+      expect(await applyCheckInPreset(userId, "fibromyalgia")).toEqual({
+        ok: true,
+        added: ["Widespread pain", "Stiffness", "Restful sleep"],
+        restored: [],
+        skipped: ["Brain fog", "Flare today", "Meds taken"],
+      });
+      expect(await applyCheckInPreset(userId, "everyday")).toMatchObject({
+        ok: true,
+        added: ["Stress", "Mood", "Caffeine", "Alcohol"],
+        skipped: ["Restful sleep"],
+      });
+      const fields = await listCheckInFields(userId);
+      const labels = fields.map((f) => f.label.toLowerCase());
+      expect(new Set(labels).size).toBe(labels.length);
+      expect(fields.find((f) => f.label === "Restful sleep")).toMatchObject({ kind: "faces", preset: "fibromyalgia" });
+      expect(fields.find((f) => f.label === "Caffeine")).toMatchObject({ kind: "number", unit: "cups", preset: "everyday" });
+      expect(fields.at(-1)?.systemKey).toBe("notes");
+    });
+
     it("saves faces answers as 1 to 4 and shows them on the day", async () => {
       const { applyCheckInPreset, listCheckInFields, readCheckIn, saveCheckIn } = await import("./checkIns");
       const { CHECK_IN_JSON } = await import("./checkInJson");
