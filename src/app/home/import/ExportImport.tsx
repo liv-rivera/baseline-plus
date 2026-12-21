@@ -4,6 +4,8 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } fr
 import Link from "next/link";
 import { fromFileList, pickedFromDrop, readPicked, type PickedFile } from "@/lib/fileImports/archive";
 import { ExportFileError, type ImportSourceId, type ImportSummary, type ImportedDay } from "@/lib/fileImports/types";
+import { ExportGuide } from "./ExportGuide";
+import type { ServiceGuide } from "./serviceGuides";
 import styles from "./page.module.css";
 
 // One import panel for a file export (Garmin, Strava, Oura). The export is read
@@ -18,7 +20,7 @@ export type ExportSourceConfig = {
   id: ImportSourceId;
   name: string;
   intro: string;
-  steps: ReactNode[];
+  guide: ServiceGuide;
   dropTitle: string;
   dropHelp: string;
   /** Which files inside the export are read. */
@@ -192,11 +194,7 @@ export function ExportImport({ source, ownerId, ownerEmail, savedDates, disabled
 
       <p className={styles.panelIntro}>{source.intro}</p>
 
-      <ol className={styles.exportSteps}>
-        {source.steps.map((step, index) => (
-          <li key={index}>{step}</li>
-        ))}
-      </ol>
+      <ExportGuide id={source.id} {...source.guide} />
 
       <div
         className={`${styles.dropZone} ${dragging ? styles.dropZoneActive : ""}`}
