@@ -3,53 +3,61 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { INSIGHT_RULES, symptomInsights, symptomRows, type InsightInput, type SymptomInsight, type SymptomRow } from "@/lib/symptomInsights";
+import { addDays } from "@/lib/trainingResponse";
+import { AfterTraining } from "./AfterTraining";
 import dashboard from "./Dashboard.module.css";
 import styles from "./SymptomPanel.module.css";
 
 const shortDate = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
-const addDays = (date: string, offset: number) => {
-  const value = new Date(`${date}T12:00:00Z`);
-  value.setUTCDate(value.getUTCDate() + offset);
-  return value.toISOString().slice(0, 10);
-};
 
-/** Symptoms day by day, then where they line up with training, sleep and heart readings. */
+/** Symptoms day by day, what they do after training, then where they line up with sleep and heart readings. */
 export function SymptomPanel({ metrics, checkIns, vitals, end, days, demo = false }: InsightInput & { end: string; days: number; demo?: boolean }) {
-  const result = useMemo(() => symptomInsights({ metrics, checkIns, vitals }), [metrics, checkIns, vitals]);
+  return (
+    <section className={dashboard.panel} aria-labelledby="symptoms-title">
+      <div className={styles.heading}>
+        <h2 id="symptoms-title">Symptoms and training</h2>
+        {!demo && <Link href="/home/symptoms">All symptoms and sessions</Link>}
+      </div>
+      <SymptomDays checkIns={checkIns} vitals={vitals} end={end} days={days} demo={demo} />
+      <h3 className={styles.subheading}>After training</h3>
+      <AfterTraining metrics={metrics} checkIns={checkIns} limit={3} demo={demo} />
+      <h3 className={styles.subheading}>What lines up</h3>
+      <LinesUp metrics={metrics} checkIns={checkIns} vitals={vitals} />
+    </section>
+  );
+}
+
+/** One row per symptom, one square per day. */
+export function SymptomDays({ checkIns, vitals, end, days, demo = false }: Omit<InsightInput, "metrics"> & { end: string; days: number; demo?: boolean }) {
   const rows = useMemo(() => symptomRows(checkIns, end, days), [checkIns, end, days]);
   const alerts = useMemo(() => {
     const byDate = new Map(vitals.map((v) => [v.date, v.highHeartRateAlerts ?? 0]));
     return Array.from({ length: days }, (_, i) => byDate.get(addDays(end, i - days + 1)) ?? 0);
   }, [vitals, end, days]);
+  if (rows.length === 0)
+    return (
+      <p className={dashboard.subtle}>
+        No scores in this range yet. {demo ? "" : "Tap an answer under “How was today?” on the dashboard to start."}
+      </p>
+    );
   return (
-    <section className={dashboard.panel} aria-labelledby="symptoms-title">
-      <h2 id="symptoms-title">Symptoms and training</h2>
-      {rows.length === 0 ? (
-        <p className={dashboard.subtle}>
-          No scores in this range yet. {demo ? "" : "Tap an answer under “How was today?” to start."}
-        </p>
-      ) : (
-        <>
-          <div className={styles.rows}>
-            {rows.map((row) => <Strip key={row.field} row={row} end={end} />)}
-            {alerts.some(Boolean) && <AlertStrip alerts={alerts} end={end} />}
-            <div className={styles.dates} aria-hidden="true">
-              <span>{shortDate(addDays(end, -(days - 1)))}</span>
-              <span>{shortDate(end)}</span>
-            </div>
-          </div>
-          <p className={styles.key}>
-            <span aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((n) => <i key={n} className={styles[`v${n}`]} />)}
-            </span>
-            1 is lightest, 5 is darkest. Gaps are days without an answer.
-          </p>
-        </>
-      )}
-      <h3 className={styles.subheading}>What lines up</h3>
-      <Findings result={result} />
-    </section>
+    <>
+      <div className={styles.rows}>
+        {rows.map((row) => <Strip key={row.field} row={row} end={end} />)}
+        {alerts.some(Boolean) && <AlertStrip alerts={alerts} end={end} />}
+        <div className={styles.dates} aria-hidden="true">
+          <span>{shortDate(addDays(end, -(days - 1)))}</span>
+          <span>{shortDate(end)}</span>
+        </div>
+      </div>
+      <p className={styles.key}>
+        <span aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((n) => <i key={n} className={styles[`v${n}`]} />)}
+        </span>
+        1 is lightest, 5 is darkest. Gaps are days without an answer.
+      </p>
+    </>
   );
 }
 
@@ -111,7 +119,8 @@ function AlertStrip({ alerts, end }: { alerts: number[]; end: string }) {
   );
 }
 
-function Findings({ result }: { result: ReturnType<typeof symptomInsights> }) {
+export function LinesUp({ metrics, checkIns, vitals }: InsightInput) {
+  const result = useMemo(() => symptomInsights({ metrics, checkIns, vitals }), [metrics, checkIns, vitals]);
   if (result.status === "collecting")
     return (
       <p className={dashboard.subtle}>
@@ -121,7 +130,7 @@ function Findings({ result }: { result: ReturnType<typeof symptomInsights> }) {
   if (!result.insights.length)
     return (
       <p className={dashboard.subtle}>
-        Nothing stands out across {result.days} days of check-ins. Your symptoms didn&apos;t clearly move with training, sleep, HRV or resting heart rate.
+        Nothing stands out across {result.days} days of check-ins. Your symptoms didn&apos;t clearly move with sleep, HRV or resting heart rate.
       </p>
     );
   return (

@@ -12,6 +12,10 @@ The big number is your readiness score for that day, out of 100, if one was reco
 
 Underneath, it tells you how far the score is above or below your usual, meaning the middle value of the 28 days before. It needs at least four scored days to work that out.
 
+**Your check-in outranks the score.** If you marked a flare, crash or migraine attack, or a symptom is clearly worse than your usual, the headline goes by that instead: **Go by your symptoms** or **Symptoms are up**. "Clearly worse" means two points past the middle value of your last 28 days, or one point if that makes it a 4. A 5 always counts. For energy it works the other way round.
+
+If your check-in has a crash field, such as **Crash today** or **Stayed within my limits**, the dashboard never says "Ready to train". It says **Readiness is good**, and for two days after a bigger session it reminds you that symptoms can still show up.
+
 Baseline+ doesn't calculate readiness itself. The score has to come from your data, for example a spreadsheet import from a service that gives you one. Apple Health doesn't have a readiness score, so if that's your only source you'll see "No readiness score today", and everything else still works.
 
 These labels describe a number. They aren't advice about whether you should train. You know your body and your condition, and your care team knows your situation.
@@ -42,14 +46,21 @@ Days you checked in but haven't imported yet are included, so the chart runs up 
 
 **Day by day.** Each symptom you score from 1 to 5 gets a row, with one square per day. Lighter is 1 and darker is 5, and a gap is a day you didn't answer. The number on the right is your average over the last 7 days, next to the 7 days before.
 
-**What lines up.** Once you have 14 days of check-ins, this looks for symptoms that move with your training, sleep, HRV or resting heart rate:
+**After training.** Symptoms often show up a day or two after a session, not straight away. Each chart follows one symptom from the training day to three days later, in points above or below your average for the three days before. The solid line is your bigger training days (above your own middle session). The dashed line is lighter or rest days that started out at a similar level, so a good or bad week doesn't skew it. If bigger days were clearly followed by worse symptoms, the text says by how much and when. It needs at least 6 bigger days with check-ins around them.
 
-- **Training** compares how much a score changed from one day to the next. "The day after more than 37 minutes of training, Dizziness went up 1.3" means it rose by 1.3 points, on average, between those training days and the day after. 37 minutes would be your own middle value, counting rest days as zero.
+**What lines up.** Once you have 14 days of check-ins, this looks for symptoms that move with your sleep, HRV or resting heart rate:
+
 - **Sleep, HRV and resting heart rate** split your days at your own middle value, then compare each day's score with the days around it. That keeps a flare week from skewing the result.
 
 It covers the last 90 days and shows four at most. A comparison only appears when each side has at least 6 days and the difference is clearly bigger than your normal ups and downs. If nothing does, it says so. Chance patterns can still slip through, so treat one as something to watch.
 
 Yes/no answers such as **Meds taken** or **Compression worn** are never compared. People often reach for those because a day is already bad, which would make them look like the cause.
+
+### The Symptoms page
+
+**All symptoms and sessions** opens a page with every symptom's chart, plus **Sessions and what followed**: how often your symptoms went up within two days of no training, a smaller session or a bigger one, and what happened after each of your latest sessions. "Went up" means your scores rose by three quarters of a point or more on average, or a flare started. If you did a bigger session the very next day, what came after it counts towards that one. Soreness is left out, because two or three days of it after training is normal.
+
+All of this looks back. It isn't a target or a safe amount, and it can't tell you what caused a flare. If you have ME/CFS or crash after activity, [NICE guidance](https://www.nice.org.uk/guidance/ng206/chapter/Recommendations) is to stay within your energy limits. The research behind these charts is weaker for some conditions than others.
 
 ## Recent
 

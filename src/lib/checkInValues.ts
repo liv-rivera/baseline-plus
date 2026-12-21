@@ -48,6 +48,9 @@ export const FACE_LABELS = ["Much less than I'd like", "A bit less", "About righ
 /** Approximate salt amounts for each face, from 10 mg up to 10 g (used by the POTS Salt field). */
 export const SALT_FACE_LABELS = ["About 10 mg to 1 g", "About 1 to 3 g", "About 3 to 6 g", "About 6 to 10 g"];
 
+/** Number fields with this unit are answered by tapping 0 to 10 instead of typing. */
+export const OUT_OF_TEN = "out of 10";
+
 export const FLUID_UNITS = ["L", "oz"] as const;
 export type FluidUnit = (typeof FLUID_UNITS)[number];
 
@@ -77,7 +80,7 @@ export const LIMITS = {
  * Empty always means "not recorded": never the lowest score, "no" or zero.
  */
 export function parseCheckInAnswer(
-  field: Pick<CheckInField, "kind" | "label">,
+  field: Pick<CheckInField, "kind" | "label"> & { unit?: string | null },
   raw: unknown,
 ): CheckInAnswer | null | { error: string } {
   const text = typeof raw === "string" ? raw.trim() : raw;
@@ -109,6 +112,7 @@ export function parseCheckInAnswer(
       const value = Number(text);
       if (!Number.isFinite(value) || value < 0 || value > LIMITS.number)
         return { error: `${field.label}: enter a number from 0 to ${LIMITS.number}.` };
+      if (field.unit === OUT_OF_TEN && value > 10) return { error: `${field.label}: choose 0 to 10.` };
       return { kind: "number", number: value };
     }
     case "notes": {

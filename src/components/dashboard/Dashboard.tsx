@@ -11,7 +11,6 @@ import {
   formatSigned,
   percentChange,
   priorMedian,
-  readinessBand,
   recentSessions,
   sportLabels,
   symptomText,
@@ -19,6 +18,7 @@ import {
   type MetricKey,
 } from "@/lib/dashboardStats";
 import { mergeWorkouts } from "@/lib/mergeImported";
+import { dayHeadline } from "@/lib/symptomStatus";
 import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 import { QuickCheckIn } from "./QuickCheckIn";
 import { SymptomPanel } from "./SymptomPanel";
@@ -114,7 +114,7 @@ export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals =
   const days = trainingDays(trained, { date: end }, range, checkIns);
   const sessions = recentSessions(trained);
   const journalHref = `/home/journal?date=${latest.date}#check-in`;
-  const band = readinessBand(metrics, latest);
+  const band = useMemo(() => dayHeadline(trained, latest, checkIns), [trained, latest, checkIns]);
 
   return (
     <div className={styles.dashboard}>

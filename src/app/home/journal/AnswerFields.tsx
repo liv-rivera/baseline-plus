@@ -124,3 +124,45 @@ export function YesNoField({
     </fieldset>
   );
 }
+
+const EFFORT_WORDS = ["Rest", "Very, very easy", "Easy", "Moderate", "Somewhat hard", "Hard", "Hard", "Very hard", "Very hard", "Very hard", "Maximal"];
+
+/** A number from 0 to 10, answered by tapping. Used for number fields measured "out of 10". */
+export function TenField({
+  field,
+  initial,
+  onChange,
+}: {
+  field: CheckInField;
+  initial: number | null;
+  onChange?: (value: number | null) => void;
+}) {
+  const [value, setValueState] = useState<number | null>(initial);
+  const setValue = (next: number | null) => {
+    setValueState(next);
+    onChange?.(next);
+  };
+  const words = field.label === "Session effort" ? EFFORT_WORDS : null;
+  return (
+    <fieldset className={styles.field}>
+      <legend className={styles.label}>{field.label}</legend>
+      <input type="hidden" name={`field_${field.id}`} value={value ?? ""} />
+      <div className={`${styles.scale} ${styles.ten}`} role="radiogroup" aria-label={field.label}>
+        {Array.from({ length: 11 }, (_, n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={value === n}
+            aria-label={words ? `${n}: ${words[n]}` : String(n)}
+            className={value === n ? styles.selected : undefined}
+            onClick={() => setValue(value === n ? null : n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      {words && <p className={styles.hint}>{value === null ? "How hard the whole session felt. 0 rest · 10 maximal" : (words[value] ?? "")}</p>}
+    </fieldset>
+  );
+}

@@ -49,6 +49,7 @@ describe("check-in presets", () => {
       "asthma",
       "type-1-diabetes",
       "cycle",
+      "session-effort",
       "everyday",
     ]);
     for (const preset of CHECK_IN_PRESETS) {
