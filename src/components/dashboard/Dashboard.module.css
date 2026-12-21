@@ -110,18 +110,42 @@
 }
 
 .kpiLink {
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
 .kpiLink:hover {
   border-color: var(--line-strong);
   box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.kpiLink:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .kpiLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
+}
+
+.kpiMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  transition: gap 150ms ease;
+}
+
+.kpiLink:hover .kpiMore {
+  gap: 4px;
 }
 
 .kpiValue {

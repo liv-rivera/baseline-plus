@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from "lucide-react";
+import { DashboardTabs } from "@/components/shell/DashboardTabs";
 import { ReadinessGauge } from "@/components/readinessGauge";
 import { calculateChange, calculateTrend } from "@/lib/metricCalculations";
 import {
@@ -104,6 +105,7 @@ export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: D
 
   return (
     <div className={styles.dashboard}>
+      {!demo && <DashboardTabs />}
       {!demo && <QuickCheckIn onSaved={onCheckInSaved} />}
       <section className={`${styles.hero} ${styles[BAND_CLASS[band.tone]]}`} aria-labelledby="readiness-title">
         <div className={styles.heroScore}>
@@ -153,9 +155,17 @@ export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: D
         {kpis.map(({ key, label, href, format, unit }) => {
           const value = typeof latest[key] === "number" ? (latest[key] as number) : null;
           const pct = percentChange(value, priorMedian(metrics, latest, key));
+          const linked = Boolean(href) && !demo;
           const body = (
             <>
-              <p className={styles.kpiLabel}>{label}</p>
+              <p className={styles.kpiLabel}>
+                {label}
+                {linked && (
+                  <span className={styles.kpiMore} aria-hidden="true">
+                    Details <ChevronRight size={14} strokeWidth={2.2} />
+                  </span>
+                )}
+              </p>
               <p className={styles.kpiValue}>
                 {format(value)}
                 {unit && value !== null && <small> {unit}</small>}
@@ -163,7 +173,7 @@ export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: D
               <Delta pct={pct} />
             </>
           );
-          return href && !demo ? (
+          return linked && href ? (
             <Link key={key} href={href} className={`${styles.kpi} ${styles.kpiLink}`}>
               {body}
               <span className="visually-hidden">View {label.toLowerCase()} details</span>
