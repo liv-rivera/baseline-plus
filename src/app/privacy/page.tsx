@@ -56,6 +56,11 @@ const sections = [
             provides for sign-in.
           </li>
           <li>
+            <strong>Connected devices:</strong> if you connect Oura or Garmin, the daily activity, sleep, breathing
+            sessions, heart rate variability and resting heart rate that service shares, and the access credentials it
+            issues, which we store encrypted. You choose whether to connect, and can disconnect at any time.
+          </li>
+          <li>
             <strong>Invitations:</strong> if you were invited, the email address the invitation was sent to, the date
             it was sent, and any private note added by the account owner who sent it.
           </li>
@@ -171,7 +176,11 @@ const sections = [
           </li>
           <li>
             <strong>Delete all your data</strong> from <strong>Settings &gt; Delete all data</strong>, keeping your
-            account.
+            account. This also disconnects Oura and Garmin.
+          </li>
+          <li>
+            <strong>Disconnect a device</strong> from <strong>Settings &gt; Connected devices</strong>, which deletes the
+            stored access credentials. Days already saved stay until you delete them.
           </li>
           <li>
             <strong>Delete your account</strong> from <strong>Settings</strong>, which removes your account, sign-in

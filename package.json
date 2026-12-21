@@ -31,6 +31,7 @@
     "db:migrate:auth-rate-limits": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/011_auth_rate_limits.sql",
     "db:migrate:profile-photos": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/012_profile_photos.sql",
     "db:migrate:import-sources": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/013_garmin_strava_oura_sources.sql",
+    "db:migrate:device-sync": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/014_device_sync.sql",
     "db:migrate:apple-health-details": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/015_imported_symptoms_and_workouts.sql",
     "db:migrate:check-in-reminder": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/016_check_in_reminder.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",

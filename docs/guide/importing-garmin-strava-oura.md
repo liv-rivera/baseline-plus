@@ -1,6 +1,8 @@
 # Importing from Garmin, Strava and Oura
 
-Each of these services lets you download everything it has on you as a file. Baseline+ reads that file in your browser and only sends the daily totals, the same way the Apple Health import works. You don't need a paid plan with any of them, and nothing stays connected afterwards: to bring in newer data, download a fresh export and import it again.
+Each of these services lets you download everything it has on you as a file. Baseline+ reads that file in your browser and only sends the daily totals, the same way the Apple Health import works. If you'd rather have new days arrive by themselves, see [Syncing Oura and Garmin](connected-devices.md). A file is still the way to bring in years of history.
+
+You don't need a paid plan with any of them, and nothing stays connected afterwards: to bring in newer data, download a fresh export and import it again.
 
 Go to **Import** and pick the service at the top of the page.
 
