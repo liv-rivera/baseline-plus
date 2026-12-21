@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { FacesField, ScoreField, TenField, YesNoField } from "@/app/home/journal/AnswerFields";
 import { CheckInPrompt } from "@/app/home/journal/CheckInPrompt";
 import form from "@/app/home/journal/checkIn.module.css";
@@ -14,6 +15,24 @@ import styles from "./QuickCheckIn.module.css";
 
 /** How many questions show before "More". They're the first ones in Settings > Daily check-in. */
 const MAIN_FIELDS = 3;
+
+// The day the card was last hidden, remembered in this browser only. It's back the next day.
+const HIDDEN_KEY = "quick-check-in-hidden";
+const isHidden = (date: string) => {
+  try {
+    return localStorage.getItem(HIDDEN_KEY) === date;
+  } catch {
+    return false;
+  }
+};
+const rememberHidden = (date: string, hidden: boolean) => {
+  try {
+    if (hidden) localStorage.setItem(HIDDEN_KEY, date);
+    else localStorage.removeItem(HIDDEN_KEY);
+  } catch {
+    // Storage can be unavailable; the choice then lasts until the page reloads.
+  }
+};
 
 type Loaded = { fields: CheckInField[]; checkIn: SavedCheckIn | null; prompts: Prompt[] };
 
@@ -35,6 +54,15 @@ export function QuickCheckIn({ onSaved }: { onSaved?: () => void }) {
 
 function Today({ date, onSaved }: { date: string; onSaved?: () => void }) {
   const [loaded, setLoaded] = useState<Loaded | "failed" | null>(null);
+  const [hidden, setHidden] = useState(() => isHidden(date));
+  const hideButton = useRef<HTMLButtonElement>(null);
+  const showButton = useRef<HTMLButtonElement>(null);
+  const change = (next: boolean) => {
+    rememberHidden(date, next);
+    // The pressed button disappears, so keyboard focus moves to the one that undoes it.
+    flushSync(() => setHidden(next));
+    (next ? showButton : hideButton).current?.focus();
+  };
   useEffect(() => {
     const controller = new AbortController();
     const read = async (url: string) => {
@@ -53,27 +81,44 @@ function Today({ date, onSaved }: { date: string; onSaved?: () => void }) {
   const journalHref = `/home/journal?date=${date}#check-in`;
   const day = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
   return (
-    <section className={styles.card} aria-labelledby="quick-check-in-title">
-      <div className={styles.heading}>
-        <h2 id="quick-check-in-title">How was today?</h2>
-        <p>{day}</p>
-      </div>
-      {loaded === null && <p className={styles.note} role="status">Loading your questions…</p>}
-      {loaded === "failed" && (
-        <p className={styles.note} role="alert">
-          Could not load your questions. <Link href={journalHref}>Open the journal</Link>
-        </p>
+    <>
+      {hidden && (
+        <button ref={showButton} type="button" className={styles.show} onClick={() => change(false)}>
+          Show today’s check-in
+        </button>
       )}
-      {loaded && loaded !== "failed" && <Questions date={date} journalHref={journalHref} onSaved={onSaved} {...loaded} />}
-    </section>
+      {/* Hidden rather than removed, so an answer still being saved can finish or report a problem. */}
+      <section className={styles.card} aria-labelledby="quick-check-in-title" hidden={hidden}>
+        <div className={styles.heading}>
+          <h2 id="quick-check-in-title">How was today?</h2>
+          <p>{day}</p>
+          <button ref={hideButton} type="button" className={styles.hide} onClick={() => change(true)}>
+            Hide for today
+          </button>
+        </div>
+        {loaded === null && <p className={styles.note} role="status">Loading your questions…</p>}
+        {loaded === "failed" && (
+          <p className={styles.note} role="alert">
+            Could not load your questions. <Link href={journalHref}>Open the journal</Link>
+          </p>
+        )}
+        {loaded && loaded !== "failed" && <Questions date={date} journalHref={journalHref} onSaved={onSaved} onProblem={() => setHidden(false)} {...loaded} />}
+      </section>
+    </>
   );
 }
 
-function Questions({ date, journalHref, fields, checkIn, prompts, onSaved }: Loaded & { date: string; journalHref: string; onSaved?: () => void }) {
+function Questions({ date, journalHref, fields, checkIn, prompts, onSaved, onProblem }: Loaded & { date: string; journalHref: string; onSaved?: () => void; onProblem: () => void }) {
   const [status, setStatus] = useState<SaveStatus>({ state: "idle" });
   const [quiet, setQuiet] = useState<string[]>(() => Object.keys(checkIn?.answers ?? {}));
   // One saver per card: it holds the revision between taps.
-  const [saver] = useState(() => new QuickCheckInSaver(date, checkIn, setStatus, onSaved));
+  const [saver] = useState(() => {
+    const report = (next: SaveStatus) => {
+      setStatus(next);
+      if (next.state === "error") onProblem();
+    };
+    return new QuickCheckInSaver(date, checkIn, report, onSaved);
+  });
   const { main, more } = useMemo(() => {
     const tappable = fields.filter((f) => f.kind !== "notes" && (f.kind !== "number" || f.unit === OUT_OF_TEN));
     const first = tappable.slice(0, MAIN_FIELDS);
