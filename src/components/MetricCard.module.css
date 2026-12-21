@@ -34,8 +34,8 @@
 }
 
 .interactive:hover {
-  border-color: #afc4b7;
-  box-shadow: 0 3px 10px rgba(24, 53, 46, 0.08);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card);
 }
 
 .interactive:focus-visible {
