@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SYNCED_EVENT } from "@/lib/deviceSync/syncOnOpen";
 import type { Averages, DailyMetrics } from "@/types/metrics";
 
 type MetricsResponse = {
@@ -52,6 +53,13 @@ export function useDailyMetrics() {
 
     return () => controller.abort();
   }, [refreshKey]);
+
+  // A device sync finished: load the new days in place, without the loading state.
+  useEffect(() => {
+    const reload = () => setRefreshKey((key) => key + 1);
+    window.addEventListener(SYNCED_EVENT, reload);
+    return () => window.removeEventListener(SYNCED_EVENT, reload);
+  }, []);
 
   return {
     metrics,
