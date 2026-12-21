@@ -5,8 +5,8 @@
 // Originals are named <key>.jpg (see src/content/photos.json). With --download the
 // script fetches any missing original from images.unsplash.com first.
 //
-// Editing is limited to traditional adjustments so every image stays a real photo:
-// a slight desaturation, lifted shadows and a neutral (no warm/tan) balance.
+// Editing is limited to traditional darkroom-style adjustments so every image stays a
+// real photo, and the same grade on every photo makes the set look like one series.
 // Never add AI-generated or AI-edited images here.
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -34,15 +34,36 @@ for (const photo of photos) {
     writeFileSync(original, Buffer.from(await response.arrayBuffer()));
   }
 
+  const graded = await grade(original);
   for (const width of widths) {
-    await sharp(original)
-      .rotate()
+    await sharp(graded)
       .resize({ width, withoutEnlargement: true })
-      // Neutral grade: 10% less saturation, shadows lifted a little, highlights eased.
-      .modulate({ saturation: 0.9 })
-      .linear(0.93, 10)
       .webp({ quality: 74, effort: 5 })
       .toFile(path.join(outDir, `${photo.key}-${width}.webp`));
   }
   console.log(`✓ ${photo.key}`);
+}
+
+/**
+ * One shared grade, in steps (each run separately because sharp reorders chained operations):
+ * 1. Pull white balance halfway to neutral and exposure halfway to a common brightness.
+ * 2. Take out about a fifth of the colour so bright pools and leaves don't shout.
+ * 3. A soft matte: blacks lifted towards a dark pine green, whites eased, never tan.
+ */
+async function grade(file) {
+  const base = await sharp(file).rotate().toBuffer();
+  const { channels } = await sharp(base).resize({ width: 400 }).stats();
+  const means = channels.slice(0, 3).map((c) => c.mean);
+  const grey = (means[0] + means[1] + means[2]) / 3;
+  const luma = 0.2126 * means[0] + 0.7152 * means[1] + 0.0722 * means[2];
+  const exposure = Math.min(1.15, Math.max(0.88, Math.sqrt(125 / luma)));
+  const balance = means.map((m) => Math.sqrt(grey / m) * exposure);
+
+  const balanced = await sharp(base).linear(balance, [0, 0, 0]).toBuffer();
+  const muted = await sharp(balanced).modulate({ saturation: 0.8 }).toBuffer();
+  // Shadows land near rgb(8, 13, 12) and whites near rgb(248, 248, 248).
+  return sharp(muted)
+    .linear([0.941, 0.922, 0.925], [8, 13, 12])
+    .jpeg({ quality: 95 })
+    .toBuffer();
 }
