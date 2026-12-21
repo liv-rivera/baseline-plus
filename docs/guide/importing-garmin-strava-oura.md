@@ -4,15 +4,15 @@ Each of these services lets you download everything it has on you as a file. Bas
 
 You don't need a paid plan with any of them, and nothing stays connected afterwards: to bring in newer data, download a fresh export and import it again.
 
-Go to **Import** and pick the service at the top of the page.
+Go to **Import** and pick the service at the top of the page. Each one has a four-step picture guide showing where to click.
 
 ## Getting the export
 
-**Garmin.** Sign in at garmin.com, open Account, then Data Management, and choose Export Your Data. Garmin emails a download link, usually within a few days. The zip can be several gigabytes. Drop it on the page as it is, or the folder you get when you open it.
+**Garmin.** On a computer, open garmin.com/account/datamanagement and sign in. Choose Export Your Data, then Request Data Export. Garmin emails a download link, usually within a day or two (big accounts can take longer). The zip can be several gigabytes. Drop it on the page as it is, or the folder you get when you open it.
 
-**Strava.** On strava.com, open Settings, then My Account. Under Download or Delete Your Account, choose Get Started, then Request Your Archive. The link usually arrives within a few hours. Drop the zip, or just the `activities.csv` inside it.
+**Strava.** On strava.com, open Settings, then My Account. Under Download your account, choose Get Started, then Request download. This only works on the website, not in the app. The link usually arrives within a few hours. Drop the zip, or just the `activities.csv` inside it.
 
-**Oura.** Sign in at membership.ouraring.com in a browser and request your data from the export page. Oura emails you when it's ready. Drop the zip, or the CSV files inside it. This works even if your membership has ended.
+**Oura.** Sign in at membership.ouraring.com in a browser and choose Export data, then Request your data. Oura emails you when it's ready, which can take up to 10 days. Download it from the same page and drop the zip, or the CSV files inside it. This works even if your membership has ended.
 
 ## What each one brings in
 
