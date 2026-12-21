@@ -4,6 +4,7 @@ import path from "node:path";
 import { Pool } from "pg";
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -31,6 +32,7 @@ const migrationFiles = [
   "011_auth_rate_limits.sql",
   "012_profile_photos.sql",
   "013_garmin_strava_oura_sources.sql",
+  "014_device_sync.sql",
 ];
 
 const makeMetric = (
@@ -1608,6 +1610,149 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         checkIn: null,
         prompts: [],
       });
+    });
+  });
+
+  describe("device sync", () => {
+    const now = new Date("2026-12-10T18:00:00Z");
+    const tokens = { accessToken: "access-1", refreshToken: "refresh-1", expiresAt: new Date(Date.now() + 86_400_000) };
+    let oura: Record<"daily_activity" | "sleep" | "session", object[]>;
+    let requests: { url: string; body: string; auth: string | null }[];
+    let tokenAnswer: () => Response;
+    let dataAnswer: (() => Response) | null;
+
+    beforeEach(() => {
+      process.env.DEVICE_SYNC_KEY = Buffer.alloc(32, 7).toString("base64");
+      process.env.OURA_CLIENT_ID = "client";
+      process.env.OURA_CLIENT_SECRET = "secret";
+      oura = { daily_activity: [], sleep: [], session: [] };
+      requests = [];
+      dataAnswer = null;
+      tokenAnswer = () => Response.json({ access_token: "access-2", refresh_token: "refresh-2", expires_in: 86_400 });
+      vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
+        const url = new URL(input);
+        requests.push({ url: input, body: String(init.body ?? ""), auth: new Headers(init.headers).get("authorization") });
+        if (url.pathname === "/oauth/token") return tokenAnswer();
+        if (url.pathname === "/oauth/revoke") return new Response(null);
+        return dataAnswer?.() ?? Response.json({ data: oura[url.pathname.split("/").pop() as keyof typeof oura], next_token: null });
+      });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const activity = (day: string, steps: number) => ({ day, steps, active_calories: 300 });
+    const night = (day: string, minutes: number) => ({
+      day, type: "long_sleep", total_sleep_duration: minutes * 60, average_hrv: 42, lowest_heart_rate: 51,
+    });
+    const setUp = async () => {
+      const sync = await import("./deviceSync/sync");
+      const { readDailyMetrics } = await import("./metricsRepository");
+      await sync.connectOura(userId, tokens);
+      return { ...sync, days: () => readDailyMetrics(userId) };
+    };
+    const connection = async () =>
+      (await pool.query("SELECT * FROM provider_connections WHERE user_id=$1", [userId])).rows[0];
+
+    it("keeps today's numbers current without touching other sources or corrected days", async () => {
+      const { insertDailyMetrics } = await import("./metricsRepository");
+      const { changeDay } = await import("./journal");
+      const { syncConnection, days } = await setUp();
+      const apple = { source: "apple_health" as const, activities: [], stepActivities: [], restPeriods: [], breathworkSessions: [] };
+      await insertDailyMetrics(userId, [makeMetric("2026-12-08", { ...apple, steps: 9000, restMinutes: null })]);
+      oura.daily_activity = [activity("2026-12-08", 100), activity("2026-12-09", 5000), activity("2026-12-10", 2000)];
+      oura.sleep = [night("2026-12-08", 400), night("2026-12-10", 420)];
+      oura.session = [{ id: "s", day: "2026-12-10", type: "breathing", start_datetime: "2026-12-10T07:00:00-10:00", end_datetime: "2026-12-10T07:10:00-10:00" }];
+      expect(await syncConnection(userId, "oura", { now })).toEqual({ provider: "oura", changedDays: 3, error: null });
+
+      const saved = await pool.query("SELECT updated_at::text AS r FROM daily_metrics WHERE user_id=$1 AND metric_date='2026-12-09'", [userId]);
+      expect(await changeDay(userId, entry({ date: "2026-12-09", action: "metric", steps: "5500", calories: "300", rest: "", breathe: "", revision: saved.rows[0].r }))).toBe("Saved.");
+
+      oura.daily_activity = [activity("2026-12-08", 200), activity("2026-12-09", 6000), activity("2026-12-10", 7000)];
+      oura.session = [{ ...oura.session[0], end_datetime: "2026-12-10T07:15:00-10:00" }];
+      expect((await syncConnection(userId, "oura", { now }))?.changedDays).toBe(1);
+      expect(await days()).toMatchObject([
+        { date: "2026-12-08", source: "apple_health", steps: 9000, restMinutes: 400 },
+        { date: "2026-12-09", steps: 5500, manuallyCorrected: true },
+        { date: "2026-12-10", source: "oura", steps: 7000, restMinutes: 420, breatheMinutes: 15, breathworkSessions: [{ durationMinutes: 15 }] },
+      ]);
+      expect((await syncConnection(userId, "oura", { now }))?.changedDays).toBe(0);
+    });
+
+    it("doesn't bring back a day its owner deleted", async () => {
+      const { syncConnection, days } = await setUp();
+      oura.daily_activity = [activity("2026-12-09", 5000)];
+      await syncConnection(userId, "oura", { now });
+      await pool.query("DELETE FROM daily_metrics WHERE user_id=$1", [userId]);
+      expect((await syncConnection(userId, "oura", { now }))?.changedDays).toBe(0);
+      expect(await days()).toEqual([]);
+    });
+
+    it("keeps each service's heart readings from replacing the other's", async () => {
+      const { saveVitals } = await import("./vitalsRepository");
+      const { syncConnection } = await setUp();
+      await saveVitals(userId, [{ date: "2026-12-10", hrv: 60, restingHeartRate: null }], "garmin");
+      oura.sleep = [night("2026-12-10", 420)];
+      await syncConnection(userId, "oura", { now });
+      const { rows } = await pool.query("SELECT metric_key, value::float FROM daily_metric_aggregates WHERE user_id=$1 ORDER BY 1", [userId]);
+      expect(rows).toEqual([{ metric_key: "hrv_rmssd", value: 60 }, { metric_key: "resting_heart_rate", value: 51 }]);
+    });
+
+    it("stores access encrypted, renews it once and asks for a new connection when Oura refuses", async () => {
+      const { syncConnection } = await setUp();
+      const stored = await connection();
+      expect(stored.access_token_ciphertext.toString("latin1")).not.toContain("access-1");
+      expect(stored.refresh_token_ciphertext.toString("latin1")).not.toContain("refresh-1");
+
+      await pool.query("UPDATE provider_connections SET token_expires_at = now() WHERE user_id=$1", [userId]);
+      expect((await syncConnection(userId, "oura", { now }))?.error).toBeNull();
+      expect(requests[0].body).toContain("refresh_token=refresh-1");
+      expect(requests[1].auth).toBe("Bearer access-2");
+
+      requests = [];
+      await pool.query("UPDATE provider_connections SET token_expires_at = now() WHERE user_id=$1", [userId]);
+      tokenAnswer = () => Response.json({ error: "invalid_grant" }, { status: 400 });
+      expect((await syncConnection(userId, "oura", { now }))?.error).toBe("reauthorize");
+      expect(requests[0].body).toContain("refresh_token=refresh-2");
+      expect(await connection()).toMatchObject({ status: "reauthorization_required", last_error_code: "reauthorize", sync_lease_until: null });
+      expect(await syncConnection(userId, "oura", { now })).toBeNull();
+    });
+
+    it("runs one sync at a time, and stays connected through a passing outage", async () => {
+      const { syncConnection } = await setUp();
+      const results = await Promise.all([syncConnection(userId, "oura", { now }), syncConnection(userId, "oura", { now })]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect(await syncConnection(userId, "oura", { now, minMinutes: 60 })).toBeNull();
+      dataAnswer = () => new Response("down", { status: 502 });
+      expect((await syncConnection(userId, "oura", { now }))?.error).toBe("unavailable");
+      expect(await connection()).toMatchObject({ status: "connected", last_error_code: "unavailable" });
+    });
+
+    it("saves nothing if the data is deleted while a sync is running", async () => {
+      const { deleteAllRecords } = await import("./deleteAllData");
+      const { syncConnection, days } = await setUp();
+      oura.daily_activity = [activity("2026-12-09", 5000)];
+      const stub = globalThis.fetch;
+      let deleted = false;
+      vi.stubGlobal("fetch", async (input: string, init: RequestInit) => {
+        const response = await stub(input, init);
+        if (!deleted) {
+          deleted = true;
+          await deleteAllRecords(userId);
+        }
+        return response;
+      });
+      expect(await syncConnection(userId, "oura", { now })).toBeNull();
+      expect(await days()).toEqual([]);
+      expect(await connection()).toBeUndefined();
+    });
+
+    it("disconnects at Oura too and keeps saved days", async () => {
+      const { syncConnection, disconnect, listConnections, days } = await setUp();
+      oura.daily_activity = [activity("2026-12-09", 5000)];
+      await syncConnection(userId, "oura", { now });
+      await disconnect(userId, "oura");
+      expect(requests.at(-1)?.url).toContain("/oauth/revoke?access_token=access-1");
+      expect(await listConnections(userId)).toEqual([]);
+      expect(await days()).toHaveLength(1);
     });
   });
 });

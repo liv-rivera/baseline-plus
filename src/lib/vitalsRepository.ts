@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
 import { getDatabasePool } from "./database";
 import type { DayVitals } from "@/types/metrics";
 import { pickHrv } from "./promptHistory";
@@ -19,14 +20,21 @@ const SOURCES: Record<VitalsSource, { hrvKey: "hrv_sdnn" | "hrv_rmssd"; policy: 
 const METHOD = "mean";
 const VERSION = 1;
 
-export async function saveVitals(owner: string, days: DayVitals[], source: VitalsSource = "apple_health") {
+export async function saveVitals(
+  owner: string,
+  days: DayVitals[],
+  source: VitalsSource = "apple_health",
+  // A sync runs every day, so it keeps to its own readings. Otherwise two connected
+  // services would keep replacing each other's.
+  { db = getDatabasePool(), keepOtherSources = false }: { db?: Pick<PoolClient, "query">; keepOtherSources?: boolean } = {},
+) {
   const { hrvKey, policy, fingerprint } = SOURCES[source];
   const rows = days.flatMap((day) => [
     ...(day.hrv !== null ? [[day.date, hrvKey, day.hrv, "ms"] as const] : []),
     ...(day.restingHeartRate !== null ? [[day.date, "resting_heart_rate", day.restingHeartRate, "bpm"] as const] : []),
   ]);
   if (!rows.length) return { saved: 0 };
-  await getDatabasePool().query(
+  await db.query(
     `INSERT INTO daily_metric_aggregates (id, user_id, local_date, metric_key, value, unit, aggregation_method,
        selected_source_policy, input_fingerprint, aggregation_version)
      SELECT id, $1, local_date, metric_key, value, unit, $7, $8, $9, $10
@@ -35,7 +43,8 @@ export async function saveVitals(owner: string, days: DayVitals[], source: Vital
      ON CONFLICT (user_id, local_date, metric_key, aggregation_version)
      DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit,
        selected_source_policy = EXCLUDED.selected_source_policy,
-       input_fingerprint = EXCLUDED.input_fingerprint, computed_at = now()`,
+       input_fingerprint = EXCLUDED.input_fingerprint, computed_at = now()
+     WHERE NOT $11 OR daily_metric_aggregates.selected_source_policy = EXCLUDED.selected_source_policy`,
     [
       owner,
       rows.map(() => randomUUID()),
@@ -47,6 +56,7 @@ export async function saveVitals(owner: string, days: DayVitals[], source: Vital
       policy,
       fingerprint,
       VERSION,
+      keepOtherSources,
     ],
   );
   return { saved: new Set(rows.map((r) => r[0])).size };
