@@ -1,9 +1,9 @@
 .shell {
   display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100vh;
   /* Paints the sidebar colour the full page height, below the sticky sidebar. */
-  background: linear-gradient(to right, var(--brand) 224px, var(--bg) 224px);
+  background: linear-gradient(to right, var(--surface-muted) 232px, var(--bg) 232px);
 }
 
 .sidebar {
@@ -14,8 +14,9 @@
   flex-direction: column;
   gap: 24px;
   padding: 24px 16px;
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-right: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--ink);
 }
 
 .brand {
@@ -23,10 +24,10 @@
   align-items: center;
   gap: 10px;
   padding: 0 8px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .mark {
@@ -34,10 +35,11 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  border-radius: 8px;
-  background: var(--brand-ink);
-  color: var(--brand);
-  font-size: 16px;
+  border-radius: 9px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
 }
 
 .nav {
@@ -52,29 +54,29 @@
   min-height: 40px;
   align-items: center;
   gap: 10px;
-  padding: 0 10px;
-  border-radius: var(--radius-small);
-  font-size: 14px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
   font-weight: 500;
 }
 
 .link {
-  color: rgba(234, 246, 239, 0.78);
+  color: var(--muted);
 }
 
 .link:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--brand-ink);
+  background: rgba(28, 33, 30, 0.06);
+  color: var(--ink);
 }
 
 .active {
-  background: rgba(255, 255, 255, 0.13);
-  color: #ffffff;
+  background: var(--action);
+  color: var(--action-ink);
   font-weight: 600;
 }
 
 .disabled {
-  color: rgba(234, 246, 239, 0.45);
+  color: rgba(97, 93, 85, 0.6);
   cursor: not-allowed;
 }
 
@@ -86,7 +88,7 @@
 }
 
 .demoNote {
-  color: rgba(234, 246, 239, 0.7);
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -95,9 +97,9 @@
   min-height: 38px;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-small);
-  background: var(--brand-ink);
-  color: var(--brand);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-ink);
   font-size: 14px;
   font-weight: 600;
 }
@@ -110,17 +112,17 @@
   padding: 0 10px;
   margin: 0 -8px;
   border: 0;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   background: transparent;
-  color: rgba(234, 246, 239, 0.78);
+  color: var(--muted);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .signOut:hover {
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--brand-ink);
+  background: rgba(28, 33, 30, 0.06);
+  color: var(--ink);
 }
 
 .signOut:disabled {
@@ -129,7 +131,7 @@
 }
 
 .signOutError {
-  color: #ffd2c4;
+  color: var(--warn);
   font-size: 13px;
 }
 
@@ -166,6 +168,8 @@
     align-items: center;
     gap: 8px 16px;
     padding: 12px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
 
   .nav {

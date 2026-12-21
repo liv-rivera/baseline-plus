@@ -10,7 +10,7 @@
   top: 0;
   z-index: 10;
   border-bottom: 1px solid var(--line);
-  background: rgba(246, 248, 247, 0.92);
+  background: rgba(245, 241, 234, 0.9);
   backdrop-filter: blur(8px);
 }
 
@@ -29,10 +29,10 @@
   align-items: center;
   gap: 10px;
   color: var(--brand);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .mark {
@@ -40,10 +40,11 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--brand);
   color: var(--brand-ink);
-  font-size: 16px;
+  font-family: var(--font-serif);
+  font-size: 20px;
 }
 
 .nav {
@@ -66,25 +67,25 @@
 .primary,
 .secondary {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 42px;
   align-items: center;
   justify-content: center;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 14px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .nav .signIn,
 .primary {
-  background: var(--brand);
-  color: var(--brand-ink);
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 .nav .signIn:hover,
 .primary:hover {
-  background: var(--accent-hover);
-  color: #ffffff;
+  background: var(--action-hover);
+  color: var(--action-ink);
 }
 
 .secondary {
@@ -94,7 +95,7 @@
 }
 
 .secondary:hover {
-  border-color: var(--brand);
+  border-color: var(--ink);
 }
 
 .main {
@@ -108,32 +109,30 @@
 }
 
 .hero {
-  padding: 72px 0 48px;
-  background:
-    radial-gradient(ellipse at 85% 10%, rgba(213, 123, 88, 0.1), transparent 40%),
-    linear-gradient(118deg, #edf3ef 0%, #f6f7f3 55%, #e9f0eb 100%);
+  padding: 88px 0 64px;
+  background: var(--bg);
 }
 
 .kicker {
-  margin-bottom: 12px;
-  color: var(--accent);
+  margin-bottom: 16px;
+  color: var(--highlight);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .hero h1 {
-  max-width: 780px;
-  font-size: clamp(34px, 5vw, 52px);
-  line-height: 1.08;
+  max-width: 900px;
+  font-size: clamp(44px, 6.4vw, 76px);
+  line-height: 1.02;
 }
 
 .lead {
   max-width: 640px;
-  margin-top: 18px;
+  margin-top: 22px;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.6;
 }
 
@@ -142,7 +141,7 @@
 }
 
 .section {
-  padding: 56px 0;
+  padding: 80px 0;
 }
 
 .muted {
@@ -150,16 +149,19 @@
 }
 
 .sectionTitle {
-  margin-bottom: 16px;
-  font-size: 28px;
-  line-height: 1.2;
+  margin-bottom: 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4.4vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
 }
 
 .sectionIntro {
   max-width: 640px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.6;
 }
 
@@ -181,10 +183,10 @@
 }
 
 .card {
-  padding: 22px;
-  border: 1px solid var(--line);
+  padding: 26px;
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
   line-height: 1.6;
 }
 
@@ -212,10 +214,10 @@
   height: 32px;
   margin-bottom: 14px;
   place-items: center;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: var(--highlight-soft);
+  color: var(--highlight);
+  font-weight: 600;
 }
 
 .faq {
@@ -245,7 +247,7 @@
   position: absolute;
   top: 16px;
   right: 4px;
-  color: var(--accent);
+  color: var(--highlight);
   content: "+";
   font-size: 20px;
 }
@@ -265,13 +267,41 @@
 }
 
 .cta {
-  padding: 56px 0;
-  background: var(--accent-soft);
+  padding: 88px 0;
+  background: var(--brand);
+  color: var(--brand-ink);
   text-align: center;
 }
 
 .cta h2 {
-  font-size: 26px;
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 4.6vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.cta p {
+  color: var(--brand-ink-muted);
+}
+
+.cta .primary {
+  background: var(--brand-ink);
+  color: var(--brand);
+}
+
+.cta .primary:hover {
+  background: #ffffff;
+  color: var(--brand);
+}
+
+.cta .secondary {
+  border-color: var(--brand-line);
+  background: transparent;
+  color: var(--brand-ink);
+}
+
+.cta .secondary:hover {
+  border-color: var(--brand-ink);
 }
 
 .ctaActions {
@@ -300,6 +330,6 @@
   }
 
   .section {
-    padding: 40px 0;
+    padding: 52px 0;
   }
 }

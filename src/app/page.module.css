@@ -3,9 +3,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   align-items: center;
-  background:
-    radial-gradient(ellipse at 13% 82%, rgba(213, 123, 88, 0.12), transparent 36%),
-    linear-gradient(118deg, #edf3ef 0%, #f6f7f3 55%, #e9f0eb 100%);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
 }
@@ -27,24 +25,26 @@
 
 
 .kicker {
-  margin: 0 0 10px;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 700;
+  margin: 0 0 14px;
+  color: var(--highlight);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .intro h1 {
   color: var(--ink);
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .description {
   max-width: 360px;
-  margin: 15px 0 0;
+  margin: 18px 0 0;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.5;
 }
 
@@ -52,13 +52,13 @@
   width: 64px;
   height: 2px;
   margin: 34px 0 18px;
-  background: #cb7655;
+  background: var(--highlight);
 }
 
 .caption {
   max-width: 320px;
   margin: 0;
-  color: #65776e;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -90,7 +90,7 @@
   }
 
   .intro h1 {
-    font-size: 38px;
+    font-size: 48px;
   }
 
   .description {
@@ -132,7 +132,5 @@
 
 /* Centre the warm glow behind the card instead of the bottom-left corner. */
 .recoverPage {
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(213, 123, 88, 0.1), transparent 45%),
-    linear-gradient(118deg, #edf3ef 0%, #f6f7f3 55%, #e9f0eb 100%);
+  background: var(--bg);
 }
