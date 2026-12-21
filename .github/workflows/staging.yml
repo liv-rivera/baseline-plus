@@ -3,6 +3,9 @@ name: Staging
 # Vercel builds a preview (staging) site for every pull request and branch.
 # Once a preview is up, this resets the staging database to fresh demo data
 # using that commit's migrations, then runs the smoke tests against the site.
+# To save Actions minutes it only does that for commits in an open pull request
+# that is ready for review (not drafts, not branches without a PR). Marking a
+# draft ready doesn't make a new preview, so push once more to run it.
 on:
   deployment_status:
 
@@ -17,25 +20,45 @@ jobs:
       github.event.deployment_status.state == 'success' &&
       contains(github.event.deployment.environment, 'Preview')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
     env:
       STAGING_URL: ${{ github.event.deployment_status.environment_url }}
       BASELINE_DEMO_PASSWORD: ${{ secrets.STAGING_DEMO_PASSWORD }}
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
+      - name: Only for pull requests that are ready for review
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          count=$(gh api "repos/${{ github.repository }}/commits/$SHA/pulls" \
+            --jq '[.[] | select(.state == "open" and .draft == false)] | length')
+          echo "Open, ready pull requests with this commit: $count"
+          if [ "$count" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           ref: ${{ github.event.deployment.sha }}
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - if: steps.gate.outputs.run == 'true'
+        run: npm ci
       - name: Reset the staging database
+        if: steps.gate.outputs.run == 'true'
         run: npm run staging:reset
         env:
           STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
-      - run: npx playwright install --with-deps chromium
+      - if: steps.gate.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
       - name: Smoke-test the preview site
+        if: steps.gate.outputs.run == 'true'
         run: npm run test:staging
       - uses: actions/upload-artifact@v4
         if: failure()
