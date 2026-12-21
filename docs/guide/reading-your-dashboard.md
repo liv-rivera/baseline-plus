@@ -36,6 +36,21 @@ That combination is the point of the chart. You can see whether a heavy few days
 
 The sport comes from the activity's name, so walks and activities it doesn't recognise aren't on the chart. They still count toward your daily totals.
 
+Days you checked in but haven't imported yet are included, so the chart runs up to your newest check-in or import, whichever is later.
+
+## Symptoms and training
+
+**Day by day.** Each symptom you score from 1 to 5 gets a row, with one square per day. Lighter is 1 and darker is 5, and a gap is a day you didn't answer. The number on the right is your average over the last 7 days, next to the 7 days before.
+
+**What lines up.** Once you have 14 days of check-ins, this looks for symptoms that move with your training, sleep, HRV or resting heart rate:
+
+- **Training** compares how much a score changed from one day to the next. "The day after more than 37 minutes of training, Dizziness went up 1.3" means it rose by 1.3 points, on average, between those training days and the day after. 37 minutes would be your own middle value, counting rest days as zero.
+- **Sleep, HRV and resting heart rate** split your days at your own middle value, then compare each day's score with the days around it. That keeps a flare week from skewing the result.
+
+It covers the last 90 days and shows four at most. A comparison only appears when each side has at least 6 days and the difference is clearly bigger than your normal ups and downs. If nothing does, it says so. Chance patterns can still slip through, so treat one as something to watch.
+
+Yes/no answers such as **Meds taken** or **Compression worn** are never compared. People often reach for those because a day is already bad, which would make them look like the cause.
+
 ## Recent
 
 Your latest sessions, newest first, with how long each one was. If you checked in that day, your scores sit under the session's name, so a hard day can be read next to the training around it.

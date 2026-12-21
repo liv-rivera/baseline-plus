@@ -18,14 +18,18 @@ import {
   trainingDays,
   type MetricKey,
 } from "@/lib/dashboardStats";
-import type { Averages, DailyMetrics } from "@/types/metrics";
+import type { Averages, DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
 import { QuickCheckIn } from "./QuickCheckIn";
+import { SymptomPanel } from "./SymptomPanel";
 import { TrainingChart } from "./TrainingChart";
 import styles from "./Dashboard.module.css";
 
 type DashboardProps = {
   metrics: DailyMetrics[];
   averages: Averages;
+  /** Every check-in, including days without daily totals. */
+  checkIns?: DatedCheckIn[];
+  vitals?: DayVitals[];
   /** Read-only sample: no links into account pages. */
   demo?: boolean;
   /** Called after today's quick check-in saves, to read the records again. */
@@ -91,13 +95,18 @@ function Scale({ label, value }: { label: string; value: number | null | undefin
   );
 }
 
+const NO_CHECK_INS: DatedCheckIn[] = [];
+const NO_VITALS: DayVitals[] = [];
+
 /** The whole signed-in dashboard. /demo renders this same component with sample records. */
-export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: DashboardProps) {
+export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals = NO_VITALS, demo = false, onCheckInSaved }: DashboardProps) {
   const [range, setRange] = useState<number>(42);
   const latest = metrics[metrics.length - 1];
   const trends = calculateTrend(metrics);
   const changes = calculateChange(averages, latest);
-  const days = trainingDays(metrics, latest, range);
+  // Check-ins often run ahead of the last import, so the charts end on whichever is newer.
+  const end = checkIns.reduce((newest, c) => (c.date > newest ? c.date : newest), latest.date);
+  const days = trainingDays(metrics, { date: end }, range, checkIns);
   const sessions = recentSessions(metrics);
   const journalHref = `/home/journal?date=${latest.date}#check-in`;
   const band = readinessBand(metrics, latest);
@@ -218,6 +227,8 @@ export function Dashboard({ metrics, averages, demo = false, onCheckInSaved }: D
           )}
         </section>
       </div>
+
+      <SymptomPanel metrics={metrics} checkIns={checkIns} vitals={vitals} end={end} days={range} demo={demo} />
 
       <div>
         <section className={styles.panel} aria-labelledby="compare-title">

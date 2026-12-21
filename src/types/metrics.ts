@@ -54,6 +54,12 @@ export type DayCheckIn = {
   tags?: string[];
 };
 
+/** A check-in with its local date. Days can have one without any imported totals. */
+export type DatedCheckIn = { date: string; checkIn: DayCheckIn };
+
+/** A day's heart readings: mean HRV in ms and resting heart rate in bpm. */
+export type DayVitals = { date: string; hrv: number | null; restingHeartRate: number | null };
+
 export type MetricSource = "demo" | "import" | "manual" | "apple_health" | "garmin" | "strava" | "oura";
 
 /** Sources that come from a device or app export, where a blank total means "not recorded". */

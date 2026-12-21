@@ -1,0 +1,196 @@
+.rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.row,
+.dates {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.field {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cells {
+  display: grid;
+  gap: 2px;
+}
+
+.cells i {
+  height: 20px;
+  border-radius: 3px;
+}
+
+/* One hue, light to dark, for the 1-to-5 answers. */
+.none {
+  background: var(--surface-muted);
+}
+
+.v1 {
+  background: #cfe6da;
+}
+
+.v2 {
+  background: #96c9b0;
+}
+
+.v3 {
+  background: #55a681;
+}
+
+.v4 {
+  background: #1b7a52;
+}
+
+.v5 {
+  background: #0b3f2b;
+}
+
+.average {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.average strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dates {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dates span:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.dates span:last-child {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.key span {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.subheading {
+  margin: 20px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.findings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.findings li {
+  display: grid;
+  align-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.findings p {
+  font-weight: 500;
+}
+
+.findings dl {
+  display: grid;
+  gap: 8px;
+}
+
+.findings dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.findings dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.findings dd i {
+  max-width: calc(100% - 40px);
+  min-width: 2px;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+/* Hollow for down, so direction doesn't rest on the sign alone. */
+.findings dd i.down {
+  border: 2px solid var(--accent);
+  background: transparent;
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .cells {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 1px;
+  }
+
+  .dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dates span:first-child,
+  .dates span:last-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

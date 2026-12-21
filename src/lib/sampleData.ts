@@ -19,7 +19,7 @@ const sessionNames: Record<Sport, string[]> = {
   strength: ["Strength (light)", "Mobility and strength"],
 };
 
-const minutesBySport: Record<Sport, number> = { run: 42, ride: 70, swim: 35, yoga: 35, strength: 35 };
+const minutesBySport: Record<Sport, number> = { run: 42, ride: 70, swim: 30, yoga: 28, strength: 30 };
 const kcalPerMinute: Record<Sport, number> = { run: 10, ride: 8, swim: 8, yoga: 3, strength: 5 };
 const stepsPerMinute: Partial<Record<Sport, number>> = { run: 160 };
 
@@ -37,7 +37,7 @@ const addDays = (date: string, offset: number) => {
  * Answers for the POTS starter set's fields (src/lib/checkInPresets.ts), in its order.
  * These use their own random sequence so the metrics above stay the same as before.
  */
-function potsAnswers(index: number, flare: boolean, hardDay: boolean): CheckInSymptom[] {
+function potsAnswers(index: number, flare: boolean, hardDay: boolean, afterHardDay: boolean): CheckInSymptom[] {
   let seed = 4_200_000 + index * 7919;
   const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   random();
@@ -46,8 +46,8 @@ function potsAnswers(index: number, flare: boolean, hardDay: boolean): CheckInSy
   const slipping = flare || index === FLARE_START - 1;
   const salt = slipping ? between(1, 2) : between(3, 4);
   return [
-    { label: "Dizziness", kind: "score", value: flare ? between(3, 5) : hardDay ? between(1, 3) : between(1, 2) },
-    { label: "Brain fog", kind: "score", value: flare ? between(3, 4) : between(1, 2) },
+    { label: "Dizziness", kind: "score", value: flare ? between(3, 5) : afterHardDay ? 4 : between(1, 2) },
+    { label: "Brain fog", kind: "score", value: flare ? between(3, 4) : afterHardDay ? 3 : between(1, 2) },
     { label: "Flare today", kind: "yes_no", value: flare },
     { label: "Fluids", kind: "number", value: (slipping ? between(12, 20) : between(20, 32)) / 10, unit: "L" },
     { label: "Salt", kind: "faces", value: salt, description: SALT_FACE_LABELS[salt - 1] },
@@ -111,7 +111,10 @@ export function generateSampleMetrics(endDate: string, days = SAMPLE_DAYS): Dail
       ? [{ id: id("breathe", 0), name: pick(["Box breathing", "Guided breathing", "Slow exhale"]), durationMinutes: between(5, 12) }]
       : [];
 
-    const hardDay = planned === "ride" || planned === "run";
+    const isHard = (sport: Sport | null) => sport === "ride" || sport === "run";
+    const hardDay = isHard(planned);
+    // Symptoms tend to follow a hard session the next day, not on the day itself.
+    const afterHardDay = isHard(weekPlan[(weekday + 6) % 7]);
     const readinessScore = flare
       ? between(34, 52)
       : index > FLARE_END && index <= FLARE_END + 3
@@ -119,11 +122,11 @@ export function generateSampleMetrics(endDate: string, days = SAMPLE_DAYS): Dail
         : between(66, 88) - (hardDay ? 4 : 0);
 
     // Check-ins are skipped on some ordinary days, as real people do.
-    const checkIn = flare || random() < 0.7
+    const checkIn = flare || random() < 0.9
       ? {
           energy: flare ? between(1, 2) : between(3, 5),
           soreness: flare ? between(3, 5) : hardDay ? between(2, 3) : between(1, 2),
-          symptoms: potsAnswers(index, flare, hardDay),
+          symptoms: potsAnswers(index, flare, hardDay, afterHardDay),
         }
       : undefined;
 

@@ -1,8 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { getDatabasePool } from "./database";
+import type { DayVitals } from "@/types/metrics";
+import { pickHrv } from "./promptHistory";
 
-export type DayVitals = { date: string; hrv: number | null; restingHeartRate: number | null };
+export type { DayVitals };
 export type VitalsSource = "apple_health" | "garmin" | "oura";
 
 // Heart readings from export files land in daily_metric_aggregates, one row per day and metric.
@@ -48,4 +50,25 @@ export async function saveVitals(owner: string, days: DayVitals[], source: Vital
     ],
   );
   return { saved: new Set(rows.map((r) => r[0])).size };
+}
+
+/** The last year of heart readings by day. HRV uses one kind only (see pickHrv). */
+export async function readVitals(owner: string): Promise<DayVitals[]> {
+  const { rows } = await getDatabasePool().query<{ date: string; metric_key: string; value: string }>(
+    `SELECT DISTINCT ON (local_date, metric_key) local_date::text AS date, metric_key, value
+       FROM daily_metric_aggregates
+      WHERE user_id = $1 AND metric_key IN ('hrv_sdnn', 'hrv_rmssd', 'resting_heart_rate') AND value IS NOT NULL
+        AND local_date > CURRENT_DATE - 366
+      ORDER BY local_date, metric_key, aggregation_version DESC`,
+    [owner],
+  );
+  const pick = (key: string) => rows.filter((r) => r.metric_key === key).map((r) => ({ date: r.date, value: Number(r.value) }));
+  const days = new Map<string, DayVitals>();
+  const day = (date: string) => {
+    if (!days.has(date)) days.set(date, { date, hrv: null, restingHeartRate: null });
+    return days.get(date)!;
+  };
+  for (const { date, value } of pickHrv(pick("hrv_sdnn"), pick("hrv_rmssd"))) day(date).hrv = value;
+  for (const { date, value } of pick("resting_heart_rate")) day(date).restingHeartRate = value;
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -1314,6 +1314,26 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       });
     });
 
+    it("gives the dashboard check-ins from days without totals, and one kind of HRV", async () => {
+      const { listCheckInFields, saveCheckIn } = await import("./checkIns");
+      const { recentCheckIns } = await import("./journal");
+      const { readVitals, saveVitals } = await import("./vitalsRepository");
+      const { readDailyMetrics } = await import("./metricsRepository");
+      const energy = (await listCheckInFields(userId)).find((f) => f.systemKey === "energy")!;
+      const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+      await saveCheckIn(userId, day(1), { [energy.id]: 2 });
+      await saveCheckIn(userId, day(2), { [energy.id]: 4 });
+      expect(await readDailyMetrics(userId)).toEqual([]);
+      expect((await recentCheckIns(userId, 365)).map((c) => [c.date, c.checkIn.energy])).toEqual([[day(1), 2], [day(2), 4]]);
+
+      await saveVitals(userId, [day(1), day(2)].map((date) => ({ date, hrv: 50, restingHeartRate: 60 })));
+      await saveVitals(userId, [{ date: day(3), hrv: 90, restingHeartRate: null }], "garmin");
+      expect(await readVitals(userId)).toEqual([
+        { date: day(2), hrv: 50, restingHeartRate: 60 },
+        { date: day(1), hrv: 50, restingHeartRate: 60 },
+      ]);
+    });
+
     it("adds the POTS starter set once, skipping fields the owner already has", async () => {
       const { addCheckInField, applyCheckInPreset, listCheckInFields, setCheckInFieldRetired } = await import("./checkIns");
       expect(await applyCheckInPreset(userId, "nope")).toMatchObject({ ok: false });
