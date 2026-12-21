@@ -1,20 +1,8 @@
-import styles from "./HealthExportGuide.module.css";
+import { ExportGuide, Phone, Row, type GuideStep } from "./ExportGuide";
+import styles from "./ExportGuide.module.css";
 
 // Simplified drawings of the Health app, not screenshots. They show where to
 // tap, so the person knows what they're looking for on their own phone.
-
-const Phone = ({ children, label }: { children: React.ReactNode; label: string }) => (
-  <svg className={styles.drawing} viewBox="0 0 160 220" role="img" aria-label={label}>
-    <rect x="22" y="4" width="116" height="212" rx="18" className={styles.phoneBody} />
-    <rect x="28" y="10" width="104" height="200" rx="13" className={styles.screen} />
-    <rect x="64" y="14" width="32" height="7" rx="3.5" className={styles.notch} />
-    {children}
-  </svg>
-);
-
-const Row = ({ y, width = 64, muted = true }: { y: number; width?: number; muted?: boolean }) => (
-  <rect x="38" y={y} width={width} height="5" rx="2.5" className={muted ? styles.lineMuted : styles.line} />
-);
 
 function SummaryDrawing() {
   return (
@@ -86,7 +74,7 @@ function SendDrawing() {
   );
 }
 
-const steps = [
+const steps: GuideStep[] = [
   {
     drawing: <SummaryDrawing />,
     title: "Open Health and tap your picture",
@@ -111,22 +99,11 @@ const steps = [
 
 export function HealthExportGuide() {
   return (
-    <section className={styles.guide} aria-labelledby="health-guide-title">
-      <h3 id="health-guide-title" className={styles.guideTitle}>Get your export from the Health app</h3>
-      <ol className={styles.steps}>
-        {steps.map((step, index) => (
-          <li key={step.title} className={styles.step}>
-            <div className={styles.drawingFrame}>{step.drawing}</div>
-            <p className={styles.stepNumber}>Step {index + 1}</p>
-            <h4>{step.title}</h4>
-            <p>{step.body}</p>
-          </li>
-        ))}
-      </ol>
-      <p className={styles.note}>
-        These are simplified drawings, not screenshots. Apple sometimes moves things a little between iOS versions. If
-        your screen looks different, look for Export All Health Data at the bottom of your profile.
-      </p>
-    </section>
+    <ExportGuide
+      id="health"
+      title="Get your export from the Health app"
+      steps={steps}
+      note="These are simplified drawings, not screenshots. Apple sometimes moves things a little between iOS versions. If your screen looks different, look for Export All Health Data at the bottom of your profile."
+    />
   );
 }

@@ -31,19 +31,19 @@
 }
 
 .bandGood {
-  border-color: #bfe3cf;
+  border-color: #c9dccf;
   background: linear-gradient(100deg, var(--accent-soft), var(--surface) 70%);
 }
 
 .bandSteady {
-  --accent: #b7791f;
-  border-color: #ecd8b3;
-  background: linear-gradient(100deg, #fbf1df, var(--surface) 70%);
+  --accent: var(--steady);
+  border-color: #ead7b4;
+  background: linear-gradient(100deg, var(--steady-soft), var(--surface) 70%);
 }
 
 .bandLow {
   --accent: var(--warn);
-  border-color: #ecc9bd;
+  border-color: #efc4b6;
   background: linear-gradient(100deg, var(--warn-soft), var(--surface) 70%);
 }
 
@@ -68,8 +68,8 @@
 .heroText h1 {
   margin-top: 4px;
   color: var(--accent);
-  font-size: clamp(32px, 4vw, 44px);
-  font-weight: 700;
+  font-size: clamp(40px, 5vw, 60px);
+  font-weight: 400;
 }
 
 .heroDetail {
@@ -115,7 +115,7 @@
 
 .kpiLink:hover {
   border-color: var(--line-strong);
-  box-shadow: 0 4px 14px rgba(16, 32, 26, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .kpiLabel {

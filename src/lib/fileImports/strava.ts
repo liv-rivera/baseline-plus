@@ -3,7 +3,7 @@ import { cellNumber, parseCsv } from "./csv";
 import { MAX_MINUTES, count, plural, sortByDate, type ArchiveText, type ImportSummary, type ImportedDay } from "./types";
 
 // Reads activities.csv from the Strava archive (strava.com > Settings > My
-// Account > Download or Delete Your Account > Request Your Archive). Each
+// Account > Download your account > Request download). Each
 // workout's calories go toward Move for the day it happened, and the workouts
 // show up as the day's Move breakdown. Strava doesn't count steps, sleep or
 // all-day calories, so those stay blank. Notes on the file:
