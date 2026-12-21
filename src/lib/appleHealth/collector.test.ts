@@ -146,3 +146,76 @@ describe("edge cases", () => {
     ]);
   });
 });
+
+describe("symptoms, alerts and workouts", () => {
+  const record = (type: string, start: string, end: string, value = "", source = "Health") =>
+    `<Record type="${type}" sourceName="${source}" startDate="${start}" endDate="${end}" value="${value}"/>`;
+  const at = (time: string) => `2026-11-02 ${time} -1000`;
+  const symptom = (name: string, value: string, start = at("09:00:00"), end = start) =>
+    record(`HKCategoryTypeIdentifier${name}`, start, end, value);
+
+  it("keeps the worst severity of the day and never lets a bare entry erase it", () => {
+    const { symptoms, days } = collectAppleHealthXml(
+      symptom("Dizziness", "HKCategoryValueSeverityMild") +
+        symptom("Dizziness", "HKCategoryValueSeveritySevere") +
+        symptom("Dizziness", "HKCategoryValueSeverityUnspecified") +
+        symptom("Fatigue", "HKCategoryValueSeverityUnspecified") +
+        symptom("Nausea", "HKCategoryValueSeverityNotPresent"),
+    );
+    expect(symptoms).toEqual([
+      { date: "2026-11-02", symptom: "Dizziness", severity: 5 },
+      { date: "2026-11-02", symptom: "Fatigue", severity: null },
+      { date: "2026-11-02", symptom: "Nausea", severity: 1 },
+    ]);
+    expect(days).toEqual([]);
+  });
+
+  it("counts a symptom on every day it lasted, up to two weeks", () => {
+    const { symptoms } = collectAppleHealthXml(
+      symptom("Headache", "HKCategoryValueSeverityModerate", at("22:00:00"), "2026-11-04 08:00:00 -1000") +
+        symptom("Fever", "HKCategoryValueSeverityMild", at("22:00:00"), "2027-11-04 08:00:00 -1000"),
+    );
+    expect(symptoms.filter((s) => s.symptom === "Headache").map((s) => s.date)).toEqual(["2026-11-02", "2026-11-03", "2026-11-04"]);
+    expect(symptoms.filter((s) => s.symptom === "Fever")).toHaveLength(14);
+  });
+
+  it("counts high heart rate alerts per day beside the heart readings", () => {
+    const alert = (time: string) => record("HKCategoryTypeIdentifierHighHeartRateEvent", at(time), at(time));
+    expect(collectAppleHealthXml(alert("10:00:00") + alert("15:00:00")).vitals).toEqual([
+      { date: "2026-11-02", hrv: null, restingHeartRate: null, highHeartRateAlerts: 2 },
+    ]);
+  });
+
+  const workout = (type: string, start: string, end: string, source: string, rest = "") =>
+    `<Workout workoutActivityType="HKWorkoutActivityType${type}" ${rest} sourceName="${source}" startDate="${at(start)}" endDate="${at(end)}">` +
+    '<WorkoutEvent type="HKWorkoutEventTypePause" date="x"/><WorkoutStatistics type="HKQuantityTypeIdentifierHeartRate" average="140"/></Workout>';
+
+  it("reads workouts, leaving out pauses and the tags inside them", () => {
+    expect(
+      collectAppleHealthXml(
+        workout("Running", "07:00:00", "07:40:00", "Apple Watch", 'duration="32.4" durationUnit="min"') +
+          workout("StairClimbing", "18:00:00", "18:20:00", "Apple Watch"),
+      ).workouts,
+    ).toEqual([
+      { date: "2026-11-02", startedAt: "2026-11-02T17:00:00.000Z", name: "Run", minutes: 32 },
+      { date: "2026-11-02", startedAt: "2026-11-03T04:00:00.000Z", name: "Stair climbing", minutes: 20 },
+    ]);
+  });
+
+  it("counts a session saved by two apps once, using the Watch's copy", () => {
+    const { workouts } = collectAppleHealthXml(
+      workout("Running", "07:01:00", "07:39:00", "Strava") +
+        workout("Running", "07:00:00", "07:40:00", "Apple Watch") +
+        workout("Yoga", "07:45:00", "08:15:00", "Strava"),
+    );
+    expect(workouts.map((w) => [w.name, w.minutes])).toEqual([["Run", 40], ["Yoga", 30]]);
+  });
+
+  it("gives the same result when the file arrives in small pieces", () => {
+    const xml =
+      workout("Cycling", "07:00:00", "08:00:00", "Apple Watch") + symptom("Dizziness", "HKCategoryValueSeverityMild");
+    const collector = new AppleHealthCollector();
+    for (let i = 0; i < xml.length; i += 7) collector.push(xml.slice(i, i + 7));
+    expect(collector.finish()).toEqual(collectAppleHealthXml(xml));
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { ReadinessGauge } from "@/components/readinessGauge";
@@ -18,7 +18,8 @@ import {
   trainingDays,
   type MetricKey,
 } from "@/lib/dashboardStats";
-import type { Averages, DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
+import { mergeWorkouts } from "@/lib/mergeImported";
+import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 import { QuickCheckIn } from "./QuickCheckIn";
 import { SymptomPanel } from "./SymptomPanel";
 import { TrainingChart } from "./TrainingChart";
@@ -30,6 +31,8 @@ type DashboardProps = {
   /** Every check-in, including days without daily totals. */
   checkIns?: DatedCheckIn[];
   vitals?: DayVitals[];
+  /** Workouts from an Apple Health export, for the charts. Daily totals don't include them. */
+  workouts?: ImportedWorkout[];
   /** Read-only sample: no links into account pages. */
   demo?: boolean;
   /** Called after today's quick check-in saves, to read the records again. */
@@ -97,17 +100,19 @@ function Scale({ label, value }: { label: string; value: number | null | undefin
 
 const NO_CHECK_INS: DatedCheckIn[] = [];
 const NO_VITALS: DayVitals[] = [];
+const NO_WORKOUTS: ImportedWorkout[] = [];
 
 /** The whole signed-in dashboard. /demo renders this same component with sample records. */
-export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals = NO_VITALS, demo = false, onCheckInSaved }: DashboardProps) {
+export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals = NO_VITALS, workouts = NO_WORKOUTS, demo = false, onCheckInSaved }: DashboardProps) {
   const [range, setRange] = useState<number>(42);
   const latest = metrics[metrics.length - 1];
   const trends = calculateTrend(metrics);
   const changes = calculateChange(averages, latest);
   // Check-ins often run ahead of the last import, so the charts end on whichever is newer.
   const end = checkIns.reduce((newest, c) => (c.date > newest ? c.date : newest), latest.date);
-  const days = trainingDays(metrics, { date: end }, range, checkIns);
-  const sessions = recentSessions(metrics);
+  const trained = useMemo(() => mergeWorkouts(metrics, workouts), [metrics, workouts]);
+  const days = trainingDays(trained, { date: end }, range, checkIns);
+  const sessions = recentSessions(trained);
   const journalHref = `/home/journal?date=${latest.date}#check-in`;
   const band = readinessBand(metrics, latest);
 
@@ -228,7 +233,7 @@ export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals =
         </section>
       </div>
 
-      <SymptomPanel metrics={metrics} checkIns={checkIns} vitals={vitals} end={end} days={range} demo={demo} />
+      <SymptomPanel metrics={trained} checkIns={checkIns} vitals={vitals} end={end} days={range} demo={demo} />
 
       <div>
         <section className={styles.panel} aria-labelledby="compare-title">

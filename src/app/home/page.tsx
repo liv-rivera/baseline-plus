@@ -7,7 +7,7 @@ import { useDailyMetrics } from "@/lib/useDailyMetrics";
 import styles from "./page.module.css";
 
 export default function Home() {
-  const { metrics: dailyMetrics, averages, checkIns, vitals, loading, error, refreshQuietly } = useDailyMetrics();
+  const { metrics: dailyMetrics, averages, checkIns, vitals, workouts, loading, error, refreshQuietly } = useDailyMetrics();
   const latest = dailyMetrics[dailyMetrics.length - 1];
 
   // A failed background refresh keeps the records already on screen.
@@ -42,5 +42,5 @@ export default function Home() {
     );
   }
 
-  return <Dashboard metrics={dailyMetrics} averages={averages} checkIns={checkIns} vitals={vitals} onCheckInSaved={refreshQuietly} />;
+  return <Dashboard metrics={dailyMetrics} averages={averages} checkIns={checkIns} vitals={vitals} workouts={workouts} onCheckInSaved={refreshQuietly} />;
 }

@@ -58,7 +58,19 @@ export type DayCheckIn = {
 export type DatedCheckIn = { date: string; checkIn: DayCheckIn };
 
 /** A day's heart readings: mean HRV in ms and resting heart rate in bpm. */
-export type DayVitals = { date: string; hrv: number | null; restingHeartRate: number | null };
+export type DayVitals = {
+  date: string;
+  hrv: number | null;
+  restingHeartRate: number | null;
+  /** High heart rate notifications from the Watch. Left out when there were none. */
+  highHeartRateAlerts?: number;
+};
+
+/** A symptom logged in another app. severity is on the check-in's 1-to-5 scale, null when only "present". */
+export type ImportedSymptom = { date: string; symptom: string; severity: number | null };
+
+/** A workout from an export. startedAt is an ISO instant; date is the local day it started. */
+export type ImportedWorkout = { date: string; startedAt: string; name: string; minutes: number };
 
 export type MetricSource = "demo" | "import" | "manual" | "apple_health" | "garmin" | "strava" | "oura";
 

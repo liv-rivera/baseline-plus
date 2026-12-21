@@ -32,6 +32,7 @@
     "db:migrate:profile-photos": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/012_profile_photos.sql",
     "db:migrate:import-sources": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/013_garmin_strava_oura_sources.sql",
     "db:migrate:device-sync": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/014_device_sync.sql",
+    "db:migrate:apple-health-details": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/015_imported_symptoms_and_workouts.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",

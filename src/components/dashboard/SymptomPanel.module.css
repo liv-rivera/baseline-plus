@@ -53,6 +53,10 @@
   background: #0b3f2b;
 }
 
+.alert {
+  background: var(--warn);
+}
+
 .average {
   color: var(--muted);
   font-size: 13px;

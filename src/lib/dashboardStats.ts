@@ -152,7 +152,7 @@ export function trainingDays(rows: DailyMetrics[], latest: { date: string }, day
       const sport = sportOf(activity.name);
       return sport ? [{ sport, name: activity.name, minutes: activity.durationMinutes }] : [];
     });
-    const checkIn = row?.checkIn ?? checkInByDate.get(date);
+    const checkIn = checkInByDate.get(date) ?? row?.checkIn;
     const energy = checkIn?.energy ?? null;
     return {
       date,

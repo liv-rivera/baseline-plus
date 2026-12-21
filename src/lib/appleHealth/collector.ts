@@ -1,6 +1,9 @@
 // Turns the records in an Apple Health export.xml into Baseline daily totals.
 // Runs in the browser: the export itself never leaves the person's computer.
 
+import type { ImportedSymptom, ImportedWorkout } from "@/types/metrics";
+import { appleSeverity, appleSymptom, appleWorkoutName } from "./symptoms";
+
 export type MetricKey = "steps" | "moveCalories" | "restMinutes" | "breatheMinutes";
 
 export type AppleHealthDay = {
@@ -20,11 +23,16 @@ export type AppleHealthVitals = {
   hrv: number | null;
   /** Resting heart rate in bpm from the preferred device, or null. */
   restingHeartRate: number | null;
+  /** How many high heart rate notifications the Watch gave that day. Left out when none. */
+  highHeartRateAlerts?: number;
 };
 
 export type AppleHealthSummary = {
   days: AppleHealthDay[];
   vitals: AppleHealthVitals[];
+  /** Symptoms logged in the Health app: the worst severity of each day. */
+  symptoms: ImportedSymptom[];
+  workouts: ImportedWorkout[];
   recordsUsed: number;
 };
 
@@ -34,7 +42,10 @@ const SLEEP = "HKCategoryTypeIdentifierSleepAnalysis";
 const MINDFUL = "HKCategoryTypeIdentifierMindfulSession";
 const HRV = "HKQuantityTypeIdentifierHeartRateVariabilitySDNN";
 const RESTING_HR = "HKQuantityTypeIdentifierRestingHeartRate";
-const wantedTypes = new Set([STEPS, ACTIVE_ENERGY, SLEEP, MINDFUL, HRV, RESTING_HR]);
+const HIGH_HR = "HKCategoryTypeIdentifierHighHeartRateEvent";
+const wantedTypes = new Set([STEPS, ACTIVE_ENERGY, SLEEP, MINDFUL, HRV, RESTING_HR, HIGH_HR]);
+// A symptom can be logged with a start and an end. Longer than this is a forgotten end date.
+const MAX_SYMPTOM_DAYS = 14;
 // Readings outside these are sensor glitches, not physiology.
 const HRV_RANGE = [1, 300] as const;
 const RESTING_HR_RANGE = [20, 250] as const;
@@ -55,6 +66,7 @@ const MAX_MINUTES = 1440;
 const MAX_INTEGER = 2147483647;
 
 type Instant = { date: string; ms: number };
+type WorkoutSpan = ImportedWorkout & { start: number; end: number; device: string };
 type Interval = { start: number; end: number; endDate: string };
 
 const timestampPattern = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})$/;
@@ -161,8 +173,8 @@ function findTagEnd(text: string, start: number): number {
 const isSpace = (char: string | undefined) => char === " " || char === "\n" || char === "\t" || char === "\r";
 
 /**
- * Reads export.xml text a piece at a time. Only `<Record>` and
- * `<ActivitySummary>` tags for the four Baseline totals are kept, so memory
+ * Reads export.xml text a piece at a time. Only the `<Record>`, `<Workout>` and
+ * `<ActivitySummary>` tags Baseline uses are kept, so memory
  * stays small even for exports of several hundred megabytes.
  */
 export class AppleHealthCollector {
@@ -177,6 +189,11 @@ export class AppleHealthCollector {
   // date -> device -> [sum, count]
   private hrv = new Map<string, Map<string, [number, number]>>();
   private restingHr = new Map<string, Map<string, [number, number]>>();
+
+  private highHr = new Map<string, number>();
+  // "date|symptom" -> worst severity, or null when it was only logged as present
+  private symptoms = new Map<string, number | null>();
+  private workouts: WorkoutSpan[] = [];
 
   private addReading(map: Map<string, Map<string, [number, number]>>, date: string, label: string, value: number) {
     let byDevice = map.get(date);
@@ -201,7 +218,9 @@ export class AppleHealthCollector {
       }
       const isRecord = buffer.startsWith("<Record", open) && isSpace(buffer[open + 7]);
       const isSummary = !isRecord && buffer.startsWith("<ActivitySummary", open) && isSpace(buffer[open + 16]);
-      if (!isRecord && !isSummary) {
+      // Not <WorkoutStatistics>, <WorkoutEvent> or <WorkoutRoute>, which sit inside a workout.
+      const isWorkout = !isRecord && !isSummary && buffer.startsWith("<Workout", open) && isSpace(buffer[open + 8]);
+      if (!isRecord && !isSummary && !isWorkout) {
         position = open + 1;
         continue;
       }
@@ -212,6 +231,7 @@ export class AppleHealthCollector {
       }
       const tag = buffer.slice(open, close + 1);
       if (isRecord) this.handleRecord(tag);
+      else if (isWorkout) this.handleWorkout(tag);
       else this.handleSummary(tag);
       position = close + 1;
     }
@@ -220,11 +240,17 @@ export class AppleHealthCollector {
 
   private handleRecord(tag: string) {
     const type = /\btype="([^"]*)"/.exec(tag)?.[1];
-    if (!type || !wantedTypes.has(type)) return;
+    if (!type) return;
+    const symptom = appleSymptom(type);
+    if (!symptom && !wantedTypes.has(type)) return;
     const attributes = parseAttributes(tag);
     const start = parseTimestamp(attributes.startDate);
     const end = parseTimestamp(attributes.endDate);
     if (!start || !end || end.ms < start.ms) return;
+    if (symptom) {
+      this.addSymptom(symptom, attributes.value, start, end);
+      return;
+    }
     const label = deviceLabel(attributes);
 
     if (type === STEPS || type === ACTIVE_ENERGY) {
@@ -243,6 +269,8 @@ export class AppleHealthCollector {
       const unitOk = type === HRV ? attributes.unit === "ms" : attributes.unit === "count/min";
       if (!unitOk || !Number.isFinite(value) || value < min || value > max) return;
       this.addReading(type === HRV ? this.hrv : this.restingHr, start.date, label, value);
+    } else if (type === HIGH_HR) {
+      this.highHr.set(start.date, (this.highHr.get(start.date) ?? 0) + 1);
     } else if (type === SLEEP) {
       if (!asleepValues.has(attributes.value)) return;
       pushTo(this.sleep, label, { start: start.ms, end: end.ms, endDate: end.date });
@@ -253,6 +281,63 @@ export class AppleHealthCollector {
       labels.add(label);
     }
     this.recordsUsed++;
+  }
+
+  private addSymptom(symptom: string, value: string | undefined, start: Instant, end: Instant) {
+    const severity = appleSeverity(value);
+    const day = new Date(`${start.date}T12:00:00Z`);
+    for (let i = 0; i < MAX_SYMPTOM_DAYS; i++) {
+      const date = day.toISOString().slice(0, 10);
+      if (i > 0 && date > end.date) break;
+      const key = `${date}|${symptom}`;
+      const known = this.symptoms.get(key) ?? null;
+      this.symptoms.set(key, severity === null ? known : Math.max(severity, known ?? 0));
+      day.setUTCDate(day.getUTCDate() + 1);
+    }
+    this.recordsUsed++;
+  }
+
+  private handleWorkout(tag: string) {
+    const attributes = parseAttributes(tag);
+    const start = parseTimestamp(attributes.startDate);
+    const end = parseTimestamp(attributes.endDate);
+    if (!start || !end || end.ms <= start.ms) return;
+    // duration leaves out pauses. Without a usable one, the clock time stands in.
+    const factor = { s: 1 / 60, sec: 1 / 60, min: 1, hr: 60, h: 60 }[attributes.durationUnit ?? "min"];
+    const given = factor ? Number(attributes.duration) * factor : NaN;
+    const minutes = Math.round(Number.isFinite(given) && given > 0 ? given : (end.ms - start.ms) / 60_000);
+    if (minutes < 1 || minutes > MAX_MINUTES) return;
+    this.workouts.push({
+      date: start.date,
+      startedAt: new Date(start.ms).toISOString(),
+      name: appleWorkoutName(attributes.workoutActivityType),
+      minutes,
+      start: start.ms,
+      end: end.ms,
+      device: deviceLabel(attributes),
+    });
+    this.recordsUsed++;
+  }
+
+  /** Strava and the Watch often both save the same session. Keeps one of each overlapping pair, the Watch's first. */
+  private distinctWorkouts(): ImportedWorkout[] {
+    const rank = (w: WorkoutSpan) => (w.device === "Apple Watch" ? 0 : 1);
+    const kept: WorkoutSpan[] = [];
+    const byDay = new Map<string, WorkoutSpan[]>();
+    for (const workout of [...this.workouts].sort((a, b) => rank(a) - rank(b) || a.start - b.start)) {
+      const same = byDay.get(workout.date) ?? [];
+      const copy = same.some((other) => {
+        const overlap = Math.min(workout.end, other.end) - Math.max(workout.start, other.start);
+        return overlap > 0.5 * Math.min(workout.end - workout.start, other.end - other.start);
+      });
+      if (copy) continue;
+      same.push(workout);
+      byDay.set(workout.date, same);
+      kept.push(workout);
+    }
+    return kept
+      .sort((a, b) => a.start - b.start)
+      .map(({ date, startedAt, name, minutes }) => ({ date, startedAt, name, minutes }));
   }
 
   private handleSummary(tag: string) {
@@ -361,7 +446,17 @@ export class AppleHealthCollector {
       }
     }
 
+    for (const [date, alerts] of this.highHr) {
+      let entry = vitals.get(date);
+      if (!entry) vitals.set(date, (entry = { date, hrv: null, restingHeartRate: null }));
+      entry.highHeartRateAlerts = alerts;
+    }
+
     return {
+      symptoms: [...this.symptoms]
+        .map(([key, severity]) => ({ date: key.slice(0, 10), symptom: key.slice(11), severity }))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.symptom.localeCompare(b.symptom)),
+      workouts: this.distinctWorkouts(),
       days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)),
       vitals: [...vitals.values()].sort((a, b) => a.date.localeCompare(b.date)),
       recordsUsed: this.recordsUsed,
