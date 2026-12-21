@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonStyles, CallToAction, Cards, Hero, PublicPage, Section } from "@/components/site/PublicPage";
+import { buttonStyles, CallToAction, Cards, Hero, PhotoBand, PublicPage, Section } from "@/components/site/PublicPage";
 
 export const metadata: Metadata = { title: "How it works · Baseline+" };
 
 export default function HowItWorks() {
   return (
     <PublicPage>
-      <Hero kicker="How it works" title="Training, recovery and symptoms, on one dashboard.">
+      <Hero kicker="How it works" photo="trail-run" title="Training, recovery and symptoms, on one dashboard.">
         <p>Bring in the data you already have, add a short daily check-in, and see how it all lines up.</p>
       </Hero>
 
@@ -30,6 +30,8 @@ export default function HowItWorks() {
           ]}
         />
       </Section>
+
+      <PhotoBand photos={["stretch-mat", "ride-rest", "yoga-seated"]} />
 
       <Section title="What’s inside" muted>
         <Cards

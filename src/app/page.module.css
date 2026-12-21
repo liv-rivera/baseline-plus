@@ -19,7 +19,7 @@
 }
 
 .intro {
-  max-width: 430px;
+  max-width: 520px;
   padding-bottom: 18px;
 }
 
@@ -48,16 +48,66 @@
   line-height: 1.5;
 }
 
-.rule {
-  width: 64px;
-  height: 2px;
-  margin: 34px 0 18px;
-  background: var(--highlight);
+.photoFrame {
+  position: relative;
+  margin: 32px 0 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  border-radius: 24px;
+  background: var(--surface-muted);
+}
+
+.sampleCard {
+  position: absolute;
+  bottom: -22px;
+  left: -18px;
+  display: grid;
+  gap: 4px;
+  min-width: 196px;
+  padding: 14px 18px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sampleCard strong {
+  color: var(--good);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sampleLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sampleRow {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.sampleRow b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sampleRow span {
+  font-size: 12px;
 }
 
 .caption {
   max-width: 320px;
-  margin: 0;
+  margin: 40px 0 0;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
@@ -97,8 +147,13 @@
     font-size: 16px;
   }
 
-  .rule {
-    margin: 20px 0 12px;
+  .photoFrame {
+    margin-top: 24px;
+  }
+
+  .sampleCard {
+    left: 12px;
+    bottom: -18px;
   }
 
   .caption {
@@ -113,8 +168,8 @@
     padding-bottom: 24px;
   }
 
-  .rule {
-    margin-top: 22px;
+  .photo {
+    aspect-ratio: 16 / 10;
   }
 }
 
