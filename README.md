@@ -38,6 +38,7 @@ npm run db:migrate:auth-rate-limits
 npm run db:migrate:profile-photos
 npm run db:migrate:import-sources
 npm run db:migrate:device-sync
+npm run db:migrate:about-you
 npm run db:seed
 ```
 
