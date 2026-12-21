@@ -1,18 +1,18 @@
 /**
  * Design tokens, copied from the web app's src/app/globals.css so the
- * phone and the site look like one product ("warm paper" refresh, T296).
+ * phone and the site look like one product (T296 visual refresh).
  * The web app is light only, so the phone app is too for now.
  */
 import { Platform } from 'react-native';
 
 export const Colors = {
-  bg: '#f5f1ea',
+  bg: '#fafaf9',
   surface: '#ffffff',
-  surfaceMuted: '#eee8de',
+  surfaceMuted: '#f1f2f0',
   ink: '#1c211e',
-  muted: '#615d55',
-  line: '#e4ddd1',
-  lineStrong: '#cfc6b7',
+  muted: '#5c605d',
+  line: '#e4e5e2',
+  lineStrong: '#cbcdc9',
 
   brand: '#143a2e',
   brandInk: '#f3eee4',

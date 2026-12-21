@@ -119,7 +119,7 @@
 .activeTab {
   background: #ffffff;
   color: var(--ink);
-  box-shadow: 0 1px 3px rgba(60, 44, 24, 0.14);
+  box-shadow: 0 1px 3px rgba(20, 24, 22, 0.12);
 }
 
 .tabPanel {
