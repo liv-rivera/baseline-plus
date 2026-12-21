@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import styles from "./page.module.css";
 import { AuthForm } from "@/components/AuthForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SitePhoto } from "@/components/site/SitePhoto";
 import { getRequestSession } from "@/lib/auth-session";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,25 @@ export default async function Landing({
           <p className={styles.kicker}>PERSONAL PERFORMANCE</p>
           <h1 id="page-title">Baseline+</h1>
           <p className={styles.description}>Your performance, in context.</p>
-          <div className={styles.rule} aria-hidden="true" />
+          <figure className={styles.photoFrame}>
+            <SitePhoto
+              photoKey="ride-together"
+              className={styles.photo}
+              sizes="(max-width: 600px) 100vw, 520px"
+              priority
+            />
+            <figcaption className={styles.sampleCard} aria-label="Example readiness card from the sample dashboard">
+              <span className={styles.sampleLabel}>Today</span>
+              <strong>Steady</strong>
+              <span className={styles.sampleRow}>
+                HRV <b className="tabular">48 ms</b>
+                <span>usual 42–55</span>
+              </span>
+              <span className={styles.sampleRow}>
+                Energy <b className="tabular">3 of 5</b>
+              </span>
+            </figcaption>
+          </figure>
           <p className={styles.caption}>A clearer view of the work and recovery behind every day.</p>
         </section>
         <div>

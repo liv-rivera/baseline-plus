@@ -37,12 +37,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
-    borderRadius: Radius.small,
+    borderRadius: Radius.pill,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   primary: {
-    backgroundColor: Colors.accent,
+    backgroundColor: Colors.action,
   },
   secondary: {
     backgroundColor: Colors.surface,
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
 });
 
 const pressedStyles = StyleSheet.create({
-  primary: { backgroundColor: Colors.accentPressed },
+  primary: { backgroundColor: Colors.actionPressed },
   secondary: { backgroundColor: Colors.surfaceMuted },
   onBrand: { opacity: 0.85 },
 });

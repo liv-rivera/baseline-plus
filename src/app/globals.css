@@ -3,23 +3,39 @@
 :root {
   color-scheme: light;
 
-  --bg: #f6f8f7;
+  /* Surfaces: near-white page, white cards, light neutral grey for chrome. */
+  --bg: #fafaf9;
   --surface: #ffffff;
-  --surface-muted: #f0f4f2;
-  --ink: #10201a;
-  --muted: #5b6b64;
-  --line: #e1e7e4;
-  --line-strong: #c9d4cf;
+  --surface-muted: #f1f2f0;
+  --ink: #1c211e;
+  --muted: #5c605d;
+  --line: #e4e5e2;
+  --line-strong: #cbcdc9;
 
-  --brand: #0f3d2e;
-  --brand-ink: #eaf6ef;
-  --accent: #0f7a4f;
-  --accent-hover: #0b6241;
-  --accent-soft: #e3f2ea;
-  --good: #0f7a4f;
-  --warn: #b4442a;
-  --warn-soft: #f6e4dd;
-  --focus: #d57b58;
+  /* Pine: logo, dark "spotlight" cards and bands. */
+  --brand: #143a2e;
+  --brand-ink: #f3eee4;
+  --brand-ink-muted: rgba(243, 238, 228, 0.74);
+  --brand-line: rgba(243, 238, 228, 0.16);
+
+  /* Main actions are near-black pills; green marks selection and "good". */
+  --action: #1c211e;
+  --action-hover: #343a36;
+  --action-ink: #ffffff;
+  --accent: #1f6b4c;
+  --accent-hover: #17573d;
+  --accent-soft: #e2eee5;
+  --good: #1f7a4f;
+  --warn: #b3261e;
+  --warn-soft: #f7e3dc;
+  --warn-ink: #8a2a1c;
+  --steady: #9a6110;
+  --steady-soft: #f8ecd6;
+
+  /* Terracotta highlight, used sparingly: eyebrows, today's marker, focus. */
+  --highlight: #b9471f;
+  --highlight-soft: #f6e2d6;
+  --focus: #b9471f;
 
   --sport-run: #e4572e;
   --sport-ride: #2f6fdb;
@@ -28,10 +44,18 @@
   --sport-strength: #c48a12;
   --sport-other: #9aa8a2;
 
-  --radius: 12px;
-  --radius-small: 8px;
+  --radius: 16px;
+  --radius-small: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(20, 24, 22, 0.04), 0 6px 20px rgba(20, 24, 22, 0.05);
+  --shadow-raised: 0 2px 4px rgba(20, 24, 22, 0.05), 0 14px 34px rgba(20, 24, 22, 0.09);
+  --shadow-pop: 0 18px 55px rgba(28, 33, 30, 0.2);
+  --scrim: rgba(28, 33, 30, 0.38);
+
+  /* Instrument Serif for headlines; Geist for everything else. */
   --font-text: var(--font-geist-sans), system-ui, sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-geist-sans), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 * {
@@ -67,18 +91,43 @@ body {
   color: var(--ink);
   background: var(--bg);
   font-family: var(--font-text);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+}
+
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+/* Small uppercase label above a headline. */
+.eyebrow {
+  color: var(--highlight);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -143,14 +192,14 @@ button {
 .button,
 .button-secondary {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 42px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 20px;
   border: 1px solid transparent;
-  border-radius: var(--radius-small);
-  font-size: 14px;
+  border-radius: var(--radius-pill);
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -158,12 +207,12 @@ button {
 }
 
 .button {
-  background: var(--accent);
-  color: #ffffff;
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 .button:hover {
-  background: var(--accent-hover);
+  background: var(--action-hover);
 }
 
 .button-secondary {
@@ -173,7 +222,8 @@ button {
 }
 
 .button-secondary:hover {
-  background: var(--surface-muted);
+  border-color: var(--ink);
+  background: var(--surface);
 }
 
 .button:disabled,
