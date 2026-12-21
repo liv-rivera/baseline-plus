@@ -42,6 +42,10 @@ const sections = [
             check-ins, and the check-in fields you configure.
           </li>
           <li>
+            <strong>Reminders:</strong> if you turn on the daily reminder, the time you chose, your time zone, and the
+            notification address your browser gives us for that device.
+          </li>
+          <li>
             <strong>Communications:</strong> the content of emails you send us.
           </li>
         </ul>
@@ -129,6 +133,8 @@ const sections = [
           <li>
             <strong>Service providers</strong> that process data on our behalf and under our instructions: Neon
             (database hosting), Resend (email delivery), Google (optional sign-in) and our website hosting provider.
+            If you turn on reminders, they are delivered by your browser&apos;s notification service (Apple, Google,
+            Mozilla or Microsoft). The message is encrypted and contains no health information.
           </li>
           <li>
             <strong>Legal requirements</strong>, where disclosure is required by law, regulation or valid legal

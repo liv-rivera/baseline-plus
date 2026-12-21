@@ -42,6 +42,12 @@ Go to **Settings > Daily check-in**.
 
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 
+**Daily reminder.** Turn this on to get one notification a day on that device, at a time you pick. It only comes if you haven't checked in yet, and tapping it opens today's card. It arrives within the hour after your time, so 8 PM means some time between 8 and 9.
+
+On an iPhone or iPad, add Baseline+ to your Home Screen first: open the site in Safari, tap Share, then **Add to Home Screen**. Open it from the new icon, sign in, and turn the reminder on there. That icon is also the fastest way to check in. You need iOS 16.4 or later. On Android and on computers it works straight from the browser.
+
+Each device is turned on or off separately, and they share one time. If you move to a new time zone, open the setting there, pick your time and save it again.
+
 **Measure fluids in.** Choose litres or US fluid ounces. Switching converts the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
 
 **Fields on your check-in.** You can rename fields, move them up or down, and hide ones you don't use. To add your own, give it a name and pick a type:
