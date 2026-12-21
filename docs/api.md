@@ -1,6 +1,6 @@
 # Check-in and today API
 
-These routes are for the phone app. They return JSON and use the same sign-in as the website: the app sends the Better Auth session cookie, and every route only reads or changes the signed-in person's own records. The web journal still saves through its server actions, and both paths go through the same code in `src/lib/checkIns.ts`, so the rules are identical.
+These routes are for the phone app and the dashboard's quick check-in. They return JSON and use the same sign-in as the website: the app sends the Better Auth session cookie, and every route only reads or changes the signed-in person's own records. The web journal still saves through its server actions, and both paths go through the same code in `src/lib/checkIns.ts`, so the rules are identical.
 
 Every response is marked `Cache-Control: private, no-store`. Errors come back as `{ "error": "message" }`, with a message that's fine to show to the person.
 

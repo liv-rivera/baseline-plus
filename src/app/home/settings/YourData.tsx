@@ -31,7 +31,11 @@ export function YourData() {
               Daily totals: steps, move, rest, breathwork and a readiness score
               if your data has one, plus the activities that came with them.
             </li>
-            <li>Daily HRV and resting heart rate from Apple Health.</li>
+            <li>Daily HRV and resting heart rate from Apple Health, Garmin or Oura.</li>
+            <li>
+              If you connect Oura or Garmin, the access they gave Baseline+,
+              encrypted. Disconnecting deletes it.
+            </li>
             <li>
               Your check-ins, and your check-in setup: the fields, what each
               score means and the units you chose.
@@ -57,8 +61,9 @@ export function YourData() {
             </li>
             <li>
               <strong>Delete all data:</strong> removes every saved day,
-              activity, import, reading and check-in. Your account, sign-in and
-              check-in setup stay.
+              activity, import, reading and check-in, and disconnects your
+              devices so they don&apos;t bring days back. Your account, sign-in
+              and check-in setup stay.
             </li>
             <li>
               <strong>Delete my account:</strong> removes your account, sign-in

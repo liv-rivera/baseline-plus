@@ -2,10 +2,15 @@ import "server-only";
 import { getDatabasePool } from "./database";
 
 // Every table that holds a person's health records, in an order that never
-// waits on a cascade. The account, sign-in methods, sessions and provider
-// connections stay so the person can keep using Baseline+ straight away. So does
-// the check-in setup (which fields to ask and when), but not any answers.
+// waits on a cascade. The account, sign-in methods and sessions stay so the
+// person can keep using Baseline+ straight away. So does the check-in setup (which fields to ask and when), but not any answers.
+//
+// Connected devices go too, and go first: the next sync would bring the deleted
+// days straight back, and a sync that's running saves nothing once its
+// connection is gone.
 export const RECORD_TABLES = [
+  "provider_connections",
+  "synced_day_totals",
   "activity_sources",
   "metric_observations",
   "daily_metric_aggregates",
