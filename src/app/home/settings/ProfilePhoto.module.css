@@ -1,0 +1,161 @@
+/* Settings > Account: the profile photo row and its crop/zoom pop-up.
+   Buttons take the settings look from journal.module.css (.page button); .quiet is the outlined one. */
+.root {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.side {
+  display: grid;
+  gap: 8px;
+}
+
+.label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.buttons,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.root .quiet {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.root .quiet:hover {
+  background: var(--surface-muted);
+}
+
+.hint,
+.help {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status {
+  font-size: 14px;
+}
+
+.file {
+  display: none;
+}
+
+.dialog {
+  width: min(calc(100% - 32px), 360px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 18px 55px rgba(17, 39, 32, 0.2);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgba(18, 39, 33, 0.32);
+}
+
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 22px;
+}
+
+.panel h2 {
+  justify-self: start;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.help {
+  justify-self: start;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--surface-muted);
+}
+
+.frame canvas {
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.frame canvas:active {
+  cursor: grabbing;
+}
+
+.frame canvas:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Shades the corners outside the circle so it's clear what will show. */
+.frame::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 200px rgba(16, 32, 26, 0.45);
+  content: "";
+  pointer-events: none;
+}
+
+.zoom {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dialog .panel .zoom input[type="range"] {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+
+.error {
+  justify-self: start;
+  color: var(--warn);
+  font-size: 14px;
+}
+
+.actions {
+  justify-self: end;
+}
+
+.panel .quiet {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.panel .quiet:hover {
+  background: var(--surface-muted);
+}
+
+@media (max-width: 520px) {
+  .root {
+    align-items: flex-start;
+  }
+}

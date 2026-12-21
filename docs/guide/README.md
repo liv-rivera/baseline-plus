@@ -1,14 +1,15 @@
 # Baseline+ user guide
 
-Baseline+ puts your training, sleep and how you felt on one screen, so you can see how they line up over weeks instead of trying to remember. It was built for active people living with a chronic illness, where a hard session or a bad night can show up days later.
+Baseline+ puts your training, sleep and how you felt on one screen, so you can see how they line up over weeks instead of trying to remember. That matters because a hard session or a bad night often shows up days later, not the next morning.
 
 These guides are for people using the app, including beta testers. Each one is short.
 
 1. [Getting started](getting-started.md): creating your account, signing in, and finding your way around.
 2. [Importing from Apple Health](importing-apple-health.md): getting your export off your iPhone and into Baseline+.
-3. [The daily check-in](daily-check-in.md): recording energy, soreness and anything else you want to track.
-4. [Reading your dashboard](reading-your-dashboard.md): what each part of the dashboard shows and where the numbers come from.
-5. [Your data and privacy](your-data-and-privacy.md): what's stored, how to download it, and how to delete it.
+3. [Importing from Garmin, Strava and Oura](importing-garmin-strava-oura.md): downloading your data from each and combining sources.
+4. [The daily check-in](daily-check-in.md): recording energy, soreness and anything else you want to track.
+5. [Reading your dashboard](reading-your-dashboard.md): what each part of the dashboard shows and where the numbers come from.
+6. [Your data and privacy](your-data-and-privacy.md): what's stored, how to download it, and how to delete it.
 
 Want a look before signing up? The sample dashboard (the **Explore a sample dashboard** link on the sign-in page) shows six weeks of made-up data.
 

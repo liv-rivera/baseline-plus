@@ -1,0 +1,6 @@
+[
+  {"userProfilePK": 1, "calendarDate": "2026-11-18", "totalSteps": 9120, "activeKilocalories": 512.0, "totalKilocalories": 2380.0, "restingHeartRate": 52, "totalDistanceMeters": 7100},
+  {"userProfilePK": 1, "calendarDate": "2026-11-19", "totalSteps": 0, "activeKilocalories": 0.0, "totalKilocalories": 1868.0},
+  {"userProfilePK": 1, "calendarDate": {"date": "Nov 20, 2026 12:00:00 AM"}, "totalSteps": 14003, "activeKilocalories": 801.4, "currentDayRestingHeartRate": 54},
+  {"userProfilePK": 1, "calendarDate": "2026-11-21", "totalSteps": 4211, "activeKilocalories": 190.0, "restingHeartRate": 400}
+]

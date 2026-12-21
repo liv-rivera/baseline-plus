@@ -29,6 +29,7 @@ export default async function AccountSettings({
       )}
       <ProfileForm
         name={user.name}
+        image={user.image ?? null}
         email={user.email}
         verified={user.emailVerified}
         memberSince={longDate(new Date(user.createdAt))}

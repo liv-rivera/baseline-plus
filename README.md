@@ -1,8 +1,8 @@
 # Baseline+
 
-Baseline+ is a training and recovery dashboard for active people living with a chronic illness. It brings your daily activity, sleep and how you felt into one place, so you can see how training and symptoms line up over weeks rather than guessing day to day.
+Baseline+ puts your training, sleep and how you felt each day in one place, so you can see how they line up over weeks instead of guessing day to day.
 
-Right now it's a personal project with a single owner account. Next up is a small iPhone companion app for the daily check-in and automatic Apple Health sync, with Android to follow. A small invite-only beta comes after that, around March 2027. It's built with Next.js, TypeScript, PostgreSQL and Better Auth, and it runs on free tiers.
+It's live at [baselineplus.app](https://baselineplus.app). Sign-up is invite-only for now, but anyone can open the sample dashboard at [/demo](https://baselineplus.app/demo). It's still a small personal project, and where it goes next is being worked out. There's an early iPhone app in `mobile/` too. It's built with Next.js, TypeScript, PostgreSQL and Better Auth, and it runs on free tiers.
 
 Baseline+ is not a medical device and doesn't give medical advice.
 
@@ -35,10 +35,14 @@ npm run db:migrate:check-in-fields
 npm run db:migrate:beta-invites
 npm run db:migrate:check-in-faces
 npm run db:migrate:auth-rate-limits
+npm run db:migrate:profile-photos
+npm run db:migrate:import-sources
 npm run db:seed
 ```
 
-Run the migrations in that order. They map to `database/migrations/001` through `011`. Sign-in stops working until 011 is applied, because the sign-in limits are stored in that table.
+Run the migrations in that order. They map to the files in `database/migrations/`, oldest first. Sign-in stops working until 011 is applied, because the sign-in limits are stored in that table. A pull request that adds a migration also adds its `db:migrate:...` script, so check `package.json` after pulling.
+
+These commands run against whatever `DATABASE_URL` is in your shell. The owner's `.env.local` points at the Neon `dev` branch, so they don't touch production. See [The live site and staging](#the-live-site-and-staging) for running a migration on production.
 
 If `psql` fails with an error about `root.crt` on a managed database like Neon, add `PGSSLROOTCERT=system` to `.env.local` (or put it in front of the command). That tells `psql` to trust the system's certificates.
 
@@ -71,8 +75,10 @@ Set `BASELINE_MAIL_TRANSPORT=mailpit` and open `http://127.0.0.1:8025` to see th
 
 For real email there are two options:
 
-- **Gmail (free).** Make a Gmail account just for Baseline+, turn on 2-Step Verification, and create an app password at myaccount.google.com/apppasswords. Then set `BASELINE_MAIL_TRANSPORT=gmail`, `GMAIL_USER` to the address and `GMAIL_APP_PASSWORD` to the app password. Mail goes out as "Baseline+" from that address. Gmail allows roughly 500 messages a day, which is plenty for a small beta.
-- **Resend.** Set `BASELINE_MAIL_TRANSPORT=resend`, a server-side `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on a domain you've verified with Resend.
+- **Resend.** This is what the live site uses, sending from `hello@baselineplus.app`. Set `BASELINE_MAIL_TRANSPORT=resend`, a server-side `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on a domain you've verified with Resend. Resend's free plan covers 100 emails a day and 3,000 a month.
+- **Gmail.** Also free, and handy if you don't have a domain. Make a Gmail account just for Baseline+, turn on 2-Step Verification, and create an app password at myaccount.google.com/apppasswords. Then set `BASELINE_MAIL_TRANSPORT=gmail`, `GMAIL_USER` to the address and `GMAIL_APP_PASSWORD` to the app password. Mail goes out as "Baseline+" from that address, up to roughly 500 messages a day.
+
+Replies to `hello@baselineplus.app` are forwarded to the owner's inbox by Cloudflare Email Routing.
 
 The wording and layout of every email live in `src/lib/emailTemplates.ts`. Each email has a plain-text version and a designed HTML version, and its illustration travels inside the message, so nothing depends on the app being online. To see them in a browser, run `npm run email:preview` and open the files in `email-previews/`. The illustrations are SVGs in `scripts/email-art/`. After changing one, run `npm run email:art` to rebuild the PNGs the emails carry.
 
@@ -96,9 +102,11 @@ There are three copies of the app, each with its own Neon database branch:
 | Staging | A Vercel preview for every pull request and branch | Neon `staging` branch, demo data only |
 | Your laptop | http://localhost:3000 | Neon `dev` branch, a copy of production you can break |
 
-Everything runs on free plans: Vercel Hobby and Neon's free tier. `vercel.json` pins the server code to Portland (`pdx1`) so it sits next to the database in us-west-2.
+Everything runs on free plans: Vercel Hobby and Neon's free tier. The domain is registered with Cloudflare, which also handles DNS. `vercel.json` pins the server code to Portland (`pdx1`) so it sits next to the database in us-west-2, and only `main` deploys to production.
 
-**Production** settings live in the Vercel project (Production environment), not in the repo. They match `.env.example`, except that `DATABASE_URL` uses Neon's pooled connection string (the host has `-pooler` in it), `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are `https://baselineplus.app`, and `BETTER_AUTH_SECRET` is its own value. Vercel doesn't run migrations, so apply a pull request's migration to the production branch yourself before you merge it.
+**Production** settings live in the Vercel project (Production environment), not in the repo. They match `.env.example`, except that `DATABASE_URL` uses Neon's pooled connection string (the host has `-pooler` in it), `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are `https://baselineplus.app`, and `BETTER_AUTH_SECRET` is its own value. Google sign-in is turned on in production, with the Google client's callback set to `https://baselineplus.app/api/auth/callback/google`.
+
+Vercel doesn't run migrations, so apply a pull request's migration to the production branch yourself before you merge it. Because `.env.local` points at `dev`, set `DATABASE_URL` to the production branch's connection string for that one command (for example `DATABASE_URL='<production url>' npm run db:migrate:...`), then merge. If the site misbehaves after a deploy, [When the site is down](docs/when-the-site-is-down.md) covers the health page at `/api/health`, rolling back in Vercel and reading the logs.
 
 **Staging.** Vercel builds a preview of every pull request. Previews use the Preview settings in Vercel, which point at the staging database and leave `BETTER_AUTH_URL` unset (each preview works out its own address; see `src/lib/appUrl.ts`). Google sign-in is off there. When a preview of a pull request that's ready for review is up (drafts and branches without a PR are skipped to save Actions minutes), the **Staging** workflow wipes the staging database, rebuilds it with that commit's migrations and the demo seed, and runs `e2e/staging-smoke.spec.ts` against the preview: public pages, demo login, saving a day and a check-in, and signing out. The result shows up as a check on the pull request. Preview sites sit behind Vercel's login, so open them while signed in to Vercel; the tests get through with Vercel's automation bypass secret.
 
@@ -106,7 +114,7 @@ Everything runs on free plans: Vercel Hobby and Neon's free tier. `vercel.json` 
 
 The workflow needs three repository secrets: `STAGING_DATABASE_URL` (the staging branch's pooled connection string), `STAGING_DEMO_PASSWORD` (the demo account's password on staging, 12+ characters) and `VERCEL_AUTOMATION_BYPASS_SECRET`. To rebuild staging by hand: `STAGING_DATABASE_URL=... BASELINE_DEMO_PASSWORD=... npm run staging:reset`. The reset refuses to touch a database with any account other than the demo account, so it can't wipe production by mistake.
 
-## Data Model
+## Data model
 
 `users` owns daily records. `daily_metrics` remains the dashboard projection, one row per user and local date, indexed by `(user_id, metric_date DESC)`. `metric_contributions` stores the existing detail-page contributions.
 
@@ -118,11 +126,13 @@ Before building connectors, use the authenticated server session as the sole sou
 
 Chart queries read a bounded window of recent records; averages are computed in PostgreSQL across the user's full history. Imports are validated on the server and inserted in a transaction. For CSV imports, if any date already exists, the whole batch is rejected. Apple Health imports skip dates that already exist instead (see below). `DATABASE_POOL_MAX` tunes the application connection pool; serverless deployments should use a provider's pooled connection endpoint.
 
-## Account Scoping
+## Sign-in and accounts
 
-The welcome page supports email/password registration and login, plus Google when it's configured. New accounts must verify their email before signing in; after following the link, they are signed in and sent on to `/home` (the link lands on `/`, which forwards signed-in visitors and explains an expired or used link). The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
+The welcome page supports email and password sign-up and log-in, plus Google when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Google never creates an account by itself: it only signs in to an existing one that uses the same verified email. New accounts must verify their email before signing in; after following the link, they are signed in and sent on to `/home` (the link lands on `/`, which forwards signed-in visitors and explains an expired or used link). The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar.
 
-## CSV Import Format
+Settings is split into pages under `/home/settings`: **Account** (name, email, password, Google, closing the account), **Plan & billing** (free during the beta), **Daily check-in**, **Data & privacy** (download and delete), and **Beta invites**, which only the owner sees. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
+
+## CSV import
 
 The Import data page accepts CSV files with the following columns. The last column is optional:
 
@@ -134,7 +144,7 @@ Each row belongs to the calendar date supplied by the source. Enter a local YYYY
 
 CSV rows store totals without creating event details. The import preview identifies the destination account. Any duplicate date rejects the entire batch. To transfer totals previously saved by this browser, open **Import earlier browser data**, preview them and confirm the account. The original browser copy is retained. Existing database rows and any earlier contribution history are preserved by migration 005. Before reverting to a schema that requires scores, review missing scores explicitly; assigning zero would change their meaning.
 
-## Apple Health Import
+## Apple Health import
 
 The Import data page leads with Apple Health, with illustrated steps for getting the export off an iPhone (Health, profile picture, Export All Health Data, then AirDrop or Save to Files). You can drag the `apple_health_export` folder onto the page, pick it with Choose folder, or choose `export.zip` or `export.xml` directly. On an iPhone or iPad, where browsers can't pick folders, choose the zip from Files. The file is read in the browser, a piece at a time, so a several-hundred-megabyte export is fine and the raw health data never leaves your computer. Only the daily totals are sent to the server, in batches of 1,000 days.
 
@@ -161,7 +171,7 @@ The signed-in dashboard at `/home` leads with readiness for the latest recorded 
 
 Below that are cards for steps, move, rest and breathwork, each compared with the median of the 28 days before (it needs at least four recorded days). The training chart stacks minutes by sport for 2 weeks, 6 weeks or 3 months, draws readiness on top and shades days where energy was 2 or lower. Sports are worked out from activity names, so walks and anything unrecognised are left off the chart. The comparisons table shows the change from the previous recorded day and from your all-time average. The component lives in `src/components/dashboard/Dashboard.tsx`, and `/demo` renders the same component with sample data.
 
-## Development Checks
+## Checks before a pull request
 
 ```bash
 npm run lint
@@ -171,17 +181,17 @@ npm run test:coverage
 npm run build
 ```
 
-Run `npm run test:integration` with `DATABASE_URL` set to a fresh, empty disposable PostgreSQL database. The suite applies migrations 001–011 and exercises per-account reads and atomic writes.
+CI runs these on every pull request, plus the staging smoke test described above. Run `npm run test:integration` with `DATABASE_URL` set to a fresh, empty disposable PostgreSQL database. The suite applies migrations 001–011 and exercises per-account reads and atomic writes.
 
 For the browser rehearsal, use a separate freshly migrated disposable database, a local Mailpit instance, `BASELINE_MAIL_TRANSPORT=mailpit`, and a fresh `qa-<uuid>@example.test` as `BASELINE_OWNER_EMAIL`. Set both app URLs to `http://localhost:3300`. Start the app with `npm run dev -- -H 127.0.0.1 -p 3300`. Export the same fixture owner and transport in the test shell. Run `npx playwright install chromium` once, then `npm run test:e2e` (or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a local Chromium). It exercises verification, import, reset-link reuse, credential change and session invalidation. To run the equivalent HTTP lifecycle checks against a separate fresh fixture, set `BASELINE_API_ONLY=1` in the test shell. The database and inbox should contain synthetic records only.
 
 ## Project history
 
-Baseline+ grew out of the original Baseline prototype, which is kept as a record of the first design. Active development happens in this repository. The older local Visual Studio checkout is no longer used. Password recovery and verification resend build on work from the earlier `feat/create-login` branch. Changes land on `main` through pull requests.
+Baseline+ grew out of the original Baseline prototype. Its repository on GitHub is kept as a record of the first design, and everything since happens here. Password recovery and verification resend build on work from the earlier `feat/create-login` branch. Changes land on `main` through pull requests.
 
-## Private journal and recovery rehearsal
+## Journal, Google linking and check-ins
 
-Settings offers password sign-in and optional Google linking. Configure the web client callback as `<BETTER_AUTH_URL>/api/auth/callback/google` and set both server-side Google variables. Verify the Baseline email and sign in again before linking. The Google account must use the same verified email. Test linking, signing out, Google sign-in, cancellation and disconnect with a dedicated owner fixture before using a real account. The implementation uses Better Auth 1.7.31, its internal account ID for unlinking, and the identity scopes openid, email and profile. See the [account linking guide](https://better-auth.com/docs/concepts/users-accounts) and [Google provider guide](https://better-auth.com/docs/authentication/google).
+**Settings > Account** handles password changes and Google linking. To set up Google on your own copy, register the web client callback as `<BETTER_AUTH_URL>/api/auth/callback/google` and set both server-side Google variables. Linking needs a verified Baseline+ email and a sign-in from the last five minutes, and the Google account has to use the same verified email. If you register a new Google client, try linking, signing out, Google sign-in, cancelling and disconnecting with a test account before a real one. The implementation uses Better Auth 1.7.31, its internal account ID for unlinking, and the identity scopes openid, email and profile. See the [account linking guide](https://better-auth.com/docs/concepts/users-accounts) and [Google provider guide](https://better-auth.com/docs/authentication/google).
 
 The daily journal uses the selected local date. A check-in may exist without totals. Leave a total blank if it wasn't recorded; a day needs at least one. Edits require the revision that was displayed, so a stale tab cannot overwrite another save. Manual corrections keep the original source and are labeled in the journal and export. Corrected imports are compared with other corrected imports. A total with underlying activities can be removed with confirmation but cannot be edited independently of its activities. The signed-in JSON download includes all saved daily totals, activity details and check-ins, including dates outside the dashboard window. Store downloaded files privately.
 
@@ -189,9 +199,9 @@ The check-in on each journal day uses the fields set under Settings > Daily chec
 
 ### Backup and deletion
 
-Settings has two ways to remove data. **Delete all data** clears every saved day, activity, Apple Health and CSV import, and check-in, but keeps the account, its sign-in methods and any provider connections. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
+There are two ways to remove data. **Delete all data**, under **Settings > Data & privacy**, clears every saved day, activity, Apple Health and CSV import, and check-in, but keeps the account, its sign-in methods and any provider connections. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
 
-**Delete my account** requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. The owner's database is on Neon's free plan, whose restore history keeps up to 6 hours of changes, so deleted records can be recovered from it for up to 6 hours and then they're gone. The app makes no other copies of real data. Settings > Data & privacy explains this to users. If a restore is ever needed, follow [Restoring the database](docs/restoring-the-database.md), which covers reapplying deletions made after the restore point.
+**Delete my account**, at the bottom of **Settings > Account**, requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. The owner's database is on Neon's free plan, whose restore history keeps up to 6 hours of changes, so deleted records can be recovered from it for up to 6 hours and then they're gone. The app makes no other copies of real data. **Settings > Data & privacy** explains this to users. If a restore is ever needed, follow [Restoring the database](docs/restoring-the-database.md), which covers reapplying deletions made after the restore point.
 
 For a disposable rehearsal, use two synthetic accounts in an isolated local PostgreSQL instance. Save an offline backup before deleting the first fixture. Restore into a separate offline instance with email delivery and public access disabled. Reapply approved deletions since the snapshot using the original account UUIDs and invalidate restored sessions and outstanding verification tokens before permitting access. Verify the deleted fixture has no rows and the retained fixture still has its original totals and check-ins. Destroy the disposable backup after verification. Treat any snapshot with an unknown deletion history as unsuitable for serving user traffic.
 
@@ -201,6 +211,10 @@ For a disposable rehearsal, use two synthetic accounts in an isolated local Post
 The fixture tests cover password and simulated Google sign-ins for the same user ID, cancelled consent, a mismatched email, an unverified identity, a provider identity owned by a second fixture, repeated callbacks, and unlinking. Real owner Google consent and delivery to the owner mailbox are separate acceptance steps.
 
 Use the sample CSV in `public/examples` to exercise daily intake. The JSON API accepts up to 5 MiB per request, 5,000 dates, and 500 entries in each contribution list per day. To inspect availability locally, request the public sample dashboard, then verify that a signed-out request to `/api/export` returns 401. A signed-in read of the journal checks database availability. Keep request bodies, query strings, cookies, and export contents out of logs. For a failed release, stop the new process and start the prior application against a compatible schema. Preserve nullable scores and journal tables when rolling back application code. Restore a snapshot only into an isolated target and reconcile deletions before serving it.
+
+## The phone app
+
+`mobile/` holds an Expo (React Native) app for iPhone. So far it's the shell: Today, Check-in and More tabs in the same look as the site. The server side of app sign-in is done (Better Auth's Expo plugin, checked by `npm run test:app-sign-in`), and the app reads and saves data through the JSON routes in [docs/api.md](docs/api.md). [mobile/README.md](mobile/README.md) explains how to run it in the iOS Simulator or on your own iPhone without a paid Apple account.
 
 ## Other docs
 

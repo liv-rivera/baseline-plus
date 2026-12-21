@@ -3,18 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { ProfilePhoto } from "./ProfilePhoto";
 import styles from "./settings.module.css";
 
 export const NAME_MAX = 60;
 
-/** Settings > Account > Profile: the display name is editable, the email is shown with its status. */
+/** Settings > Account > Profile: the photo and display name are editable, the email is shown with its status. */
 export function ProfileForm({
   name,
+  image = null,
   email,
   verified,
   memberSince,
 }: {
   name: string;
+  image?: string | null;
   email: string;
   verified: boolean;
   memberSince: string;
@@ -49,6 +52,7 @@ export function ProfileForm({
   return (
     <section aria-labelledby="profile-heading">
       <h2 id="profile-heading">Profile</h2>
+      <ProfilePhoto image={image} name={name} />
       <form onSubmit={save} className={styles.nameForm}>
         <label>
           Name
