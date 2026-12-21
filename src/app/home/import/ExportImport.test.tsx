@@ -4,7 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { ExportImport } from "./ExportImport";
-import { ouraSource, stravaSource } from "./exportSources";
+import { garminSource, ouraSource, stravaSource } from "./exportSources";
 
 const fixture = (name: string) => readFileSync(path.join(__dirname, "..", "..", "..", "test", "fixtures", name), "utf8");
 const ouraFiles = () =>
@@ -47,6 +47,15 @@ it("shows how to get the export, then previews the days it found", async () => {
   expect(within(rows[2]).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
     "2026-11-18", "10,240", "530", "446", "17", "2 sessions, already saved",
   ]);
+});
+
+it.each([garminSource, stravaSource, ouraSource])("shows a four-step picture guide for $name", (source) => {
+  setup(source);
+  const guide = screen.getByRole("region", { name: source.guide.title });
+  expect(within(guide).getAllByRole("listitem")).toHaveLength(4);
+  const pictures = within(guide).getAllByRole("img");
+  expect(pictures).toHaveLength(4);
+  for (const picture of pictures) expect(picture).toHaveAccessibleName();
 });
 
 it("sends the days with the fill option and the heart readings with the source", async () => {

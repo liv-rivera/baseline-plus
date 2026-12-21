@@ -5,9 +5,11 @@ import { listCheckInFields, readCheckIn, type SavedCheckIn } from "./checkIns";
 import { buildPrompts, isPromptDate, metricChange, type CheckInPrompt } from "./checkInPrompts";
 import type { PromptMetric } from "./checkInValues";
 import { getDatabasePool } from "./database";
-import { checkInLine, readinessBand, type ReadinessBand } from "./dashboardStats";
+import { checkInLine, type ReadinessBand } from "./dashboardStats";
+import { recentCheckIns } from "./journal";
 import { readDailyMetrics } from "./metricsRepository";
 import { readPromptHistory } from "./promptHistory";
+import { dayHeadline } from "./symptomStatus";
 
 // "Today" for the phone app (T275, read by T281): the readiness line from the dashboard hero,
 // the day's totals, HRV / resting heart rate / sleep against their usual range, and the check-in.
@@ -45,7 +47,7 @@ const VITALS: Array<[PromptMetric, keyof TodaySummary["vitals"]]> = [
 ];
 
 export async function readTodaySummary(owner: string, date: string, now = new Date()): Promise<TodaySummary> {
-  const [rows, history, fields, saved, line] = await Promise.all([
+  const [rows, history, fields, saved, line, checkIns] = await Promise.all([
     readDailyMetrics(owner),
     readPromptHistory(owner, date),
     listCheckInFields(owner),
@@ -54,12 +56,17 @@ export async function readTodaySummary(owner: string, date: string, now = new Da
       `SELECT ${CHECK_IN_JSON} AS check_in FROM daily_check_ins c WHERE c.user_id = $1 AND c.local_date = $2`,
       [owner, date],
     ),
+    recentCheckIns(owner, 365),
   ]);
 
   // Only days up to the requested one count, so asking about an earlier day matches what it showed then.
   const upTo = rows.filter((row) => row.date <= date);
   const day = upTo.find((row) => row.date === date);
-  const band = readinessBand(upTo, day ?? { date, readinessScore: null });
+  const band = dayHeadline(
+    upTo,
+    day ?? { date, readinessScore: null },
+    checkIns.filter((c) => c.date <= date),
+  );
 
   const vitals = {} as TodaySummary["vitals"];
   for (const [metric, key] of VITALS) {

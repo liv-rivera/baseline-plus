@@ -1,15 +1,14 @@
 import { median, sportOf } from "./dashboardStats";
 import type { DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
 
-// How symptoms line up with training, sleep and heart readings. Pure functions, so the rules
+// How symptoms line up with sleep and heart readings. Training has its own file, trainingResponse.ts,
+// because its effect can take days to show. Pure functions, so the rules
 // can be unit tested and /demo can run them on sample records.
 //
 // The rules:
 // - Only 1-to-5 score answers are compared. Yes/no answers such as "Meds taken" are left out on
 //   purpose: people take meds or wear compression because a day is bad, so comparing those days
 //   would make the thing that helps look like the cause.
-// - Training looks at the change from the training day to the next one, not the level. People
-//   train less in a flare, so comparing levels would make training look like it prevents symptoms.
 // - Sleep, HRV and resting heart rate split days at the person's own median, and compare each
 //   score with the days around it (up to 5 either side). That takes a flare week out of the
 //   comparison: people sleep more in a flare, which would make long nights look harmful.
@@ -34,10 +33,10 @@ export type InsightInput = { metrics: DailyMetrics[]; checkIns: DatedCheckIn[]; 
 export type InsightGroup = { label: string; average: number; days: number };
 
 export type SymptomInsight = {
-  factor: "training" | "sleep" | "hrv" | "resting_heart_rate";
+  factor: "sleep" | "hrv" | "resting_heart_rate";
   field: string;
   text: string;
-  /** Averages are points up or down: from the day before (training), or against the days around it. */
+  /** Averages are points up or down against the days around it. */
   groups: [InsightGroup, InsightGroup];
   strength: number;
 };
@@ -80,7 +79,6 @@ export function welchT(a: number[], b: number[]) {
 
 const hours = (minutes: number) => `${Math.floor(minutes / 60)} h${Math.round(minutes % 60) ? ` ${Math.round(minutes % 60)} min` : ""}`;
 const one = (value: number) => value.toFixed(1);
-const change = (value: number) => (Math.abs(value) < 0.05 ? "stayed about the same" : `went ${value > 0 ? "up" : "down"} ${one(Math.abs(value))}`);
 const versus = (value: number) => (Math.abs(value) < 0.05 ? "about the same as" : `${one(Math.abs(value))} ${value > 0 ? "higher" : "lower"} than`);
 
 export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): InsightResult {
@@ -93,7 +91,6 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
   if (days < INSIGHT_RULES.minDays) return { status: "collecting", days };
 
   const rows = metrics.filter((m) => m.date >= addDays(start, -1) && m.date <= end);
-  const minutes = new Map(rows.map((row) => [row.date, trainingMinutes(row)]));
   const series = (entries: Array<[string, number | null]>) =>
     new Map(entries.filter((e): e is [string, number] => e[1] !== null && e[0] >= start && e[0] <= end));
   const sleep = series(rows.map((r) => [r.date, SLEEP_SOURCES.includes(r.source ?? "") ? r.restMinutes : null]));
@@ -139,24 +136,7 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
     return nearby.length < INSIGHT_RULES.minNearby ? null : score - mean(nearby);
   };
 
-  // Longer training days are the ones above the person's median, counting rest days as zero.
-  const typical = median([...minutes.values()]);
   for (const field of fields) {
-    if (typical !== null) {
-      const after = { longer: [] as number[], lighter: [] as number[] };
-      for (const [date, trained] of minutes) {
-        const that = scores.get(date)?.get(field);
-        const next = scores.get(addDays(date, 1))?.get(field);
-        if (that === undefined || next === undefined) continue;
-        after[trained > typical ? "longer" : "lighter"].push(next - that);
-      }
-      compare(
-        { factor: "training", field },
-        { label: `After over ${Math.round(typical)} min`, values: after.longer },
-        { label: "After less or none", values: after.lighter },
-        (a, b) => `The day after more than ${Math.round(typical)} minutes of training, ${field} ${change(a)}. After lighter days it ${change(b)}.`,
-      );
-    }
     const splits = [
       { factor: "sleep", values: sleep, low: "shorter nights", high: "longer nights", edge: (v: number) => hours(v) },
       { factor: "hrv", values: hrv, low: "lower HRV days", high: "higher HRV days", edge: (v: number) => `${Math.round(v)} ms` },
@@ -182,8 +162,7 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
       );
     }
   }
-  // Training leads: it's the question people come with. Then the clearest gaps.
-  found.sort((a, b) => Number(b.factor === "training") - Number(a.factor === "training") || b.strength - a.strength);
+  found.sort((a, b) => b.strength - a.strength);
   return { status: "ready", days, insights: found.slice(0, INSIGHT_RULES.maxShown) };
 }
 

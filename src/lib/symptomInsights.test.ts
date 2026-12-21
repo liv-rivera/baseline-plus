@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DailyMetrics, DatedCheckIn } from "@/types/metrics";
-import { generateSampleMetrics } from "./sampleData";
-import { INSIGHT_RULES, symptomInsights, symptomRows, welchT } from "./symptomInsights";
+import { symptomInsights, symptomRows, welchT } from "./symptomInsights";
 
 const date = (i: number) => new Date(Date.UTC(2026, 8, 1 + i, 12)).toISOString().slice(0, 10);
 const metric = (i: number, minutes: number, sleep: number | null = null): DailyMetrics => ({
@@ -34,19 +33,7 @@ describe("symptomInsights", () => {
     expect(symptomInsights({ metrics: [], checkIns: days(13).map((i) => dizzy(i, 2)), vitals: [] })).toEqual({ status: "collecting", days: 13 });
   });
 
-  it("finds a symptom that rises the day after training", () => {
-    // Train every other day; dizziness is 4 the day after and 2 otherwise.
-    const [first] = ready({
-      metrics: days(40).map((i) => metric(i, i % 2 ? 0 : 45)),
-      checkIns: days(40).map((i) => dizzy(i, i % 2 ? 4 : 2)),
-      vitals: [],
-    });
-    expect(first).toMatchObject({ factor: "training", field: "Dizziness" });
-    expect(first.text).toMatch(/^The day after more than \d+ minutes of training, Dizziness went up 2\.0\. After lighter days it went down 2\.0\.$/);
-    expect(first.groups[0].days).toBe(20);
-  });
-
-  it("doesn't credit training or blame sleep for a flare", () => {
+  it("doesn't blame sleep for a flare", () => {
     // A two-week flare: no training, long nights, high dizziness. Nothing changes inside either stretch.
     const flare = (i: number) => i >= 20 && i < 34;
     const wobble = (i: number) => (i * 7) % 3;
@@ -86,16 +73,6 @@ describe("symptomInsights", () => {
   it("ignores rest minutes that aren't a night's sleep", () => {
     const manual = days(40).map((i) => ({ ...metric(i, 0, i % 2 ? 300 : 500), source: "manual" as const }));
     expect(ready({ metrics: manual, checkIns: days(40).map((i) => dizzy(i, i % 2 ? 4 : 2)), vitals: [] })).toEqual([]);
-  });
-
-  it("has something to show in the sample dashboard on every weekday", () => {
-    for (let i = 1; i <= 7; i++) {
-      const metrics = generateSampleMetrics(`2027-02-0${i}`);
-      const checkIns = metrics.flatMap((m) => (m.checkIn ? [{ date: m.date, checkIn: m.checkIn }] : []));
-      const insights = ready({ metrics, checkIns, vitals: [] });
-      expect(insights[0]?.factor, `2027-02-0${i}`).toBe("training");
-      expect(insights.length).toBeLessThanOrEqual(INSIGHT_RULES.maxShown);
-    }
   });
 });
 

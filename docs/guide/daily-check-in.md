@@ -69,6 +69,7 @@ Each device is turned on or off separately, and they share one time. If you move
 - **Asthma and breathing:** Breathlessness, Cough or wheeze, Reliever puffs, Preventer taken.
 - **Type 1 diabetes:** Time in range (%), Lows, Carbs before exercise (g), Low during exercise, Insulin changed for exercise. It uses time in range and a count of lows, so it works whether your meter shows mg/dL or mmol/L.
 - **Period and cycle:** Period today, Cramps, Bloating, Low mood, Headache.
+- **Session effort:** Session effort, from 0 (rest) to 10 (maximal). One tap for how hard training felt that day. Once most of your training days have one, session size is worked out as minutes × effort instead of minutes alone.
 - **Everyday training:** Stress, Mood (faces), Restful sleep, Caffeine (cups), Alcohol (drinks). No condition needed.
 
 They're a starting point, not a clinical list. You can add more than one set: a field two sets share, like Brain fog or Meds taken, is only added once. Anything you already track under the same name is left alone, and a field you'd hidden comes back instead of being added twice. Rename, hide or reorder them afterwards like any other field. A set disappears from the list once you have all of its fields.

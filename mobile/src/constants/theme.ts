@@ -1,28 +1,40 @@
 /**
- * "Clear and calm" design tokens, copied from the web app's
- * src/app/globals.css so the phone and the site look like one product.
+ * Design tokens, copied from the web app's src/app/globals.css so the
+ * phone and the site look like one product (T296 visual refresh).
  * The web app is light only, so the phone app is too for now.
  */
 import { Platform } from 'react-native';
 
 export const Colors = {
-  bg: '#f6f8f7',
+  bg: '#fafaf9',
   surface: '#ffffff',
-  surfaceMuted: '#f0f4f2',
-  ink: '#10201a',
-  muted: '#5b6b64',
-  line: '#e1e7e4',
-  lineStrong: '#c9d4cf',
+  surfaceMuted: '#f1f2f0',
+  ink: '#1c211e',
+  muted: '#5c605d',
+  line: '#e4e5e2',
+  lineStrong: '#cbcdc9',
 
-  brand: '#0f3d2e',
-  brandInk: '#eaf6ef',
-  accent: '#0f7a4f',
-  accentPressed: '#0b6241',
-  accentSoft: '#e3f2ea',
-  good: '#0f7a4f',
-  warn: '#b4442a',
-  warnSoft: '#f6e4dd',
-  focus: '#d57b58',
+  brand: '#143a2e',
+  brandInk: '#f3eee4',
+
+  /** Main actions: near-black pills. */
+  action: '#1c211e',
+  actionPressed: '#343a36',
+  actionInk: '#ffffff',
+
+  /** Selection and "good". */
+  accent: '#1f6b4c',
+  accentPressed: '#17573d',
+  accentSoft: '#e2eee5',
+  good: '#1f7a4f',
+  warn: '#b3261e',
+  warnSoft: '#f7e3dc',
+  steady: '#9a6110',
+
+  /** Terracotta, used sparingly: eyebrow labels, today's marker, focus. */
+  highlight: '#b9471f',
+  highlightSoft: '#f6e2d6',
+  focus: '#b9471f',
 
   sport: {
     run: '#e4572e',
@@ -35,8 +47,8 @@ export const Colors = {
 } as const;
 
 export const Radius = {
-  small: 8,
-  card: 12,
+  small: 12,
+  card: 16,
   pill: 999,
 } as const;
 

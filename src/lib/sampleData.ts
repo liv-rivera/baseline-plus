@@ -2,7 +2,7 @@
 // (scripts/generate-demo-seed.ts writes database/seed.sql from this file).
 // Keep this file free of "@/" imports so Node can run the seed script directly.
 import type { Averages, CheckInSymptom, DailyMetrics } from "../types/metrics";
-import { SALT_FACE_LABELS } from "./checkInValues.ts";
+import { OUT_OF_TEN, SALT_FACE_LABELS } from "./checkInValues.ts";
 
 export const SAMPLE_DAYS = 42;
 
@@ -21,6 +21,8 @@ const sessionNames: Record<Sport, string[]> = {
 
 const minutesBySport: Record<Sport, number> = { run: 42, ride: 70, swim: 30, yoga: 28, strength: 30 };
 const kcalPerMinute: Record<Sport, number> = { run: 10, ride: 8, swim: 8, yoga: 3, strength: 5 };
+/** How hard each sport usually feels out of 10, for the Session effort answer. */
+const effortBySport: Record<Sport, number> = { run: 7, ride: 7, swim: 5, yoga: 2, strength: 4 };
 const stepsPerMinute: Partial<Record<Sport, number>> = { run: 160 };
 
 // Days 20 to 26 of the six weeks are a flare: less training, more rest, low readiness.
@@ -126,7 +128,10 @@ export function generateSampleMetrics(endDate: string, days = SAMPLE_DAYS): Dail
       ? {
           energy: flare ? between(1, 2) : between(3, 5),
           soreness: flare ? between(3, 5) : hardDay ? between(2, 3) : between(1, 2),
-          symptoms: potsAnswers(index, flare, hardDay, afterHardDay),
+          symptoms: [
+            ...potsAnswers(index, flare, hardDay, afterHardDay),
+            ...sessions.map((s) => ({ label: "Session effort", kind: "number" as const, value: effortBySport[s.sport] + (index % 3 === 0 ? 1 : 0), unit: OUT_OF_TEN })),
+          ],
         }
       : undefined;
 

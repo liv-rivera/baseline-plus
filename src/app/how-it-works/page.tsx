@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonStyles, CallToAction, Cards, Hero, PublicPage, Section } from "@/components/site/PublicPage";
+import { buttonStyles, CallToAction, Cards, Hero, PhotoBand, PublicPage, Section } from "@/components/site/PublicPage";
 
 export const metadata: Metadata = { title: "How it works · Baseline+" };
 
 export default function HowItWorks() {
   return (
     <PublicPage>
-      <Hero kicker="How it works" title="Training, recovery and symptoms, on one dashboard.">
+      <Hero kicker="How it works" photo="trail-run" title="Training, recovery and symptoms, on one dashboard.">
         <p>Bring in the data you already have, add a short daily check-in, and see how it all lines up.</p>
       </Hero>
 
@@ -31,13 +31,16 @@ export default function HowItWorks() {
         />
       </Section>
 
+      <PhotoBand photos={["stretch-mat", "ride-rest", "yoga-seated"]} />
+
       <Section title="What’s inside" muted>
         <Cards
           items={[
-            { title: "Readiness at a glance", body: "Today’s readiness against your 28-day median, with your check-in beside it." },
+            { title: "Readiness at a glance", body: "Today’s readiness against your 28-day median. If you check in with a flare or worse symptoms than usual, the headline goes by that instead." },
             { title: "Training by sport", body: "Running, cycling, swimming, yoga and strength minutes, with low-energy days marked." },
             { title: "Heart rate variability and resting heart rate", body: "Imported from Apple Health each day and compared with your usual range." },
-            { title: "What lines up", body: "After two weeks of check-ins, see how your symptoms move the day after training, or with sleep, HRV and resting heart rate." },
+            { title: "The days after training", body: "See how each symptom moves for three days after a bigger session, compared with lighter days that started out similar." },
+            { title: "What lines up", body: "After two weeks of check-ins, see how your symptoms move with sleep, HRV and resting heart rate." },
             { title: "Custom check-ins", body: "Scores, yes/no, numbers and face scales, with a description for every score." },
             { title: "Gentle prompts", body: "When HRV, resting heart rate or sleep moves outside your usual range, your check-in asks how you’re feeling." },
             { title: "Journal and comparisons", body: "Look back at any day, and compare this week with the last." },

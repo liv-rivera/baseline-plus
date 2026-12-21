@@ -1,3 +1,22 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.heading a {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .rows {
   display: grid;
   gap: 8px;

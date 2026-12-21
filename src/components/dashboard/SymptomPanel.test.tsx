@@ -10,8 +10,9 @@ const checkIns = metrics.flatMap((m) => (m.checkIn ? [{ date: m.date, checkIn: m
 it("shows each symptom by day and what lines up with training", () => {
   render(<SymptomPanel metrics={metrics} checkIns={checkIns} vitals={[]} end="2027-02-01" days={42} />);
   expect(screen.getByRole("img", { name: /^Dizziness: \d+ answers in 42 days, averaging/ })).toBeInTheDocument();
-  expect(screen.getByText(/^The day after more than \d+ minutes of training, Dizziness went up/)).toBeInTheDocument();
-  expect(screen.getByText(/not what caused it/)).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: /^Dizziness\. Training day .* Next day \+/ })).toBeInTheDocument();
+  expect(screen.getAllByText(/higher than after similar lighter days, clearest the next day/).length).toBeGreaterThan(0);
+  expect(screen.getAllByText(/not what caused it/).length).toBeGreaterThan(0);
 });
 
 it("counts down to the first comparison", () => {
@@ -26,4 +27,12 @@ it("shows check-ins from after the last import", () => {
   expect(screen.getByRole("img", { name: "Energy: 1 answer in 42 days" })).toBeInTheDocument();
   // The low-energy day is shaded on the training chart too.
   expect(screen.getByText("Low-energy check-in")).toBeInTheDocument();
+});
+
+it("lets a flare outrank a high readiness score in the headline", () => {
+  const latest = { ...metrics[metrics.length - 1], readinessScore: 85 };
+  const rows = [...metrics.slice(0, -1), latest];
+  const flare = { date: latest.date, checkIn: { energy: 3, soreness: null, symptoms: [{ label: "Flare today", kind: "yes_no" as const, value: true }] } };
+  render(<Dashboard metrics={rows} averages={averageMetrics(rows)} checkIns={[...checkIns.filter((c) => c.date !== latest.date), flare]} demo />);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Go by your symptoms");
 });
