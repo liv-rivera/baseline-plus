@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { photographerUrl, photoPageUrl, photos } from "@/lib/photos";
 import { SiteFooter } from "./SiteFooter";
 import { SitePhoto } from "./SitePhoto";
 import styles from "./PublicPage.module.css";
@@ -92,20 +91,6 @@ export function PhotoBand({ photos: keys }: { photos: string[] }) {
         ))}
       </div>
     </section>
-  );
-}
-
-/** Credits for every photo on the site (the Unsplash License doesn't require them, but we give them). */
-export function PhotoCredits() {
-  return (
-    <ul className={styles.credits}>
-      {photos.map((photo) => (
-        <li key={photo.key}>
-          <a href={photoPageUrl(photo)}>{photo.alt}</a> by{" "}
-          <a href={photographerUrl(photo)}>@{photo.photographer}</a> on Unsplash
-        </li>
-      ))}
-    </ul>
   );
 }
 

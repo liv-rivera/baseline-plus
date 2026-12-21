@@ -32,11 +32,3 @@ export function photoSrc(photo: Photo, width: (typeof photoWidths)[number] = 128
 export function photoSrcSet(photo: Photo): string {
   return photoWidths.map((w) => `${photoSrc(photo, w)} ${w}w`).join(", ");
 }
-
-export function photoPageUrl(photo: Photo): string {
-  return `https://unsplash.com/photos/${photo.unsplashId}`;
-}
-
-export function photographerUrl(photo: Photo): string {
-  return `https://unsplash.com/@${photo.photographer}`;
-}

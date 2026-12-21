@@ -98,15 +98,6 @@
   color: var(--brand-ink-muted);
 }
 
-.copy .quiet {
-  color: inherit;
-  text-decoration: none;
-}
-
-.copy .quiet:hover {
-  text-decoration: underline;
-}
-
 @media (max-width: 860px) {
   .top {
     grid-template-columns: 1fr;

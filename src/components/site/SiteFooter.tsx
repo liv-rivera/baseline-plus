@@ -54,12 +54,7 @@ export function SiteFooter({ variant = "full", className }: { variant?: "full" |
         </div>
         <div className={styles.bottom}>
           <p className={styles.disclaimer}>{MEDICAL_DISCLAIMER}</p>
-          <p className={styles.copy}>
-            © {year()} Baseline+. All rights reserved. ·{" "}
-            <Link className={styles.quiet} href="/photo-credits">
-              Photo credits
-            </Link>
-          </p>
+          <p className={styles.copy}>© {year()} Baseline+. All rights reserved.</p>
         </div>
       </div>
     </footer>
