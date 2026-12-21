@@ -6,7 +6,9 @@ It's built with Expo (SDK 58, React Native, TypeScript) and Expo Router. Screens
 
 ## Running it
 
-You need a Mac with Xcode installed (free from the App Store) and Node 22.
+You need a Mac with Xcode 26.4 or newer (free from the App Store) and Node 22. Expo SDK 58 doesn't build with older Xcode: on 26.2 it stops in `ExpoModulesJSI` with "sending 'slot' risks causing data races". Xcode also needs the iOS simulator platform: Settings > Components, or `xcodebuild -downloadPlatform iOS`.
+
+After updating Xcode, clear the old build once with `rm -rf ios ~/Library/Developer/Xcode/DerivedData/Baseline-*`, or the next build fails with "compiled with a different version of the compiler".
 
 ```bash
 cd mobile
