@@ -34,7 +34,7 @@ for (const photo of photos) {
     writeFileSync(original, Buffer.from(await response.arrayBuffer()));
   }
 
-  const graded = await grade(original);
+  const graded = await grade(original, photo);
   for (const width of widths) {
     await sharp(graded)
       .resize({ width, withoutEnlargement: true })
@@ -48,19 +48,21 @@ for (const photo of photos) {
  * One shared grade, in steps (each run separately because sharp reorders chained operations):
  * 1. Pull white balance halfway to neutral and exposure halfway to a common brightness.
  * 2. Take out about a fifth of the colour so bright pools and leaves don't shout.
+ *    A photo can override saturation and balance strength in photos.json (skin-heavy
+ *    close-ups need more of their own colour).
  * 3. A soft matte: blacks lifted towards a dark pine green, whites eased, never tan.
  */
-async function grade(file) {
+async function grade(file, { saturation = 0.8, balance: balanceStrength = 0.5 } = {}) {
   const base = await sharp(file).rotate().toBuffer();
   const { channels } = await sharp(base).resize({ width: 400 }).stats();
   const means = channels.slice(0, 3).map((c) => c.mean);
   const grey = (means[0] + means[1] + means[2]) / 3;
   const luma = 0.2126 * means[0] + 0.7152 * means[1] + 0.0722 * means[2];
   const exposure = Math.min(1.15, Math.max(0.88, Math.sqrt(125 / luma)));
-  const balance = means.map((m) => Math.sqrt(grey / m) * exposure);
+  const balance = means.map((m) => (grey / m) ** balanceStrength * exposure);
 
   const balanced = await sharp(base).linear(balance, [0, 0, 0]).toBuffer();
-  const muted = await sharp(balanced).modulate({ saturation: 0.8 }).toBuffer();
+  const muted = await sharp(balanced).modulate({ saturation }).toBuffer();
   // Shadows land near rgb(8, 13, 12) and whites near rgb(248, 248, 248).
   return sharp(muted)
     .linear([0.941, 0.922, 0.925], [8, 13, 12])

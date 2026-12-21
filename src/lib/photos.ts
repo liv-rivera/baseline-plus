@@ -10,6 +10,9 @@ export type Photo = {
   alt: string;
   /** CSS object-position, so crops keep the person in frame. */
   position: string;
+  /** Optional grade overrides used by scripts/process-photos.mjs. */
+  saturation?: number;
+  balance?: number;
 };
 
 export const photos: Photo[] = photoList;
