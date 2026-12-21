@@ -10,6 +10,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.
 - Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
 - Your check-ins and your check-in setup.
+- If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
 When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily summaries listed above.

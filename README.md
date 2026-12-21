@@ -38,6 +38,7 @@ npm run db:migrate:auth-rate-limits
 npm run db:migrate:profile-photos
 npm run db:migrate:import-sources
 npm run db:migrate:apple-health-details
+npm run db:migrate:check-in-reminder
 npm run db:seed
 ```
 
@@ -132,6 +133,12 @@ Chart queries read a bounded window of recent records; averages are computed in 
 The welcome page supports email and password sign-up and log-in, plus Google when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Google never creates an account by itself: it only signs in to an existing one that uses the same verified email. New accounts must verify their email before signing in; after following the link, they are signed in and sent on to `/home` (the link lands on `/`, which forwards signed-in visitors and explains an expired or used link). The dashboard and metrics API derive the user ID from the validated Better Auth session. The Sign out button sits at the bottom of the sidebar.
 
 Settings is split into pages under `/home/settings`: **Account** (name, email, password, Google, closing the account), **Plan & billing** (free during the beta), **Daily check-in**, **Data & privacy** (download and delete), and **Beta invites**, which only the owner sees. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
+
+## Daily reminder
+
+People can turn on one check-in reminder a day in Settings > Daily check-in. It's a web push notification, so it needs no app store or paid service. iPhones only allow it once the site is on the Home Screen (iOS 16.4 or later), which is what `src/app/manifest.ts` and `public/sw.js` are for.
+
+It stays hidden until `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set. Create the pair once with `npx web-push generate-vapid-keys`, use the same pair for good (new keys disconnect every phone), and set `CRON_SECRET` too. `vercel.json` calls `/api/cron/check-in-reminders` once in each hour of the day, as 24 separate daily jobs, because Vercel Hobby only runs a job once a day. Hobby also picks the minute, so a reminder set for 8 PM arrives some time between 8 and 9. Each run reminds the people whose local hour it is and who haven't checked in yet.
 
 ## CSV import
 
