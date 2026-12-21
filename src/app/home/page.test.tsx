@@ -9,6 +9,8 @@ vi.mock("@/lib/useDailyMetrics", () => ({
 }));
 vi.mock("@/components/UserDetailsPopup", () => ({ UserDetailsPopup: () => null }));
 
+vi.mock("@/components/dashboard/QuickCheckIn", () => ({ QuickCheckIn: () => <p>Quick check-in</p> }));
+
 const { default: Home } = await import("./page");
 
 const emptyAverages: Averages = { steps: 0, moveCalories: 0, restMinutes: 0, breatheMinutes: 0 };
@@ -44,6 +46,8 @@ describe("Home dashboard page", () => {
     useDailyMetricsMock.mockReturnValue({ metrics: [], averages: emptyAverages, loading: false, error: null });
     render(<Home />);
     expect(screen.getByText("No metric records yet")).toBeInTheDocument();
+    // Checking in doesn't need any imported data.
+    expect(screen.getByText("Quick check-in")).toBeInTheDocument();
   });
 
   it.each([null, 0] as const)("renders imported readiness %s without confusing missing data with zero", (score) => {

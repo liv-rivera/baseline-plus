@@ -1,0 +1,57 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { CheckInField } from "@/lib/checkInValues";
+import { localToday } from "@/lib/localDate";
+import { QuickCheckIn } from "./QuickCheckIn";
+
+const base = { unit: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false, scoreLabels: null };
+const labels = ["None", "Mild", "Some", "Strong", "Severe"];
+const fields: CheckInField[] = [
+  { ...base, id: "e", label: "Energy", kind: "score", scoreLabels: labels },
+  { ...base, id: "w", label: "Fluids", kind: "number", unit: "L" },
+  { ...base, id: "d", label: "Dizziness", kind: "score", scoreLabels: labels },
+  { ...base, id: "f", label: "Flare today", kind: "yes_no" },
+  { ...base, id: "b", label: "Brain fog", kind: "score", scoreLabels: labels },
+  { ...base, id: "n", label: "Notes", kind: "notes" },
+];
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const fetchMock = vi.fn();
+beforeEach(() => {
+  fetchMock.mockReset().mockImplementation(async (url: string, init?: RequestInit) => {
+    if (init?.method === "PUT") return json({ revision: "r1" }, 201);
+    return url.endsWith("/settings") ? json({ fields }) : json({ checkIn: null, prompts: [] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it("asks the first three tappable questions and keeps the rest under More", async () => {
+  render(<QuickCheckIn />);
+  const energy = await screen.findByRole("radiogroup", { name: "Energy" });
+  const more = screen.getByText(/More questions/).closest("details")!;
+  expect(more).not.toContainElement(energy);
+  expect(more).not.toContainElement(screen.getByRole("radiogroup", { name: "Flare today" }));
+  expect(more).toContainElement(screen.getByLabelText(/Fluids/));
+  expect(within(more).getByText("Brain fog")).toBeInTheDocument();
+  expect(screen.queryByText("Notes")).toBeNull();
+  expect(screen.getByRole("link", { name: "Add a note or tags" })).toHaveAttribute("href", `/home/journal?date=${localToday()}#check-in`);
+});
+
+it("saves a tap for today straight away", async () => {
+  const onSaved = vi.fn();
+  render(<QuickCheckIn onSaved={onSaved} />);
+  const energy = await screen.findByRole("radiogroup", { name: "Energy" });
+  await userEvent.click(within(energy).getByRole("radio", { name: "4: Strong" }));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Saved"));
+  const [url, init] = fetchMock.mock.calls.at(-1)!;
+  expect(url).toBe(`/api/check-ins/${localToday()}`);
+  expect(JSON.parse(init.body)).toEqual({ answers: { e: 4 } });
+  expect(onSaved).toHaveBeenCalledOnce();
+});
+
+it("points to the journal when the questions can't load", async () => {
+  fetchMock.mockImplementation(async () => json({}, 503));
+  render(<QuickCheckIn />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not load your questions.");
+});

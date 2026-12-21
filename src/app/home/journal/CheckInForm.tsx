@@ -1,9 +1,10 @@
 "use client";
 import { Fragment, useActionState, useState, useSyncExternalStore } from "react";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
-import { type CheckInAnswer, type CheckInField, FACES } from "@/lib/checkInValues";
+import type { CheckInAnswer, CheckInField } from "@/lib/checkInValues";
 import { type CheckInFormState, submitCheckIn } from "./checkInActions";
 import { CheckInPrompt } from "./CheckInPrompt";
+import { FacesField, ScoreField, YesNoField } from "./AnswerFields";
 import styles from "./checkIn.module.css";
 
 const initial: CheckInFormState = { ok: false, message: "" };
@@ -156,101 +157,6 @@ export function CheckInForm({
         </details>
       )}
     </form>
-  );
-}
-
-function ScoreField({
-  field,
-  initial,
-  onChange,
-}: {
-  field: CheckInField;
-  initial: number | null;
-  onChange?: (value: number | null) => void;
-}) {
-  const [value, setValueState] = useState<number | null>(initial);
-  const setValue = (next: number | null) => {
-    setValueState(next);
-    onChange?.(next);
-  };
-  const labels = field.scoreLabels ?? [];
-  return (
-    <fieldset className={styles.field} id={`field-${field.id}`}>
-      <legend className={styles.label}>{field.label}</legend>
-      <input type="hidden" name={`field_${field.id}`} value={value ?? ""} />
-      <div className={styles.scale} role="radiogroup" aria-label={field.label}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={value === n}
-            aria-label={`${n}: ${labels[n - 1] ?? ""}`}
-            className={value === n ? styles.selected : undefined}
-            onClick={() => setValue(value === n ? null : n)}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <p className={styles.hint}>
-        {value ? labels[value - 1] : `1 ${labels[0]?.toLowerCase() ?? ""} · 5 ${labels[4]?.toLowerCase() ?? ""}`}
-      </p>
-    </fieldset>
-  );
-}
-
-/** Four faces, each with its description underneath (for Salt, an approximate amount). */
-function FacesField({ field, initial }: { field: CheckInField; initial: number | null }) {
-  const [value, setValue] = useState<number | null>(initial);
-  const labels = field.scoreLabels ?? [];
-  return (
-    <fieldset className={styles.field}>
-      <legend className={styles.label}>{field.label}</legend>
-      <input type="hidden" name={`field_${field.id}`} value={value ?? ""} />
-      <div className={styles.faces} role="radiogroup" aria-label={field.label}>
-        {FACES.map((face, i) => (
-          <button
-            key={face}
-            type="button"
-            role="radio"
-            aria-checked={value === i + 1}
-            aria-label={labels[i] ?? face}
-            className={value === i + 1 ? styles.selected : undefined}
-            onClick={() => setValue(value === i + 1 ? null : i + 1)}
-          >
-            <span className={styles.face} aria-hidden="true">
-              {face}
-            </span>
-            <span className={styles.faceLabel}>{labels[i]}</span>
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function YesNoField({ field, initial }: { field: CheckInField; initial: boolean | null }) {
-  const [value, setValue] = useState<boolean | null>(initial);
-  return (
-    <fieldset className={styles.field}>
-      <legend className={styles.label}>{field.label}</legend>
-      <input type="hidden" name={`field_${field.id}`} value={value === null ? "" : value ? "yes" : "no"} />
-      <div className={styles.yesNo} role="radiogroup" aria-label={field.label}>
-        {([true, false] as const).map((option) => (
-          <button
-            key={String(option)}
-            type="button"
-            role="radio"
-            aria-checked={value === option}
-            className={value === option ? styles.selected : undefined}
-            onClick={() => setValue(value === option ? null : option)}
-          >
-            {option ? "Yes" : "No"}
-          </button>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
