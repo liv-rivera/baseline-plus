@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonStyles, CallToAction, Cards, Hero, PublicPage, Section } from "@/components/site/PublicPage";
+import { buttonStyles, CallToAction, Cards, Hero, PhotoBand, PhotoCredits, PublicPage, Section } from "@/components/site/PublicPage";
 
 export const metadata: Metadata = { title: "About · Baseline+" };
 
 export default function About() {
   return (
     <PublicPage>
-      <Hero kicker="About Baseline+" title="Our mission is to take the guesswork out of training with a chronic illness.">
+      <Hero
+        kicker="About Baseline+"
+        photo="yoga-living-room"
+        title="Our mission is to take the guesswork out of training with a chronic illness.">
         <p>
           Baseline+ brings your activity, recovery and symptoms into one place, so you can see how they affect each
           other over weeks, not just day to day.
@@ -26,6 +29,8 @@ export default function About() {
           shaped into something others can use too.
         </p>
       </Section>
+
+      <PhotoBand photos={["rest-sofa", "swim-freestyle", "hydrate"]} />
 
       <Section title="What we believe" muted>
         <Cards
@@ -60,6 +65,10 @@ export default function About() {
           Baseline+ is in private development. A small, invite-only beta is planned for 2027, alongside an iPhone app.
           It&apos;s free while in beta. If you&apos;d like to hear when it opens, <Link href="/contact">get in touch</Link>.
         </p>
+      </Section>
+
+      <Section title="Photo credits" intro="Every photo on this site is a real photograph from Unsplash, lightly colour-graded. We never use AI-generated images.">
+        <PhotoCredits />
       </Section>
 
       <CallToAction title="See what Baseline+ looks like">
