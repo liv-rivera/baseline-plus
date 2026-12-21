@@ -44,6 +44,21 @@ export default async function Journal({
       <DayPicker date={selected ? date : ""} />
       {selected && (
         <>
+          <h2 id="check-in">Check-in</h2>
+          <p>
+            Every field is optional. Leave anything you didn&apos;t notice empty.{" "}
+            <Link href="/home/settings/check-in#check-in-fields">Change fields</Link>
+          </p>
+          <CheckInForm
+            key={date + "check-in"}
+            date={date}
+            owner={session.user.id}
+            fields={fields}
+            answers={saved?.answers ?? {}}
+            revision={saved?.revision}
+            recentTags={tags}
+            prompts={prompts}
+          />
           <h2>Daily totals</h2>
           {metric && (
             <p>
@@ -106,21 +121,6 @@ export default async function Journal({
               action="delete-metric"
             />
           )}
-          <h2 id="check-in">Check-in</h2>
-          <p>
-            Every field is optional. Leave anything you didn&apos;t notice empty.{" "}
-            <Link href="/home/settings/check-in#check-in-fields">Change fields</Link>
-          </p>
-          <CheckInForm
-            key={date + "check-in"}
-            date={date}
-            owner={session.user.id}
-            fields={fields}
-            answers={saved?.answers ?? {}}
-            revision={saved?.revision}
-            recentTags={tags}
-            prompts={prompts}
-          />
         </>
       )}
       {recent.length > 0 && (

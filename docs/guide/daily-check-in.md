@@ -4,7 +4,9 @@ Numbers from your watch only tell part of the story. The check-in is where you r
 
 ## Filling it in
 
-Open **Journal**, pick a day, and scroll to **Check-in**. Or use **Add a check-in** on the dashboard, which takes you straight to the latest day.
+The quickest way is the **How was today?** card at the top of the dashboard. Tap an answer and it's saved, with no button to press. The first three questions show straight away and the rest are under **More questions**. To change which three come first, move them up in **Settings > Daily check-in**. The card is always for today, even if your last import was days ago.
+
+For notes, tags or an earlier day, open **Journal**. It starts on today with the check-in at the top, and you can pick another date.
 
 Everything is optional. If you didn't notice something, leave it empty. Empty is saved as "not recorded", not as a low score or a no, so a skipped answer never makes a day look worse than it was.
 
@@ -18,7 +20,7 @@ Tap a number to pick it, and tap it again to clear it. The description for that 
 
 Some fields use four faces instead: 😞 😐 🙂 😃. Each face has a short description under it. For Salt in the POTS starter set that's a rough amount, from about 10 mg to 1 g under 😞 up to about 6 to 10 g under 😃. It's a quick estimate, not something to weigh out.
 
-Press **Save check-in**. You can come back and change it any time, and the button then says **Save changes**. To wipe a day's answers, open **Clear this day**, tick the box and press **Clear day**.
+In the journal, press **Save check-in** when you're done. You can come back and change it any time, and the button then says **Save changes**. To wipe a day's answers, open **Clear this day**, tick the box and press **Clear day**.
 
 If you have the journal open in two tabs, Baseline+ won't let an older tab overwrite something you saved in the newer one. Reload and try again.
 
@@ -71,6 +73,6 @@ Hiding a field takes it off the form but keeps everything you've already recorde
 
 ## Fixing a day's numbers
 
-The same Journal page has **Daily totals** above the check-in. You can type in a day's steps, move, rest and breathwork by hand, or correct numbers that came from an import. Leave a total blank if it wasn't recorded. Corrected days are marked as manually corrected, and the original source is kept.
+The same Journal page has **Daily totals** below the check-in. You can type in a day's steps, move, rest and breathwork by hand, or correct numbers that came from an import. Leave a total blank if it wasn't recorded. Corrected days are marked as manually corrected, and the original source is kept.
 
 Days that include individual activities show their totals but can't be edited one number at a time.

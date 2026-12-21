@@ -1,28 +1,19 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { localToday } from "@/lib/localDate";
+
+/** Picks the journal day. Without one in the address, it opens today in the browser's time zone. */
 export function DayPicker({ date }: { date: string }) {
-  const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   useEffect(() => {
-    if (!date && input.current) {
-      const d = new Date();
-      input.current.value = [
-        d.getFullYear(),
-        String(d.getMonth() + 1).padStart(2, "0"),
-        String(d.getDate()).padStart(2, "0"),
-      ].join("-");
-    }
-  }, [date]);
+    if (!date) router.replace(`/home/journal?date=${localToday()}`);
+  }, [date, router]);
   return (
     <form>
       <label>
         Date{" "}
-        <input
-          ref={input}
-          name="date"
-          type="date"
-          required
-          defaultValue={date}
-        />
+        <input key={date} name="date" type="date" required defaultValue={date} />
       </label>{" "}
       <button>Open day</button>
     </form>
