@@ -59,7 +59,7 @@ export function PersonalFields({ answers }: { answers: AboutYou }) {
     <div className={styles.fields}>
       <label className={styles.text}>
         <span>What year were you born?</span>
-        <small>We ask for the year so your age stays right.</small>
+        <small>Age can affect your recovery and performance.</small>
         <input
           className={styles.year}
           name="birthYear"
@@ -71,14 +71,14 @@ export function PersonalFields({ answers }: { answers: AboutYou }) {
         />
       </label>
       <Choices
-        legend="Do you live with any of these?"
-        hint="Pick any that fit, diagnosed or not, or leave them all blank."
+        legend="Do you live with any of these conditions?"
+        hint="Pick any that fit, or leave them all blank."
         name="conditions"
         choices={CONDITIONS}
         selected={answers.conditions}
       />
       <label className={styles.text}>
-        <span>Any other conditions?</span>
+        <span>Do you have any other conditions?</span>
         <input name="otherConditions" maxLength={OTHER_CONDITIONS_MAX} defaultValue={answers.otherConditions} />
       </label>
     </div>
