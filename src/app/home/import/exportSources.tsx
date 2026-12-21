@@ -2,27 +2,17 @@ import { collectGarmin, garminWanted } from "@/lib/fileImports/garmin";
 import { collectOura, ouraWanted } from "@/lib/fileImports/oura";
 import { collectStrava, stravaWanted } from "@/lib/fileImports/strava";
 import type { ExportSourceConfig } from "./ExportImport";
+import { garminGuide, ouraGuide, stravaGuide } from "./serviceGuides";
 
-// What each service's panel says, and how its export is read. The steps follow
-// each service's own help pages as of December 2026.
-
-const external = (href: string, text: string) => (
-  <a href={href} target="_blank" rel="noreferrer">
-    {text}
-  </a>
-);
+// What each service's panel says, and how its export is read. The picture
+// guides are in serviceGuides.tsx.
 
 export const garminSource: ExportSourceConfig = {
   id: "garmin",
   name: "Garmin",
   intro:
     "Bring in daily steps, active calories, sleep, resting heart rate, overnight HRV and breathwork sessions from your Garmin Connect data export.",
-  steps: [
-    <>Sign in at {external("https://www.garmin.com/account/datamanagement/", "garmin.com")} and open Account, then Data Management.</>,
-    <>Choose Export Your Data, then Request Data Export.</>,
-    <>Garmin emails you a download link, usually within a few days. The zip can be several gigabytes, and that&apos;s fine.</>,
-    <>Drop the zip here as it is, or the folder you get when you open it.</>,
-  ],
+  guide: garminGuide,
   dropTitle: "Drop your Garmin export here",
   dropHelp: "The zip or its folder. It's read here in your browser, and only daily totals are sent to Baseline.",
   wanted: garminWanted,
@@ -45,12 +35,7 @@ export const stravaSource: ExportSourceConfig = {
   name: "Strava",
   intro:
     "Bring in your workouts from your Strava archive. Each workout's calories count toward Move for the day, and the workouts show up as that day's Move breakdown.",
-  steps: [
-    <>Sign in at {external("https://www.strava.com/account", "strava.com")} and open Settings, then My Account.</>,
-    <>Under Download or Delete Your Account, choose Get Started, then Request Your Archive.</>,
-    <>Strava emails you a download link, usually within a few hours.</>,
-    <>Drop the zip here, or just the activities.csv inside it.</>,
-  ],
+  guide: stravaGuide,
   dropTitle: "Drop your Strava archive here",
   dropHelp: "The zip, its folder, or activities.csv. It's read here in your browser, and only daily totals are sent.",
   wanted: stravaWanted,
@@ -72,12 +57,7 @@ export const ouraSource: ExportSourceConfig = {
   name: "Oura",
   intro:
     "Bring in steps, active calories, sleep, HRV, resting heart rate and breathing sessions from your Oura data export. It works without an active membership.",
-  steps: [
-    <>Sign in at {external("https://membership.ouraring.com", "membership.ouraring.com")} in a browser.</>,
-    <>Open Export data and request your data.</>,
-    <>Oura emails you when the export is ready. Download it.</>,
-    <>Drop the zip here, or the CSV files inside it.</>,
-  ],
+  guide: ouraGuide,
   dropTitle: "Drop your Oura export here",
   dropHelp: "The zip, its folder, or its CSV files. It's read here in your browser, and only daily totals are sent.",
   wanted: ouraWanted,
