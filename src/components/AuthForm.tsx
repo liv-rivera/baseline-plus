@@ -123,7 +123,7 @@ export function AuthForm({
         </div>
         <p className={styles.notice} role="status">
           We sent a verification link to <strong>{sentTo}</strong>. Open it on this device to finish creating your
-          account. It signs you in and takes you to your dashboard.
+          account. It signs you in, then asks a few optional questions to set things up.
         </p>
         <p className={styles.body}>
           Nothing after a few minutes? Check your spam folder, and make sure this is the address your invite went to.

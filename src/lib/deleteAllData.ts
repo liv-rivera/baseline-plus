@@ -34,6 +34,13 @@ export async function deleteAllRecords(owner: string) {
       );
       if (table === "daily_metrics") days = result.rowCount ?? 0;
     }
+    // Blank the questionnaire answers but keep the row, so it isn't asked again.
+    await client.query(
+      `UPDATE about_you SET birth_year = NULL, conditions = '{}', other_conditions = '', goals = '{}',
+         activities = '{}', exercise_frequency = NULL, updated_at = now()
+       WHERE user_id = $1`,
+      [owner],
+    );
     await client.query("COMMIT");
     return { days };
   } catch (error) {

@@ -6,7 +6,10 @@ Baseline+ is invite-only during the beta. Your invite tells you which email addr
 
 1. Open the sign-up link in your invite. It takes you straight to the create-account form with your address filled in. (No link? Open Baseline+ and choose **Create account**.)
 2. Enter your name and a password of at least 12 characters. Leave the email address as it is.
-3. You'll see a **Check your email** screen with the address the link went to. Open the link in that email. It signs you in and takes you to your dashboard.
+3. You'll see a **Check your email** screen with the address the link went to. Open the link in that email. It signs you in.
+4. Answer a few questions about you, or choose **Skip for now**. They cover your birth year, any conditions you live with, your goals, and how active you are. Every question is optional. The last step sets up your daily check-in: when you'd like to do it, and which questions to add for the conditions you picked. Then you're on your dashboard.
+
+You can change or clear your answers any time in **Settings > About you**.
 
 If the email doesn't turn up after a few minutes, check your spam folder and make sure you used the address your invite went to. A different address won't get an email. Then use **Resend verification email**, either on the **Check your email** screen or under the log-in form. Your address is filled in for you, and you can ask for a new link once a minute. If a link has expired or was already used, Baseline+ tells you so when you open it, and you can get a fresh one the same way.
 
@@ -16,7 +19,7 @@ Choose **Log in** and enter your email and password. Your browser or password ma
 
 Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password. If you know your password and just want a new one, use **Change password** in **Settings > Account**.
 
-Settings has a page for each area: **Account** (your photo, name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
+Settings has a page for each area: **Account** (your photo, name, email, password, Google sign-in and closing your account), **About you** (your answers from sign-up), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
 
 To sign out, use **Sign out** at the bottom of the sidebar.
 

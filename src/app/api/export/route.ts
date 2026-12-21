@@ -22,7 +22,10 @@ export async function GET(request: Request) {
       SELECT id,label,kind,score_labels,unit,position,preset,prompt_metrics,retired_at IS NOT NULL AS hidden,created_at
       FROM check_in_fields WHERE user_id=$1) f),'[]') AS check_in_fields,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'metric',metric_key,'value',value,'unit',unit,'computed_at',computed_at)
-      ORDER BY local_date,metric_key) FROM daily_metric_aggregates WHERE user_id=$1),'[]') AS daily_readings`,
+      ORDER BY local_date,metric_key) FROM daily_metric_aggregates WHERE user_id=$1),'[]') AS daily_readings,
+    (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
+      'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
+      FROM about_you WHERE user_id=$1) AS about_you`,
       [session.user.id],
     );
     return Response.json(

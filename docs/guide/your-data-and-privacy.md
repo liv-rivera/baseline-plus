@@ -5,6 +5,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 ## What Baseline+ stores
 
 - Your account: email address, password (stored securely, never in plain text), and a linked Google account if you add one.
+- Your answers in **Settings > About you**, if you gave any: birth year, conditions, fitness goals, activities and how often you exercise. Conditions are used to suggest check-in questions.
 - Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.
 - Activities that came with your data, such as runs or rides.
 - Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.
@@ -20,7 +21,7 @@ Baseline+ doesn't sell or share your data. There are no ads or analytics tracker
 
 ## Downloading your records
 
-Go to **Settings > Data & privacy** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), including days older than the dashboard shows. The Journal page has the same download at the bottom.
+Go to **Settings > Data & privacy** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), plus your About you answers, including days older than the dashboard shows. The Journal page has the same download at the bottom.
 
 The file contains your health data, so keep it somewhere private.
 
@@ -30,7 +31,7 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in. It also disconnects Oura and Garmin, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you answers. It also disconnects Oura and Garmin, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
 **Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, profile photo, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
 
