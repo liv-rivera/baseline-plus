@@ -31,7 +31,10 @@ export function YourData() {
               Daily totals: steps, move, rest, breathwork and a readiness score
               if your data has one, plus the activities that came with them.
             </li>
-            <li>Daily HRV and resting heart rate from Apple Health.</li>
+            <li>
+              Daily HRV, resting heart rate, high heart rate alerts, workouts
+              and logged symptoms from Apple Health.
+            </li>
             <li>
               Your check-ins, and your check-in setup: the fields, what each
               score means and the units you chose.
@@ -39,7 +42,7 @@ export function YourData() {
           </ul>
           <p>
             An Apple Health export file stays on your device. Baseline+ reads it
-            in your browser and only sends the daily totals.
+            in your browser and only sends the daily summaries listed above.
           </p>
           <h3>The download</h3>
           <p>

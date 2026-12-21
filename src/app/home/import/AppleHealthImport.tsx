@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Link from "next/link";
 import type { AppleHealthDay, AppleHealthVitals } from "@/lib/appleHealth/collector";
+import type { ImportedSymptom, ImportedWorkout } from "@/types/metrics";
 import {
   AppleHealthFileError,
   exportFromDrop,
@@ -25,8 +26,9 @@ type Props = {
   onImported: () => void;
 };
 
-type Preview = { sourceName: string; newDays: AppleHealthDay[]; alreadySaved: string[]; vitals: AppleHealthVitals[] };
+type Preview = { sourceName: string; newDays: AppleHealthDay[]; alreadySaved: string[]; vitals: AppleHealthVitals[]; symptoms: ImportedSymptom[]; workouts: ImportedWorkout[] };
 
+const counted = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 const show = (value: number | null) => (value === null ? "—" : value.toLocaleString("en-US"));
 const isPartial = (day: AppleHealthDay) =>
   day.steps === null || day.moveCalories === null || day.restMinutes === null || day.breatheMinutes === null;
@@ -71,12 +73,14 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
       // Heart readings are saved for every day, including days whose totals are already
       // saved, so a newer export can fill them in.
       const vitals = summary.vitals ?? [];
+      const symptoms = summary.symptoms ?? [];
+      const workouts = summary.workouts ?? [];
       setStatus("");
-      if (!newDays.length && !vitals.length) {
+      if (!newDays.length && !vitals.length && !symptoms.length && !workouts.length) {
         setError("Every day in this export is already saved. Nothing new to add.");
         return;
       }
-      setPreview({ sourceName, newDays, alreadySaved, vitals });
+      setPreview({ sourceName, newDays, alreadySaved, vitals, symptoms, workouts });
     } catch (readError) {
       fail(version, readError);
     }
@@ -158,10 +162,28 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
         if (!response.ok) throw new Error(result.error ?? "The heart readings could not be saved.");
         heartDays += result.saved ?? 0;
       }
+      const details = { symptoms: 0, workouts: 0 };
+      for (const kind of ["symptoms", "workouts"] as const) {
+        for (let start = 0; start < preview[kind].length; start += BATCH_SIZE) {
+          const response = await fetch("/api/imported-details", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Baseline-Preview-Owner": previewOwner },
+            body: JSON.stringify({ [kind]: preview[kind].slice(start, start + BATCH_SIZE) }),
+          });
+          const result = await response.json() as { symptoms?: number; workouts?: number; error?: string };
+          if (!response.ok) throw new Error(result.error ?? "The symptoms and workouts could not be saved.");
+          details[kind] += result[kind] ?? 0;
+        }
+      }
+      const extras = [
+        ...(details.workouts ? [counted(details.workouts, "workout")] : []),
+        ...(details.symptoms ? [counted(details.symptoms, "symptom entry", "symptom entries")] : []),
+      ];
       const keptCount = skipped.length + preview.alreadySaved.length;
       setSuccessMessage(
         `Added ${inserted.toLocaleString("en-US")} ${inserted === 1 ? "day" : "days"} from Apple Health.`
-        + (heartDays ? ` Saved HRV and resting heart rate for ${heartDays.toLocaleString("en-US")} ${heartDays === 1 ? "day" : "days"}.` : "")
+        + (heartDays ? ` Saved heart readings for ${heartDays.toLocaleString("en-US")} ${heartDays === 1 ? "day" : "days"}.` : "")
+        + (extras.length ? ` Saved ${extras.join(" and ")}.` : "")
         + (keptCount === 1 ? " 1 day was already saved and left as it was." : "")
         + (keptCount > 1 ? ` ${keptCount.toLocaleString("en-US")} days were already saved and left as they were.` : ""),
       );
@@ -192,7 +214,7 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
       </div>
 
       <p className={styles.panelIntro}>
-        Bring in your steps, move, sleep, mindful minutes, HRV and resting heart rate straight from the export the Health app makes. It
+        Bring in your steps, move, sleep, mindful minutes, workouts, heart readings and any symptoms you log straight from the export the Health app makes. It
         takes a couple of minutes on your iPhone, then one drag here.
       </p>
 
@@ -210,7 +232,7 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
       >
         <p className={styles.dropTitle}>{preview?.sourceName ?? "Drop the apple_health_export folder here"}</p>
         <p className={styles.dropHelp}>
-          {status || "Or the export.zip itself. It's read here in your browser, and only the daily totals are sent to Baseline."}
+          {status || "Or the export.zip itself. It's read here in your browser, and only the daily summary listed below is sent to Baseline."}
         </p>
         {status && <span className={styles.progressBar} aria-hidden="true" />}
         <div className={styles.dropActions}>
@@ -249,7 +271,11 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
           Watch&apos;s count is used. A night of sleep counts toward the day you woke up. If a day
           has no sleep or mindful data, that total is left blank instead of being saved as 0.
           Days you&apos;ve already saved are skipped, so you can import a newer export any time.
-          Heart readings are the exception: they&apos;re filled in for saved days too.
+          Heart readings, workouts and symptoms are the exception: they&apos;re filled in for saved days too.
+        </p>
+        <p>
+          Workouts bring their type, start time and length, for the training chart. Symptoms you log in the Health app bring their name and
+          severity for the day, and never replace your own check-in answers. High heart rate alerts from your Watch are counted per day.
         </p>
       </details>
 
@@ -269,11 +295,17 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
                 {preview.newDays.length.toLocaleString("en-US")} new {preview.newDays.length === 1 ? "day" : "days"} for {ownerEmail}.
                 {partialCount > 0 && ` ${partialCount.toLocaleString("en-US")} have one or more blank totals.`}
                 {preview.alreadySaved.length > 0 && ` ${preview.alreadySaved.length.toLocaleString("en-US")} already saved and will be skipped.`}
-                {preview.vitals.length > 0 && ` HRV or resting heart rate for ${preview.vitals.length.toLocaleString("en-US")} ${preview.vitals.length === 1 ? "day" : "days"}.`}
+                {preview.vitals.length > 0 && ` Heart readings for ${preview.vitals.length.toLocaleString("en-US")} ${preview.vitals.length === 1 ? "day" : "days"}.`}
               </p>
+              {(preview.workouts.length > 0 || preview.symptoms.length > 0) && (
+                <p>
+                  {preview.workouts.length > 0 && `${counted(preview.workouts.length, "workout")}. `}
+                  {preview.symptoms.length > 0 && `Symptoms from the Health app: ${[...new Set(preview.symptoms.map((s) => s.symptom))].join(", ")}.`}
+                </p>
+              )}
             </div>
             <button className={styles.importButton} type="button" onClick={handleImport} disabled={pending || ownerId !== previewOwner}>
-              {pending ? "Adding…" : preview.newDays.length ? "Add days" : "Add heart readings"}
+              {pending ? "Adding…" : preview.newDays.length ? "Add days" : preview.workouts.length || preview.symptoms.length ? "Add new details" : "Add heart readings"}
             </button>
           </div>
           <div className={styles.tableWrap} role="region" aria-label="Days to add" tabIndex={0}>

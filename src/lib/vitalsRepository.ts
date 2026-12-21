@@ -24,12 +24,14 @@ export async function saveVitals(owner: string, days: DayVitals[], source: Vital
   const rows = days.flatMap((day) => [
     ...(day.hrv !== null ? [[day.date, hrvKey, day.hrv, "ms"] as const] : []),
     ...(day.restingHeartRate !== null ? [[day.date, "resting_heart_rate", day.restingHeartRate, "bpm"] as const] : []),
+    ...(day.highHeartRateAlerts ? [[day.date, "high_heart_rate_alerts", day.highHeartRateAlerts, "count"] as const] : []),
   ]);
   if (!rows.length) return { saved: 0 };
   await getDatabasePool().query(
     `INSERT INTO daily_metric_aggregates (id, user_id, local_date, metric_key, value, unit, aggregation_method,
        selected_source_policy, input_fingerprint, aggregation_version)
-     SELECT id, $1, local_date, metric_key, value, unit, $7, $8, $9, $10
+     SELECT id, $1, local_date, metric_key, value, unit,
+            CASE WHEN metric_key = 'high_heart_rate_alerts' THEN 'sum' ELSE $7 END, $8, $9, $10
        FROM unnest($2::uuid[], $3::date[], $4::text[], $5::numeric[], $6::text[])
             AS r(id, local_date, metric_key, value, unit)
      ON CONFLICT (user_id, local_date, metric_key, aggregation_version)
@@ -57,7 +59,7 @@ export async function readVitals(owner: string): Promise<DayVitals[]> {
   const { rows } = await getDatabasePool().query<{ date: string; metric_key: string; value: string }>(
     `SELECT DISTINCT ON (local_date, metric_key) local_date::text AS date, metric_key, value
        FROM daily_metric_aggregates
-      WHERE user_id = $1 AND metric_key IN ('hrv_sdnn', 'hrv_rmssd', 'resting_heart_rate') AND value IS NOT NULL
+      WHERE user_id = $1 AND metric_key IN ('hrv_sdnn', 'hrv_rmssd', 'resting_heart_rate', 'high_heart_rate_alerts') AND value IS NOT NULL
         AND local_date > CURRENT_DATE - 366
       ORDER BY local_date, metric_key, aggregation_version DESC`,
     [owner],
@@ -70,5 +72,6 @@ export async function readVitals(owner: string): Promise<DayVitals[]> {
   };
   for (const { date, value } of pickHrv(pick("hrv_sdnn"), pick("hrv_rmssd"))) day(date).hrv = value;
   for (const { date, value } of pick("resting_heart_rate")) day(date).restingHeartRate = value;
+  for (const { date, value } of pick("high_heart_rate_alerts")) day(date).highHeartRateAlerts = value;
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }

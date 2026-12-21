@@ -18,6 +18,10 @@ const addDays = (date: string, offset: number) => {
 export function SymptomPanel({ metrics, checkIns, vitals, end, days, demo = false }: InsightInput & { end: string; days: number; demo?: boolean }) {
   const result = useMemo(() => symptomInsights({ metrics, checkIns, vitals }), [metrics, checkIns, vitals]);
   const rows = useMemo(() => symptomRows(checkIns, end, days), [checkIns, end, days]);
+  const alerts = useMemo(() => {
+    const byDate = new Map(vitals.map((v) => [v.date, v.highHeartRateAlerts ?? 0]));
+    return Array.from({ length: days }, (_, i) => byDate.get(addDays(end, i - days + 1)) ?? 0);
+  }, [vitals, end, days]);
   return (
     <section className={dashboard.panel} aria-labelledby="symptoms-title">
       <h2 id="symptoms-title">Symptoms and training</h2>
@@ -29,6 +33,7 @@ export function SymptomPanel({ metrics, checkIns, vitals, end, days, demo = fals
         <>
           <div className={styles.rows}>
             {rows.map((row) => <Strip key={row.field} row={row} end={end} />)}
+            {alerts.some(Boolean) && <AlertStrip alerts={alerts} end={end} />}
             <div className={styles.dates} aria-hidden="true">
               <span>{shortDate(addDays(end, -(days - 1)))}</span>
               <span>{shortDate(end)}</span>
@@ -77,6 +82,30 @@ function Strip({ row, end }: { row: SymptomRow; end: string }) {
             <strong>{week.toFixed(1)}</strong> this week{previousWeek !== null && `, was ${previousWeek.toFixed(1)}`}
           </>
         )}
+      </span>
+    </div>
+  );
+}
+
+/** Days the Watch flagged a high heart rate while resting. Its own colour: it's a count, not a 1-to-5 score. */
+function AlertStrip({ alerts, end }: { alerts: number[]; end: string }) {
+  const total = alerts.reduce((sum, n) => sum + n, 0);
+  const flagged = alerts.filter(Boolean).length;
+  return (
+    <div className={styles.row}>
+      <span className={styles.field}>High heart rate alerts</span>
+      <span
+        className={styles.cells}
+        role="img"
+        aria-label={`High heart rate alerts from your watch: ${total} on ${flagged} of ${alerts.length} days`}
+        style={{ gridTemplateColumns: `repeat(${alerts.length}, minmax(0, 1fr))` }}
+      >
+        {alerts.map((n, i) => (
+          <i key={i} className={n ? styles.alert : styles.none} title={`${shortDate(addDays(end, i - alerts.length + 1))}: ${n || "no"} ${n === 1 ? "alert" : "alerts"}`} />
+        ))}
+      </span>
+      <span className={styles.average}>
+        <strong>{total}</strong> on {flagged} {flagged === 1 ? "day" : "days"}
       </span>
     </div>
   );

@@ -35,7 +35,7 @@ const sections = [
           <li>
             <strong>Health and fitness information:</strong> data you import or enter, including daily totals (such as
             steps, active energy, rest and breathwork), activities (such as runs or rides), readiness scores, heart rate
-            variability and resting heart rate.
+            variability, resting heart rate, high heart rate alerts, and symptoms you logged in Apple Health.
           </li>
           <li>
             <strong>Check-in information:</strong> symptom scores, notes, tags and other answers you record in daily
@@ -72,7 +72,8 @@ const sections = [
     body: (
       <p>
         When you import an Apple Health export, the export file is processed in your browser on your own device. Only
-        the resulting daily totals are sent to our servers. The original export file is never uploaded to or stored by
+        the results are sent to our servers: daily totals and heart readings, your workouts (type, start time and
+        length), and the symptoms you logged in the Health app. The original export file is never uploaded to or stored by
         Baseline+.
       </p>
     ),
@@ -244,7 +245,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 19, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 21, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );

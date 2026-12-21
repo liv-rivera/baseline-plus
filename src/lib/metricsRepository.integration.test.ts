@@ -31,6 +31,7 @@ const migrationFiles = [
   "011_auth_rate_limits.sql",
   "012_profile_photos.sql",
   "013_garmin_strava_oura_sources.sql",
+  "015_imported_symptoms_and_workouts.sql",
 ];
 
 const makeMetric = (
@@ -161,6 +162,41 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     const { deleteAllRecords } = await import("./deleteAllData");
     await deleteAllRecords(userId);
     expect((await read(userId)).rows).toEqual([]);
+  });
+
+  it("saves imported symptoms, workouts and alerts once, apart from what the person entered", async () => {
+    const { saveImportedSymptoms, saveImportedWorkouts, readImportedDetails, readImportedSymptoms } = await import("./importedDetails");
+    const { readVitals, saveVitals } = await import("./vitalsRepository");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const today = new Date().toISOString().slice(0, 10);
+    const workout = { date: today, startedAt: `${today}T07:00:00.000Z`, name: "Run", minutes: 32 };
+    const vitals = { date: today, hrv: null, restingHeartRate: null };
+
+    for (const severity of [2, 5]) {
+      await saveImportedSymptoms(userId, [
+        { date: today, symptom: "Dizziness", severity },
+        { date: today, symptom: "Fatigue", severity: null },
+      ]);
+      await saveImportedWorkouts(userId, [{ ...workout, minutes: 30 + severity }]);
+      await saveVitals(userId, [{ ...vitals, highHeartRateAlerts: severity }], "apple_health");
+    }
+    expect(await readImportedDetails(userId)).toEqual({
+      symptoms: [
+        { date: today, symptom: "Dizziness", severity: 5 },
+        { date: today, symptom: "Fatigue", severity: null },
+      ],
+      workouts: [{ ...workout, minutes: 35 }],
+    });
+    expect(await readImportedSymptoms(userId, today)).toEqual([
+      { symptom: "Dizziness", severity: 5 },
+      { symptom: "Fatigue", severity: null },
+    ]);
+    expect(await readVitals(userId)).toMatchObject([{ date: today, highHeartRateAlerts: 5 }]);
+    expect(await readImportedDetails(legacyUser)).toEqual({ symptoms: [], workouts: [] });
+
+    await deleteAllRecords(userId);
+    expect(await readImportedDetails(userId)).toEqual({ symptoms: [], workouts: [] });
+    expect(await readVitals(userId)).toEqual([]);
   });
 
   it("keeps check-ins independent and rejects stale, conflicting and unconfirmed changes", async () => {

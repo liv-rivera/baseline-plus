@@ -26,6 +26,7 @@ vi.mock("@/lib/metricsRepository", async () => {
 
 vi.mock("@/lib/journal", () => ({ recentCheckIns: async () => [] }));
 vi.mock("@/lib/vitalsRepository", () => ({ readVitals: async () => [] }));
+vi.mock("@/lib/importedDetails", () => ({ readImportedDetails: async () => ({ symptoms: [], workouts: [] }) }));
 
 const { GET, POST } = await import("./route");
 const { DatabaseConfigurationError } = await import("@/lib/database");
@@ -68,7 +69,7 @@ describe("GET /api/metrics", () => {
 
     const response = await GET(new Request("http://localhost/api/metrics"));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ metrics, averages, checkIns: [], vitals: [] });
+    await expect(response.json()).resolves.toEqual({ metrics, averages, checkIns: [], vitals: [], workouts: [] });
     expect(readDailyMetricsMock).toHaveBeenCalledWith("user-1");
     expect(readMetricAveragesMock).toHaveBeenCalledWith("user-1");
   });

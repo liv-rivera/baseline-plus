@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Averages, DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
+import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 
 type MetricsResponse = {
   metrics: DailyMetrics[];
   averages: Averages;
   checkIns: DatedCheckIn[];
   vitals: DayVitals[];
+  workouts: ImportedWorkout[];
 };
 
 const emptyAverages: Averages = {
@@ -22,6 +23,7 @@ export function useDailyMetrics() {
   const [averages, setAverages] = useState<Averages>(emptyAverages);
   const [checkIns, setCheckIns] = useState<DatedCheckIn[]>([]);
   const [vitals, setVitals] = useState<DayVitals[]>([]);
+  const [workouts, setWorkouts] = useState<ImportedWorkout[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -45,6 +47,7 @@ export function useDailyMetrics() {
         setAverages(data.averages);
         setCheckIns(data.checkIns ?? []);
         setVitals(data.vitals ?? []);
+        setWorkouts(data.workouts ?? []);
       } catch (loadError) {
         if (loadError instanceof Error && loadError.name === "AbortError") {
           return;
@@ -67,6 +70,7 @@ export function useDailyMetrics() {
     averages,
     checkIns,
     vitals,
+    workouts,
     loading,
     error,
     refreshQuietly,
