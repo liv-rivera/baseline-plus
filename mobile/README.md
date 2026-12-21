@@ -1,6 +1,6 @@
 # Baseline+ for iPhone
 
-The phone app that sits beside the Baseline+ web app. For now it's just the shell: three tabs (Today, Check-in, More) in the same "Clear and calm" look as the site, with links out to the web for everything that isn't built yet. Sign-in, the check-in form, Apple Health sync and the today view come next (see `docs/mobile-app.md` in the repo root).
+The phone app that sits beside the Baseline+ web app. For now it's just the shell: three tabs (Today, Check-in, More) in the same "Clear and calm" look as the site, with links out to the web for everything that isn't built yet. The server is already set up for the app to sign in. The sign-in screen, the check-in form, Apple Health sync and the today view come next (see `docs/mobile-app.md` in the repo root).
 
 It's built with Expo (SDK 58, React Native, TypeScript) and Expo Router. Screens live in `src/app/`, shared pieces in `src/components/`, and the colours come from `src/constants/theme.ts`, which copies the web app's design tokens.
 

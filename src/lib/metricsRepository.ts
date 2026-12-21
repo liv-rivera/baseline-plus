@@ -181,6 +181,7 @@ const getContributions = (metric: DailyMetrics, dailyMetricId: string): InsertCo
 ];
 
 export type InsertNewResult = { inserted: number; skippedDates: string[] };
+export type FillResult = InsertNewResult & { filledDates: string[] };
 
 /** Inserts every record, or none if any date already has one. */
 export async function insertDailyMetrics(userId: string, metrics: DailyMetrics[]): Promise<number> {
@@ -195,7 +196,40 @@ export async function insertNewDailyMetrics(userId: string, metrics: DailyMetric
   return insertMetrics(userId, metrics, true);
 }
 
-async function insertMetrics(userId: string, metrics: DailyMetrics[], skipExisting: boolean): Promise<InsertNewResult> {
+/**
+ * Like insertNewDailyMetrics, but a day that's already saved gets its blank
+ * totals filled in from the new records. Totals that are already there are
+ * never changed, and days someone corrected by hand are left alone. This is
+ * how a second source (say, Oura sleep on top of Apple Health steps) adds to
+ * the same days.
+ */
+export async function fillDailyMetrics(userId: string, metrics: DailyMetrics[]): Promise<FillResult> {
+  return (await insertMetrics(userId, metrics, true, true)) as FillResult;
+}
+
+const FILLABLE = [
+  ["steps", "steps", "steps"],
+  ["moveCalories", "move_calories", "move_calories"],
+  ["restMinutes", "rest_minutes", "rest"],
+  ["breatheMinutes", "breathwork_minutes", "breathwork"],
+] as const;
+
+type ExistingRow = {
+  id: string;
+  metric_date: string;
+  steps: number | null;
+  move_calories: number | null;
+  rest_minutes: number | null;
+  breathwork_minutes: number | null;
+  manually_corrected: boolean;
+};
+
+async function insertMetrics(
+  userId: string,
+  metrics: DailyMetrics[],
+  skipExisting: boolean,
+  fillBlanks = false,
+): Promise<InsertNewResult | FillResult> {
   const pool = getDatabasePool();
   const client = await pool.connect();
   const metricIds = metrics.map(() => randomUUID());
@@ -236,6 +270,36 @@ async function insertMetrics(userId: string, metrics: DailyMetrics[], skipExisti
     const contributions = metrics.flatMap((metric, index) =>
       insertedDates.has(metric.date) ? getContributions(metric, metricIds[index]) : [],
     );
+
+    const filledDates: string[] = [];
+    const leftOut = metrics.filter((metric) => !insertedDates.has(metric.date));
+    if (fillBlanks && leftOut.length) {
+      const existing = await client.query<ExistingRow>(
+        `SELECT id, metric_date::text, steps, move_calories, rest_minutes, breathwork_minutes, manually_corrected
+           FROM daily_metrics
+          WHERE user_id = $1 AND metric_date = ANY($2::date[])
+          FOR UPDATE`,
+        [userId, leftOut.map((metric) => metric.date)],
+      );
+      const byDate = new Map(existing.rows.map((row) => [row.metric_date, row]));
+      for (const metric of leftOut) {
+        const row = byDate.get(metric.date);
+        if (!row || row.manually_corrected) continue;
+        const filled = FILLABLE.filter(([key, column]) => row[column] === null && metric[key] !== null);
+        if (!filled.length) continue;
+        // COALESCE keeps a value that appeared since the SELECT, so a total is never overwritten.
+        await client.query(
+          `UPDATE daily_metrics
+              SET steps = COALESCE(steps, $2), move_calories = COALESCE(move_calories, $3),
+                  rest_minutes = COALESCE(rest_minutes, $4), breathwork_minutes = COALESCE(breathwork_minutes, $5)
+            WHERE id = $1`,
+          [row.id, ...FILLABLE.map(([key]) => (filled.some(([k]) => k === key) ? metric[key] : null))],
+        );
+        const types = new Set<string>(filled.map(([, , type]) => type));
+        contributions.push(...getContributions(metric, row.id).filter((entry) => types.has(entry.metricType)));
+        filledDates.push(metric.date);
+      }
+    }
     if (contributions.length > 0) {
       await client.query(
         `INSERT INTO metric_contributions (
@@ -256,10 +320,12 @@ async function insertMetrics(userId: string, metrics: DailyMetrics[], skipExisti
     }
 
     await client.query("COMMIT");
-    return {
+    const filled = new Set(filledDates);
+    const result = {
       inserted: insertedMetrics.rows.length,
-      skippedDates: metrics.map((metric) => metric.date).filter((date) => !insertedDates.has(date)),
+      skippedDates: metrics.map((metric) => metric.date).filter((date) => !insertedDates.has(date) && !filled.has(date)),
     };
+    return fillBlanks ? { ...result, filledDates } : result;
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

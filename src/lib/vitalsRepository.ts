@@ -3,20 +3,24 @@ import { randomUUID } from "node:crypto";
 import { getDatabasePool } from "./database";
 
 export type DayVitals = { date: string; hrv: number | null; restingHeartRate: number | null };
+export type VitalsSource = "apple_health" | "garmin" | "oura";
 
-// Apple Health heart readings land in daily_metric_aggregates, one row per day and metric.
+// Heart readings from export files land in daily_metric_aggregates, one row per day and metric.
 // Importing the same day again replaces its value, so a newer export can fill in days
-// whose totals were already saved.
-const AGGREGATION = {
-  method: "mean",
-  policy: "apple_health_preferred_device",
-  fingerprint: "apple_health_export",
-  version: 1,
-} as const;
+// whose totals were already saved. Apple Health measures HRV as SDNN; Garmin and Oura
+// measure it as RMSSD. The two aren't comparable, so they're kept under separate keys.
+const SOURCES: Record<VitalsSource, { hrvKey: "hrv_sdnn" | "hrv_rmssd"; policy: string; fingerprint: string }> = {
+  apple_health: { hrvKey: "hrv_sdnn", policy: "apple_health_preferred_device", fingerprint: "apple_health_export" },
+  garmin: { hrvKey: "hrv_rmssd", policy: "garmin_daily_summary", fingerprint: "garmin_export" },
+  oura: { hrvKey: "hrv_rmssd", policy: "oura_main_sleep", fingerprint: "oura_export" },
+};
+const METHOD = "mean";
+const VERSION = 1;
 
-export async function saveVitals(owner: string, days: DayVitals[]) {
+export async function saveVitals(owner: string, days: DayVitals[], source: VitalsSource = "apple_health") {
+  const { hrvKey, policy, fingerprint } = SOURCES[source];
   const rows = days.flatMap((day) => [
-    ...(day.hrv !== null ? [[day.date, "hrv_sdnn", day.hrv, "ms"] as const] : []),
+    ...(day.hrv !== null ? [[day.date, hrvKey, day.hrv, "ms"] as const] : []),
     ...(day.restingHeartRate !== null ? [[day.date, "resting_heart_rate", day.restingHeartRate, "bpm"] as const] : []),
   ]);
   if (!rows.length) return { saved: 0 };
@@ -27,7 +31,9 @@ export async function saveVitals(owner: string, days: DayVitals[]) {
        FROM unnest($2::uuid[], $3::date[], $4::text[], $5::numeric[], $6::text[])
             AS r(id, local_date, metric_key, value, unit)
      ON CONFLICT (user_id, local_date, metric_key, aggregation_version)
-     DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit, computed_at = now()`,
+     DO UPDATE SET value = EXCLUDED.value, unit = EXCLUDED.unit,
+       selected_source_policy = EXCLUDED.selected_source_policy,
+       input_fingerprint = EXCLUDED.input_fingerprint, computed_at = now()`,
     [
       owner,
       rows.map(() => randomUUID()),
@@ -35,10 +41,10 @@ export async function saveVitals(owner: string, days: DayVitals[]) {
       rows.map((r) => r[1]),
       rows.map((r) => r[2]),
       rows.map((r) => r[3]),
-      AGGREGATION.method,
-      AGGREGATION.policy,
-      AGGREGATION.fingerprint,
-      AGGREGATION.version,
+      METHOD,
+      policy,
+      fingerprint,
+      VERSION,
     ],
   );
   return { saved: new Set(rows.map((r) => r[0])).size };

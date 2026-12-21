@@ -13,6 +13,14 @@ import {
   validateCsvHeaders,
 } from "@/lib/csvImportValidation";
 import { AppleHealthImport } from "./AppleHealthImport";
+import { ExportImport } from "./ExportImport";
+import { EXPORT_IMPORT_SOURCES } from "./exportSources";
+
+type SourceChoice = "apple_health" | (typeof EXPORT_IMPORT_SOURCES)[number]["id"];
+const SOURCE_CHOICES: { id: SourceChoice; name: string }[] = [
+  { id: "apple_health", name: "Apple Health" },
+  ...EXPORT_IMPORT_SOURCES.map(({ id, name }) => ({ id, name })),
+];
 import styles from "./page.module.css";
 
 const downloadTemplate = () => {
@@ -32,6 +40,7 @@ export default function ImportDataPage() {
     error: databaseError,
     refresh,
   } = useDailyMetrics();
+  const [sourceChoice, setSourceChoice] = useState<SourceChoice>("apple_health");
   const [selectedFile, setSelectedFile] = useState("");
   const [preview, setPreview] = useState<DailyMetrics[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
@@ -223,6 +232,8 @@ export default function ImportDataPage() {
     if (fileInput.current) fileInput.current.value = "";
   }
 
+  const savedDates = new Set(existingMetrics.map((metric) => metric.date));
+
   return (
     <div className={styles.page}>
       <div className={styles.content}>
@@ -234,17 +245,44 @@ export default function ImportDataPage() {
           <p className={styles.eyebrow}>DATA MANAGEMENT</p>
           <h1>Import data</h1>
           <p className={styles.description}>
-            Bring your data into Baseline. Start with Apple Health, or use a CSV for anything else.
+            Bring your data into Baseline from Apple Health, Garmin, Strava or Oura, or use a CSV for anything else.
+            You can import from more than one: each one fills in what the others didn&apos;t record.
           </p>
         </header>
 
-        <AppleHealthImport
-          ownerId={session?.user.id}
-          ownerEmail={session?.user.email}
-          savedDates={new Set(existingMetrics.map((metric) => metric.date))}
-          disabled={!session || loading || Boolean(databaseError)}
-          onImported={refresh}
-        />
+        <div className={styles.sourcePicker} role="group" aria-label="Where your data comes from">
+          {SOURCE_CHOICES.map((choice) => (
+            <button
+              key={choice.id}
+              type="button"
+              className={styles.sourceChoice}
+              aria-pressed={sourceChoice === choice.id}
+              onClick={() => setSourceChoice(choice.id)}
+            >
+              {choice.name}
+            </button>
+          ))}
+        </div>
+
+        {sourceChoice === "apple_health" ? (
+          <AppleHealthImport
+            ownerId={session?.user.id}
+            ownerEmail={session?.user.email}
+            savedDates={savedDates}
+            disabled={!session || loading || Boolean(databaseError)}
+            onImported={refresh}
+          />
+        ) : (
+          <ExportImport
+            key={sourceChoice}
+            source={EXPORT_IMPORT_SOURCES.find((source) => source.id === sourceChoice)!}
+            ownerId={session?.user.id}
+            ownerEmail={session?.user.email}
+            savedDates={savedDates}
+            disabled={!session || loading || Boolean(databaseError)}
+            onImported={refresh}
+          />
+        )}
 
         <section
           aria-busy={pending || parsing}
@@ -397,16 +435,16 @@ export default function ImportDataPage() {
                   {preview.length} records will be added.
                 </p>
               )}
-              <div className={styles.tableWrap}>
+              <div className={styles.tableWrap} role="region" aria-label="Records to add" tabIndex={0}>
                 <table>
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>Steps</th>
-                      <th>Move kcal</th>
-                      <th>Rest min</th>
-                      <th>Breathwork min</th>
-                      <th>Readiness</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Steps</th>
+                      <th scope="col">Move kcal</th>
+                      <th scope="col">Rest min</th>
+                      <th scope="col">Breathwork min</th>
+                      <th scope="col">Readiness</th>
                     </tr>
                   </thead>
                   <tbody>

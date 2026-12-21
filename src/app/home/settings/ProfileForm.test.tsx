@@ -26,7 +26,7 @@ it("saves a trimmed name", async () => {
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(client.updateUser).toHaveBeenCalledWith({ name: "Olivia" });
   expect(refresh).toHaveBeenCalled();
-  expect(screen.getByRole("status")).toHaveTextContent("Name saved.");
+  expect(screen.getByText("Name saved.")).toHaveAttribute("role", "status");
 });
 
 it("says so when saving fails", async () => {
@@ -35,5 +35,5 @@ it("says so when saving fails", async () => {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Name"), "x");
   await user.click(screen.getByRole("button", { name: "Save" }));
-  expect(screen.getByRole("status")).toHaveTextContent("Could not save");
+  expect(screen.getByText(/Could not save your name/)).toHaveAttribute("role", "status");
 });

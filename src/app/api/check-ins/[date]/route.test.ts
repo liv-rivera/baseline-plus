@@ -122,6 +122,16 @@ it("only accepts JSON writes", async () => {
   expect(m.saveCheckIn).not.toHaveBeenCalled();
 });
 
+it("refuses writes sent from another site", async () => {
+  const headers = { "Content-Type": "application/json", Origin: "https://evil.example", "Sec-Fetch-Site": "cross-site" };
+  const saved = await PUT(new Request(url("2026-11-01"), { method: "PUT", body: "{}", headers }), ctx("2026-11-01"));
+  const cleared = await DELETE(new Request(url("2026-11-01", "?revision=r1"), { method: "DELETE", headers }), ctx("2026-11-01"));
+  expect([saved.status, cleared.status]).toEqual([403, 403]);
+  expect(m.session).not.toHaveBeenCalled();
+  expect(m.saveCheckIn).not.toHaveBeenCalled();
+  expect(m.clearCheckIn).not.toHaveBeenCalled();
+});
+
 it("hides database errors", async () => {
   m.saveCheckIn.mockRejectedValueOnce(new Error("secret detail"));
   const log = vi.spyOn(console, "error").mockImplementation(() => {});

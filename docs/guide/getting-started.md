@@ -12,11 +12,11 @@ If the email doesn't turn up after a few minutes, check your spam folder and mak
 
 ## Signing in
 
-Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. If Google sign-in is offered, you can link your Google account in **Settings > Account** once you've signed in with your password, as long as your Google account uses the same email address. After that, **Continue with Google** works too.
+Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. You can also use Google. Sign in with your password once, then link your Google account in **Settings > Account** (it has to use the same email address). After that, **Continue with Google** on the log-in page works too. Google can't create a new account, so you still need to sign up with your invite first.
 
 Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password. If you know your password and just want a new one, use **Change password** in **Settings > Account**.
 
-Settings has a page for each area: **Account** (your name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
+Settings has a page for each area: **Account** (your photo, name, email, password, Google sign-in and closing your account), **Plan & billing** (free during the beta, no card needed), **Daily check-in**, and **Data & privacy** (download or delete your records).
 
 To sign out, use **Sign out** at the bottom of the sidebar.
 
@@ -26,13 +26,13 @@ The sidebar has four places:
 
 - **Dashboard** is your overview. See [Reading your dashboard](reading-your-dashboard.md).
 - **Journal** is where you pick a day to fill in its check-in or fix its numbers by hand. See [The daily check-in](daily-check-in.md).
-- **Import** brings in data from Apple Health or a spreadsheet. See [Importing from Apple Health](importing-apple-health.md).
+- **Import** brings in data from Apple Health, Garmin, Strava, Oura or a spreadsheet. See [Importing from Apple Health](importing-apple-health.md) and [Importing from Garmin, Strava and Oura](importing-garmin-strava-oura.md).
 - **Settings** is where you manage sign-in, set up your check-in, download your records, and delete data. See [Your data and privacy](your-data-and-privacy.md).
 
 Baseline+ works in a phone browser as well as on a computer. The Apple Health import is easiest from a Mac, though.
 
 ## A good first week
 
-1. Import your Apple Health history so the dashboard has something to compare against.
+1. Import your history from Apple Health, Garmin, Strava or Oura so the dashboard has something to compare against.
 2. Look over the check-in fields in **Settings > Daily check-in**, and add any symptom you want to follow.
 3. Do the check-in each day for a week or two. Comparisons need at least four recorded days in the past four weeks before they show up, so the dashboard gets more useful as you go.

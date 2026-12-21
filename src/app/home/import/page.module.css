@@ -419,3 +419,70 @@ details.formatInfo summary {
     flex-direction: column;
   }
 }
+
+.sourcePicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.sourceChoice {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sourceChoice:hover {
+  border-color: var(--accent);
+}
+
+.sourceChoice[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sourceChoice:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.exportSteps {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+  margin-top: 18px;
+  padding-left: 22px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.exportSteps a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.formatBody p {
+  margin-top: 10px;
+}
+
+.previewNotes {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}

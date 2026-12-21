@@ -13,6 +13,11 @@
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
+.accountButton {
+  overflow: hidden;
+  padding: 0;
+}
+
 .accountButton:hover,
 .closeButton:hover {
   border-color: #9db4a8;
@@ -63,17 +68,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.avatar {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-muted);
-  color: var(--accent);
 }
 
 .eyebrow {

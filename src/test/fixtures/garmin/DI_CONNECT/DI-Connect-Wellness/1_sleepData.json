@@ -1,0 +1,5 @@
+[
+  {"calendarDate": "2026-11-18", "sleepStartTimestampGMT": "2026-11-18T05:40:00.0", "sleepEndTimestampGMT": "2026-11-18T13:10:00.0", "deepSleepSeconds": 5400, "lightSleepSeconds": 15000, "remSleepSeconds": 5700, "awakeSleepSeconds": 900},
+  {"calendarDate": "2026-11-20", "deepSleepSeconds": 0, "lightSleepSeconds": 0, "remSleepSeconds": 0, "unmeasurableSeconds": 25000},
+  {"calendarDate": "2026-11-21", "sleepStartTimestampGMT": "2026-11-21T06:00:00.0", "sleepEndTimestampGMT": "2026-11-21T13:00:00.0", "deepSleepSeconds": 4200, "lightSleepSeconds": 13800, "remSleepSeconds": 4800, "awakeSleepSeconds": 1200}
+]

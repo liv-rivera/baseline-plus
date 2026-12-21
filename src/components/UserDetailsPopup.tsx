@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UserRound, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
 import { authClient } from "@/lib/auth-client";
 import styles from "./UserDetailsPopup.module.css";
 
@@ -88,7 +89,7 @@ export const UserDetailsPopup = () => {
         title="Account details"
         onClick={() => setIsOpen(true)}
       >
-        <UserRound aria-hidden="true" size={19} strokeWidth={1.8} />
+        <Avatar image={session?.user.image} name={session?.user.name} size={38} />
       </button>
 
       {isOpen && (
@@ -109,9 +110,7 @@ export const UserDetailsPopup = () => {
           >
             <header className={styles.dialogHeader}>
               <div className={styles.profileIdentity}>
-                <span className={styles.avatar} aria-hidden="true">
-                  <UserRound size={22} strokeWidth={1.7} />
-                </span>
+                <Avatar image={session?.user.image} name={session?.user.name} size={44} />
                 <div>
                   <p className={styles.eyebrow}>BASELINE ACCOUNT</p>
                   <h2 id="account-dialog-title">Account details</h2>

@@ -13,7 +13,7 @@ The file is called `export.zip`. On a Mac, opening it gives you a folder called 
 
 ## 2. Import it into Baseline+
 
-Go to **Import**. Apple Health is the first section. You can do any of these:
+Go to **Import**. Apple Health is picked when the page opens. You can do any of these:
 
 - Drag the `apple_health_export` folder onto the page.
 - Use **Choose folder** and pick that folder.
