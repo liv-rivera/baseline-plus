@@ -1,6 +1,7 @@
 "use client";
 
 import { MetricDetailView } from "@/components/MetricDetailView";
+import { metricColors } from "@/components/shell/dashboardPages";
 import { sortMetrics } from "@/lib/metricCalculations";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 
@@ -19,6 +20,7 @@ export default function MoveCaloriesDetails() {
 
   return (
     <MetricDetailView
+      color={metricColors.move}
       title="Move calories"
       description="Daily calories attributed to recorded activity."
       unit="kcal"

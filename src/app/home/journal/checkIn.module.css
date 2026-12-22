@@ -10,9 +10,10 @@
   display: grid;
   gap: 18px;
   padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .field {

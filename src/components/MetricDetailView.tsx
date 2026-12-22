@@ -11,6 +11,7 @@ type MetricDetailViewProps = {
   records: MetricDetailRecord[];
   loading: boolean;
   error: string | null;
+  color?: string;
 };
 
 const formatDate = (date: string) =>
@@ -34,6 +35,7 @@ export const MetricDetailView = ({
   records: allRecords,
   loading,
   error,
+  color,
 }: MetricDetailViewProps) => {
   // Days where this metric wasn't recorded (for example, no sleep data) are left out.
   const records = allRecords.filter((record) => record.total !== null);
@@ -70,7 +72,7 @@ export const MetricDetailView = ({
           ) : records.length === 0 ? (
             <p className={styles.dataState}>No records are available for this metric.</p>
           ) : (
-            <MetricHistoryChart data={records} metricName={title} unit={unit} />
+            <MetricHistoryChart data={records} metricName={title} unit={unit} color={color} />
           )}
         </section>
 
