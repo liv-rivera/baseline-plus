@@ -35,6 +35,7 @@
     "db:migrate:apple-health-details": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/015_imported_symptoms_and_workouts.sql",
     "db:migrate:check-in-reminder": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/016_check_in_reminder.sql",
     "db:migrate:about-you": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/017_about_you.sql",
+    "db:migrate:analysis-results": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/018_analysis_results.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",

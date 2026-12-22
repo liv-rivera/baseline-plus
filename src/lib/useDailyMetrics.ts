@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { NO_ANALYSES, type Analyses } from "@/lib/analysis/analyses";
 import { SYNCED_EVENT } from "@/lib/deviceSync/syncOnOpen";
 import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 
@@ -10,6 +11,7 @@ type MetricsResponse = {
   checkIns: DatedCheckIn[];
   vitals: DayVitals[];
   workouts: ImportedWorkout[];
+  analyses: Analyses;
 };
 
 const emptyAverages: Averages = {
@@ -25,6 +27,7 @@ export function useDailyMetrics() {
   const [checkIns, setCheckIns] = useState<DatedCheckIn[]>([]);
   const [vitals, setVitals] = useState<DayVitals[]>([]);
   const [workouts, setWorkouts] = useState<ImportedWorkout[]>([]);
+  const [analyses, setAnalyses] = useState<Analyses>(NO_ANALYSES);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -49,6 +52,7 @@ export function useDailyMetrics() {
         setCheckIns(data.checkIns ?? []);
         setVitals(data.vitals ?? []);
         setWorkouts(data.workouts ?? []);
+        setAnalyses(data.analyses ?? NO_ANALYSES);
       } catch (loadError) {
         if (loadError instanceof Error && loadError.name === "AbortError") {
           return;
@@ -79,6 +83,7 @@ export function useDailyMetrics() {
     checkIns,
     vitals,
     workouts,
+    analyses,
     loading,
     error,
     refreshQuietly,

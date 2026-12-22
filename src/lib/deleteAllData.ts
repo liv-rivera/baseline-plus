@@ -1,4 +1,5 @@
 import "server-only";
+import { ANALYSIS_LOCK } from "./analysis/analysisResults";
 import { getDatabasePool } from "./database";
 
 // Every table that holds a person's health records, in an order that never
@@ -21,12 +22,14 @@ export const RECORD_TABLES = [
   "check_in_answers",
   "daily_check_ins",
   "daily_metrics", // metric_contributions go with it (ON DELETE CASCADE)
+  "analysis_results",
 ] as const;
 
 export async function deleteAllRecords(owner: string) {
   const client = await getDatabasePool().connect();
   try {
     await client.query("BEGIN");
+    await client.query(ANALYSIS_LOCK, [owner]);
     let days = 0;
     for (const table of RECORD_TABLES) {
       const result = await client.query(

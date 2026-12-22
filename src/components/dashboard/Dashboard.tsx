@@ -18,6 +18,7 @@ import {
   trainingDays,
   type MetricKey,
 } from "@/lib/dashboardStats";
+import { NO_ANALYSES, type Analyses } from "@/lib/analysis/analyses";
 import { mergeWorkouts } from "@/lib/mergeImported";
 import { dayHeadline } from "@/lib/symptomStatus";
 import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
@@ -34,6 +35,8 @@ type DashboardProps = {
   vitals?: DayVitals[];
   /** Workouts from an Apple Health export, for the charts. Daily totals don't include them. */
   workouts?: ImportedWorkout[];
+  /** What the server's analyses found in these records. */
+  analyses?: Analyses;
   /** Read-only sample: no links into account pages. */
   demo?: boolean;
   /** Called after today's quick check-in saves, to read the records again. */
@@ -112,7 +115,7 @@ const NO_VITALS: DayVitals[] = [];
 const NO_WORKOUTS: ImportedWorkout[] = [];
 
 /** The whole signed-in dashboard. /demo renders this same component with sample records. */
-export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals = NO_VITALS, workouts = NO_WORKOUTS, demo = false, onCheckInSaved }: DashboardProps) {
+export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals = NO_VITALS, workouts = NO_WORKOUTS, analyses = NO_ANALYSES, demo = false, onCheckInSaved }: DashboardProps) {
   const [range, setRange] = useState<number>(42);
   const latest = metrics[metrics.length - 1];
   const trends = calculateTrend(metrics);
@@ -256,7 +259,7 @@ export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals =
         </section>
       </div>
 
-      <SymptomPanel metrics={trained} checkIns={checkIns} vitals={vitals} end={end} days={range} demo={demo} />
+      <SymptomPanel analyses={analyses} checkIns={checkIns} vitals={vitals} end={end} days={range} demo={demo} />
 
       <div>
         <section className={styles.panel} aria-labelledby="compare-title">

@@ -38,6 +38,7 @@ export type SymptomInsight = {
   text: string;
   /** Averages are points up or down against the days around it. */
   groups: [InsightGroup, InsightGroup];
+  /** Welch's t, capped so it always fits in JSON. */
   strength: number;
 };
 
@@ -115,7 +116,7 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
     found.push({
       ...base,
       text: text(a, b),
-      strength,
+      strength: Math.min(strength, 100),
       groups: [
         { label: first.label, average: a, days: first.values.length },
         { label: second.label, average: b, days: second.values.length },

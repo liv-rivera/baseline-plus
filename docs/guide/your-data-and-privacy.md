@@ -12,6 +12,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - If you connect Oura or Garmin, the access they gave Baseline+, encrypted. Disconnecting deletes it.
 - Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
 - Your check-ins and your check-in setup.
+- The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training. They're worked out again when your records change, and **Delete all data** removes them.
 - If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
@@ -23,7 +24,7 @@ Baseline+ doesn't sell or share your data. There are no ads or analytics tracker
 
 ## Downloading your records
 
-Go to **Settings > Data & privacy** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), plus your About you answers, including days older than the dashboard shows. The Journal page has the same download at the bottom.
+Go to **Settings > Data & privacy** and choose **Download my records**. You'll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up, what their scores and faces mean, and each field's unit), plus your About you answers and the patterns Baseline+ worked out from your records, including days older than the dashboard shows. The Journal page has the same download at the bottom.
 
 The file contains your health data, so keep it somewhere private.
 
