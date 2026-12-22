@@ -14,10 +14,19 @@ import type { DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
 //   comparison: people sleep more in a flare, which would make long nights look harmful.
 // - Nothing shows until both groups have enough days and the gap is clearly bigger than the
 //   usual day-to-day spread. Every result says how many days it's based on.
+// - Then it has to beat luck. Symptoms and readings both come in runs of good and bad days, so two
+//   unrelated runs often overlap. The check slides the readings along the calendar, a few days
+//   further each time, and does every comparison again. A finding stays only if fewer than 1 in 20
+//   of those mismatched calendars has any comparison as clear as it. Sliding keeps each run in one
+//   piece, which shuffling single days wouldn't. A pattern that repeats exactly every week can't
+//   pass, because it can't be told apart from the day of the week.
+// - A flare can still move symptoms and readings together. That's a real pattern but not an effect of
+//   the reading, so the wording never says why. analysis/bench measures how often each happens.
 
 export const INSIGHT_RULES = {
   windowDays: 90,
-  minDays: 14,
+  /** Four weeks. Any fewer and there aren't enough other calendars to check against luck. */
+  minDays: 28,
   minPerGroup: 6,
   /** Smallest gap worth showing, in points on the 1-to-5 scale. */
   minGap: 0.5,
@@ -26,6 +35,9 @@ export const INSIGHT_RULES = {
   maxShown: 4,
   nearbyDays: 5,
   minNearby: 3,
+  /** Shortest slide for the luck check. A day or two can still line up with the real calendar. */
+  minSlide: 3,
+  maxLuck: 0.05,
 } as const;
 
 export type InsightInput = { metrics: DailyMetrics[]; checkIns: DatedCheckIn[]; vitals: DayVitals[] };
@@ -78,6 +90,41 @@ export function welchT(a: number[], b: number[]) {
   return error === 0 ? (gap === 0 ? 0 : Infinity) : gap / error;
 }
 
+/** One comparison: each day's score against the days around it, and which side of the middle its reading fell. Null when missing. */
+type Pair = { differences: Array<number | null>; above: Array<boolean | null> };
+
+/** Splits the scores by the reading `slide` days along the calendar, going back to the start at the end. */
+function split({ differences, above }: Pair, slide = 0) {
+  const groups: { below: number[]; above: number[] } = { below: [], above: [] };
+  differences.forEach((difference, day) => {
+    const side = above[(day + slide) % above.length];
+    if (difference !== null && side !== null) (side ? groups.above : groups.below).push(difference);
+  });
+  return groups;
+}
+const enough = (groups: ReturnType<typeof split>) => Math.min(groups.below.length, groups.above.length) >= INSIGHT_RULES.minPerGroup;
+
+/**
+ * How often mismatched calendars look at least as clear as a finding, from 0 to 1. Each calendar is
+ * judged by its clearest comparison, which allows for the number of symptoms being compared.
+ */
+function luckCheck(pairs: Pair[], length: number) {
+  const slides: Array<Array<number | null>> = [];
+  for (let slide = INSIGHT_RULES.minSlide; slide <= length - INSIGHT_RULES.minSlide; slide++)
+    slides.push(
+      pairs.map((pair) => {
+        const groups = split(pair, slide);
+        return enough(groups) ? welchT(groups.below, groups.above) : null;
+      }),
+    );
+  return (pair: Pair, strength: number) => {
+    const index = pairs.indexOf(pair);
+    const usable = slides.filter((slide) => slide[index] !== null);
+    const asClear = usable.filter((slide) => slide.some((t) => t !== null && t >= strength)).length;
+    return (asClear + 1) / (usable.length + 1);
+  };
+}
+
 const hours = (minutes: number) => `${Math.floor(minutes / 60)} h${Math.round(minutes % 60) ? ` ${Math.round(minutes % 60)} min` : ""}`;
 const one = (value: number) => value.toFixed(1);
 const versus = (value: number) => (Math.abs(value) < 0.05 ? "about the same as" : `${one(Math.abs(value))} ${value > 0 ? "higher" : "lower"} than`);
@@ -99,30 +146,9 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
   const heart = series(vitals.map((v) => [v.date, v.restingHeartRate]));
 
   const fields = [...new Set([...scores.values()].flatMap((s) => [...s.keys()]))];
-  const found: SymptomInsight[] = [];
-
-  const compare = (
-    base: Pick<SymptomInsight, "factor" | "field">,
-    first: { label: string; values: number[] },
-    second: { label: string; values: number[] },
-    text: (a: number, b: number) => string,
-  ) => {
-    const { minPerGroup, minGap, minT } = INSIGHT_RULES;
-    if (first.values.length < minPerGroup || second.values.length < minPerGroup) return;
-    const a = mean(first.values);
-    const b = mean(second.values);
-    const strength = welchT(first.values, second.values);
-    if (Math.abs(a - b) < minGap || strength < minT) return;
-    found.push({
-      ...base,
-      text: text(a, b),
-      strength: Math.min(strength, 100),
-      groups: [
-        { label: first.label, average: a, days: first.values.length },
-        { label: second.label, average: b, days: second.values.length },
-      ],
-    });
-  };
+  // From the first check-in in the window, so empty weeks before someone joined don't count as calendar.
+  const calendar: string[] = [];
+  for (let date = [...scores.keys()].sort()[0]; date <= end; date = addDays(date, 1)) calendar.push(date);
 
   /** How far a day's score is from the average of the days around it. */
   const againstNearby = (date: string, field: string) => {
@@ -137,33 +163,47 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
     return nearby.length < INSIGHT_RULES.minNearby ? null : score - mean(nearby);
   };
 
-  for (const field of fields) {
-    const splits = [
-      { factor: "sleep", values: sleep, low: "shorter nights", high: "longer nights", edge: (v: number) => hours(v) },
-      { factor: "hrv", values: hrv, low: "lower HRV days", high: "higher HRV days", edge: (v: number) => `${Math.round(v)} ms` },
-      { factor: "resting_heart_rate", values: heart, low: "lower resting heart rate days", high: "higher resting heart rate days", edge: (v: number) => `${Math.round(v)} bpm` },
-    ] as const;
-    for (const { factor, values, low, high, edge } of splits) {
-      const middle = median([...values.values()]);
-      if (middle === null) continue;
-      const below: number[] = [];
-      const above: number[] = [];
-      for (const [date, value] of values) {
-        const difference = againstNearby(date, field);
-        if (difference !== null) (value < middle ? below : above).push(difference);
-      }
-      compare(
-        { factor, field },
-        { label: `Under ${edge(middle)}`, values: below },
-        { label: `${edge(middle)} or more`, values: above },
-        (a, b) => {
-          const when = factor === "sleep" ? "After" : "On";
-          return `${when} ${low}, ${field} was ${versus(a)} the days around them. ${when} ${high} it was ${versus(b)} the days around them.`;
-        },
-      );
-    }
-  }
-  found.sort((a, b) => b.strength - a.strength);
+  const factors = [
+    { factor: "sleep", values: sleep, low: "shorter nights", high: "longer nights", edge: (v: number) => hours(v) },
+    { factor: "hrv", values: hrv, low: "lower HRV days", high: "higher HRV days", edge: (v: number) => `${Math.round(v)} ms` },
+    { factor: "resting_heart_rate", values: heart, low: "lower resting heart rate days", high: "higher resting heart rate days", edge: (v: number) => `${Math.round(v)} bpm` },
+  ] as const;
+  const comparisons = fields.flatMap((field) => {
+    const differences = calendar.map((date) => againstNearby(date, field));
+    return factors.flatMap((factor) => {
+      const middle = median([...factor.values.values()]);
+      if (middle === null) return [];
+      const above = calendar.map((date) => (factor.values.has(date) ? factor.values.get(date)! >= middle : null));
+      return [{ field, middle, ...factor, differences, above }];
+    });
+  });
+
+  const clear = comparisons.flatMap((comparison) => {
+    const groups = split(comparison);
+    if (!enough(groups)) return [];
+    const [a, b] = [mean(groups.below), mean(groups.above)];
+    const strength = welchT(groups.below, groups.above);
+    return Math.abs(a - b) < INSIGHT_RULES.minGap || strength < INSIGHT_RULES.minT ? [] : [{ comparison, groups, a, b, strength }];
+  });
+  if (!clear.length) return { status: "ready", days, insights: [] };
+
+  const luck = luckCheck(comparisons, calendar.length);
+  const found = clear
+    .filter(({ comparison, strength }) => luck(comparison, strength) <= INSIGHT_RULES.maxLuck)
+    .map(({ comparison: { factor, field, low, high, middle, edge }, groups, a, b, strength }): SymptomInsight => {
+      const when = factor === "sleep" ? "After" : "On";
+      return {
+        factor,
+        field,
+        text: `${when} ${low}, ${field} was ${versus(a)} the days around them. ${when} ${high} it was ${versus(b)} the days around them.`,
+        strength: Math.min(strength, 100),
+        groups: [
+          { label: `Under ${edge(middle)}`, average: a, days: groups.below.length },
+          { label: `${edge(middle)} or more`, average: b, days: groups.above.length },
+        ],
+      };
+    });
+  found.sort((x, y) => y.strength - x.strength);
   return { status: "ready", days, insights: found.slice(0, INSIGHT_RULES.maxShown) };
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import type { Analyses } from "@/lib/analysis/analyses";
+import { EVIDENCE, researchLink } from "@/lib/research/library";
 import { INSIGHT_RULES, symptomRows, type InsightInput, type InsightResult, type SymptomInsight, type SymptomRow } from "@/lib/symptomInsights";
 import { addDays } from "@/lib/trainingResponse";
 import { AfterTraining } from "./AfterTraining";
@@ -143,8 +144,8 @@ export function LinesUp({ result }: { result: InsightResult }) {
         ))}
       </ul>
       <p className={styles.note}>
-        From your last {INSIGHT_RULES.windowDays} days. This shows what happened together, not what caused it. A flare can change your symptoms, sleep and training all at once.{" "}
-        <Link href="/how-it-works">How it works</Link>
+        From your last {INSIGHT_RULES.windowDays} days, and checked against luck. This shows what happened together, not what caused it. A flare can change your symptoms, sleep and training all at once.{" "}
+        <Link href={researchLink(EVIDENCE.linesUp[0])}>The research behind this</Link>
       </p>
     </>
   );

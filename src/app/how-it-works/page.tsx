@@ -40,7 +40,7 @@ export default function HowItWorks() {
             { title: "Training by sport", body: "Running, cycling, swimming, yoga and strength minutes, with low-energy days marked." },
             { title: "Heart rate variability and resting heart rate", body: "Imported from Apple Health each day and compared with your usual range." },
             { title: "The days after training", body: "See how each symptom moves for three days after a bigger session, compared with lighter days that started out similar." },
-            { title: "What lines up", body: "After two weeks of check-ins, see how your symptoms move with sleep, HRV and resting heart rate." },
+            { title: "What lines up", body: "After four weeks of check-ins, see how your symptoms move with sleep, HRV and resting heart rate, checked against luck." },
             { title: "Custom check-ins", body: "Scores, yes/no, numbers and face scales, with a description for every score." },
             { title: "Gentle prompts", body: "When HRV, resting heart rate or sleep moves outside your usual range, your check-in asks how you’re feeling." },
             { title: "Journal and comparisons", body: "Look back at any day, and compare this week with the last." },
@@ -54,8 +54,8 @@ export default function HowItWorks() {
         <Link className={buttonStyles.primary} href="/demo">
           Explore a sample dashboard
         </Link>
-        <Link className={buttonStyles.secondary} href="/help">
-          Read the FAQ
+        <Link className={buttonStyles.secondary} href="/research">
+          See the research
         </Link>
       </CallToAction>
     </PublicPage>

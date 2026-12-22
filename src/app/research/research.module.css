@@ -1,0 +1,55 @@
+.entries {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  list-style: none;
+}
+
+.entry {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  scroll-margin-top: 96px;
+}
+
+.entry:target {
+  border-color: var(--accent);
+}
+
+.entry h3 {
+  max-width: 720px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.entry dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px 28px;
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.entry dt {
+  font-weight: 600;
+}
+
+.entry dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.entry a {
+  display: block;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.missing {
+  margin-top: 20px;
+  color: var(--muted);
+}

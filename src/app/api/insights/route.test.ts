@@ -29,7 +29,11 @@ it("returns the signed-in person's results, uncached", async () => {
     asOf: "2026-12-20",
     ...NO_ANALYSES,
     tracksCrashes: true,
-    needs: { checkInDays: 14, biggerDays: 6, sessionsPerGroup: 4 },
+    evidence: {
+      afterTraining: expect.arrayContaining([expect.objectContaining({ id: "delayed-symptoms", link: "/research#delayed-symptoms" })]),
+      linesUp: expect.arrayContaining([expect.objectContaining({ id: "morning-readings" })]),
+    },
+    needs: { checkInDays: 28, biggerDays: 6, sessionsPerGroup: 4 },
   });
   expect(readInput).toHaveBeenCalledWith("user-1");
 });
