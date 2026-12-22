@@ -1,0 +1,125 @@
+/**
+ * The data and privacy guide, linked from Settings > Data & privacy.
+ * Keep this in step with docs/guide/your-data-and-privacy.md.
+ */
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LegalDocument } from "@/components/site/LegalDocument";
+import { CONTACT_EMAIL } from "@/components/site/siteLinks";
+
+export const metadata: Metadata = { title: "Your data and privacy · Baseline+" };
+
+export default function PrivacyGuide() {
+  return (
+    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 21, 2026">
+      <p>
+        This guide explains in plain language what Baseline+ stores, how to download it and how to delete it. The formal
+        versions are our <Link href="/privacy">Privacy Policy</Link>, <Link href="/terms">Terms of Use</Link> and{" "}
+        <Link href="/security">Trust &amp; security</Link> principles. Questions go to{" "}
+        <a href={`mailto:${CONTACT_EMAIL}?subject=Privacy`}>{CONTACT_EMAIL}</a>.
+      </p>
+
+      <h2>What Baseline+ stores</h2>
+      <ul>
+        <li>
+          Your account: email address, password (stored securely, never in plain text), and a linked Google account if
+          you add one.
+        </li>
+        <li>
+          Your answers in <strong>Settings &gt; About you</strong>, if you gave any: birth year, conditions, fitness
+          goals, activities and how often you exercise. Conditions are used to suggest check-in questions.
+        </li>
+        <li>Daily totals: steps, move, rest, breathwork, and a readiness score if your data has one.</li>
+        <li>Activities that came with your data, such as runs or rides.</li>
+        <li>Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.</li>
+        <li>
+          If you connect Oura or Garmin, the access they gave Baseline+, encrypted. Disconnecting deletes it.
+        </li>
+        <li>
+          Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
+        </li>
+        <li>Your check-ins and your check-in setup.</li>
+        <li>
+          The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training.
+          They&apos;re worked out again when your records change, and <strong>Delete all data</strong> removes them.
+        </li>
+        <li>
+          If you turn on the daily reminder: its time, your time zone, and the notification address of each device you
+          turned it on for. The notification never mentions your health data.
+        </li>
+        <li>
+          Your invite: the email address you were invited with, when it was sent, and a short private note the owner may
+          have added (like &quot;from run club&quot;). Only the owner sees it. It stays on the invite list after you
+          delete your account, until the owner removes it.
+        </li>
+      </ul>
+      <p>
+        When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device.
+        Baseline+ reads it in your browser and only sends the daily summaries listed above.
+      </p>
+      <p>
+        Your records belong to your account only. Every page and download checks who you&apos;re signed in as, and nobody
+        else&apos;s data is mixed in with yours. The sample dashboard uses made-up data and is separate from every
+        account.
+      </p>
+      <p>
+        Baseline+ doesn&apos;t sell or share your data. There are no ads or analytics trackers in the app, and it
+        doesn&apos;t keep logs of your health numbers or notes.
+      </p>
+
+      <h2>Downloading your records</h2>
+      <p>
+        Go to <strong>Settings &gt; Data &amp; privacy</strong> and choose <strong>Download my records</strong>.
+        You&apos;ll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up,
+        what their scores and faces mean, and each field&apos;s unit), plus your About you answers and the patterns
+        Baseline+ worked out from your records, including days older than the dashboard shows. The Journal page has the same download at the bottom.
+      </p>
+      <p>The file contains your health data, so keep it somewhere private.</p>
+
+      <h2>Deleting data</h2>
+      <p>There are three levels, from smallest to biggest.</p>
+      <p>
+        <strong>One day.</strong> In the <strong>Journal</strong>, pick the day. You can remove its totals, or clear its
+        check-in, and each asks you to confirm.
+      </p>
+      <p>
+        <strong>All of your data.</strong> <strong>Settings &gt; Data &amp; privacy &gt; Delete all data</strong>{" "}
+        removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you
+        answers. It also disconnects Oura and Garmin, so the next sync doesn&apos;t bring the days back. Your account,
+        profile photo, sign-in and check-in setup stay, so you can start fresh right away. It&apos;s useful after a test
+        import that didn&apos;t go the way you wanted. You&apos;ll be asked to type DELETE first, and it can&apos;t be
+        undone, so download your records first if you want a copy.
+      </p>
+      <p>
+        <strong>Your whole account.</strong> At the bottom of <strong>Settings &gt; Account</strong>,{" "}
+        <strong>Delete my account</strong> removes your account, profile photo, sign-in methods, records and check-ins,
+        and signs you out everywhere. You&apos;ll need your current password and to type DELETE.
+      </p>
+      <p>
+        A few things deletion can&apos;t reach. Files you&apos;ve already downloaded are yours to delete. And if Google
+        sign-in was linked, you can also remove Baseline+&apos;s access from your Google account settings.
+      </p>
+
+      <h2>Backups</h2>
+      <p>
+        Baseline+ doesn&apos;t make its own copies of your data. The company that hosts the database (Neon) keeps a
+        restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up
+        to 6 hours, then it&apos;s gone for good.
+      </p>
+
+      <h2>Keeping your account safe</h2>
+      <ul>
+        <li>Use a password you don&apos;t use anywhere else, at least 12 characters long.</li>
+        <li>
+          Sign out on shared computers with <strong>Sign out</strong> at the bottom of the sidebar.
+        </li>
+        <li>
+          If you think someone else knows your password, change it in <strong>Settings &gt; Account</strong> and leave{" "}
+          <strong>Sign out my other devices</strong> ticked, or reset it from the log-in page. Either way every other
+          device is signed out. <strong>Sign out other devices</strong> on the same page does that without changing the
+          password.
+        </li>
+      </ul>
+    </LegalDocument>
+  );
+}

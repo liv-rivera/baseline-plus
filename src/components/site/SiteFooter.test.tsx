@@ -7,10 +7,11 @@ import Contact from "@/app/contact/page";
 import Help from "@/app/help/page";
 import HowItWorks from "@/app/how-it-works/page";
 import Privacy from "@/app/privacy/page";
+import PrivacyGuide from "@/app/privacy-guide/page";
 import Security from "@/app/security/page";
 import Terms from "@/app/terms/page";
 
-const pages = { About, Accessibility, Contact, Help, HowItWorks, Privacy, Security, Terms };
+const pages = { About, Accessibility, Contact, Help, HowItWorks, Privacy, PrivacyGuide, Security, Terms };
 
 it("full footer groups every site page under Product, Company, Support and Legal", () => {
   render(<SiteFooter />);
