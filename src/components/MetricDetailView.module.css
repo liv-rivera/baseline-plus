@@ -31,9 +31,10 @@
 .chartPanel {
   margin-top: 28px;
   padding: 22px 24px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .chartHeading,

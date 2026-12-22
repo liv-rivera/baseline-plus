@@ -79,7 +79,7 @@ export function CheckInForm({
     prompts.filter((p) => p.fieldId === fieldId && !dismissed.has(p.metric) && !answered.has(fieldId));
   const currentRevision = state.cleared ? "" : (state.revision ?? revision ?? "");
   return (
-    <form action={submit} className={styles.form} aria-label="Daily check-in">
+    <form action={submit} className={`${styles.form} ${styles.journal}`} aria-label="Daily check-in">
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="revision" value={currentRevision} />

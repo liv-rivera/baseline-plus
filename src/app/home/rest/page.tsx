@@ -1,6 +1,7 @@
 "use client";
 
 import { MetricDetailView } from "@/components/MetricDetailView";
+import { metricColors } from "@/components/shell/dashboardPages";
 import { sortMetrics } from "@/lib/metricCalculations";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 
@@ -19,6 +20,7 @@ export default function RestDetails() {
 
   return (
     <MetricDetailView
+      color={metricColors.rest}
       title="Rest"
       description="Daily rest and sleep time, broken down by period."
       unit="min"
