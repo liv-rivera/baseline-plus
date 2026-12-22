@@ -35,6 +35,7 @@ const migrationFiles = [
   "014_device_sync.sql",
   "015_imported_symptoms_and_workouts.sql",
   "016_check_in_reminder.sql",
+  "017_about_you.sql",
 ];
 
 const makeMetric = (
@@ -137,6 +138,36 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     // The check-in setup (which fields to ask) stays, like the account; the answers go.
     expect(leftovers.rows[0]).toEqual({ check_ins: 0, contributions: 0, answers: 0, fields: 3, account: 1 });
     expect(await readDailyMetrics(otherUser)).toHaveLength(1);
+  });
+
+  it("asks new accounts the sign-up questions once, and Delete all data clears the answers", async () => {
+    const { needsWelcome, readAboutYou, saveAboutYou, skipAboutYou } = await import("./aboutYouRepository");
+    const { NO_ANSWERS } = await import("./aboutYou");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const answers = {
+      birthYear: 1994,
+      conditions: ["pots", "migraine"],
+      otherConditions: "Fixture only",
+      goals: ["avoid-flares"],
+      activities: ["yoga"],
+      exerciseFrequency: "varies",
+    };
+    expect(await needsWelcome(userId)).toBe(true);
+    // An account that already has records isn't interrupted.
+    expect(await needsWelcome(legacyUser)).toBe(false);
+    expect(await readAboutYou(userId)).toEqual(NO_ANSWERS);
+
+    await skipAboutYou(userId);
+    expect(await needsWelcome(userId)).toBe(false);
+    await saveAboutYou(userId, answers);
+    // Skipping later never wipes saved answers.
+    await skipAboutYou(userId);
+    expect(await readAboutYou(userId)).toEqual(answers);
+    expect(await readAboutYou(legacyUser)).toEqual(NO_ANSWERS);
+
+    await deleteAllRecords(userId);
+    expect(await readAboutYou(userId)).toEqual(NO_ANSWERS);
+    expect(await needsWelcome(userId)).toBe(false);
   });
 
   it("saves Apple Health heart readings by day and replaces them on a new import", async () => {

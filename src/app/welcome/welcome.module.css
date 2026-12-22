@@ -1,0 +1,150 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  align-content: start;
+  gap: 28px;
+  padding: 28px 20px 56px;
+}
+
+.brand {
+  display: flex;
+  width: min(100%, 640px);
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto;
+  font-family: var(--font-serif);
+  font-size: 24px;
+}
+
+.mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 18px;
+}
+
+.main {
+  width: min(100%, 640px);
+  margin: 0 auto;
+}
+
+.form {
+  display: grid;
+  gap: 28px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.header h1 {
+  margin-top: 8px;
+  font-size: clamp(36px, 6vw, 46px);
+}
+
+.header h1:focus {
+  outline: none;
+}
+
+.intro {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.checkIn:not([hidden]) {
+  display: grid;
+  gap: 28px;
+}
+
+.checkIn fieldset {
+  display: grid;
+  gap: 10px;
+  border: 0;
+}
+
+.checkIn legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.note {
+  margin-top: -6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.option strong,
+.option small {
+  display: block;
+}
+
+.option strong {
+  font-weight: 600;
+}
+
+.option small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.problem {
+  padding: 10px 14px;
+  border-radius: var(--radius-small);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.privacy {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    gap: 18px;
+    padding: 18px 14px 40px;
+  }
+
+  .form {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+}
