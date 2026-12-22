@@ -85,7 +85,8 @@ export default function PrivacyGuide() {
       <p>
         <strong>All of your data.</strong> <strong>Settings &gt; Data &amp; privacy &gt; Delete all data</strong>{" "}
         removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you
-        answers. It also disconnects Oura and Garmin, so the next sync doesn&apos;t bring the days back. Your account,
+        answers. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn&apos;t
+        bring the days back. Your account,
         profile photo, sign-in and check-in setup stay, so you can start fresh right away. It&apos;s useful after a test
         import that didn&apos;t go the way you wanted. You&apos;ll be asked to type DELETE first, and it can&apos;t be
         undone, so download your records first if you want a copy.

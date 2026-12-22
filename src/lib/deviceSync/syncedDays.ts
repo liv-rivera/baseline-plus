@@ -24,7 +24,7 @@ type SavedDay = Record<Column, number | null> & { id: string; date: string; manu
 export async function saveSyncedDays(
   client: PoolClient,
   userId: string,
-  provider: SyncProvider,
+  provider: SyncProvider | "apple_health",
   days: ImportedDay[],
 ): Promise<number> {
   if (!days.length) return 0;

@@ -8,12 +8,13 @@ import { Card } from '@/components/card';
 import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { HealthSettingsCard } from '@/features/health/health-card';
 import { authClient } from '@/lib/auth';
 import { API_URL, webUrl } from '@/lib/config';
 
 const links = [
   { label: 'Full dashboard', path: '/home' },
-  { label: 'Import Apple Health', path: '/home/import' },
+  { label: 'Import health data', path: '/home/import' },
   { label: 'Settings', path: '/home/settings' },
   { label: 'Help', path: '/help' },
   { label: 'Privacy', path: '/privacy' },
@@ -45,6 +46,8 @@ export default function MoreScreen() {
           />
         </View>
       </Card>
+
+      <HealthSettingsCard />
 
       <AppText variant="small" tone="muted">
         These open the website, where you log in once more.

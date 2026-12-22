@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
 import { getDatabasePool } from "./database";
 import type { ImportedSymptom, ImportedWorkout } from "@/types/metrics";
 
@@ -19,9 +20,13 @@ export async function saveImportedSymptoms(owner: string, symptoms: ImportedSymp
   return rowCount ?? 0;
 }
 
-export async function saveImportedWorkouts(owner: string, workouts: ImportedWorkout[]) {
+export async function saveImportedWorkouts(
+  owner: string,
+  workouts: ImportedWorkout[],
+  db: Pick<PoolClient, "query"> = getDatabasePool(),
+) {
   if (!workouts.length) return 0;
-  const { rowCount } = await getDatabasePool().query(
+  const { rowCount } = await db.query(
     `INSERT INTO activities (id, user_id, activity_type, started_at, local_date, duration_seconds, import_source)
      SELECT id, $1, name, started_at, local_date, minutes * 60, 'apple_health'
        FROM unnest($2::uuid[], $3::text[], $4::timestamptz[], $5::date[], $6::integer[])

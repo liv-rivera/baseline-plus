@@ -1843,6 +1843,47 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     const connection = async () =>
       (await pool.query("SELECT * FROM provider_connections WHERE user_id=$1", [userId])).rows[0];
 
+    it("saves what the phone reads from Apple Health, until it's disconnected", async () => {
+      const { connectAppleHealth, disconnectAppleHealth, saveAppleHealth } = await import("./deviceSync/appleHealth");
+      const { deleteAllRecords } = await import("./deleteAllData");
+      const { insertDailyMetrics, readDailyMetrics } = await import("./metricsRepository");
+      const day = (date: string, steps: number, restMinutes: number | null = null) =>
+        ({ date, steps, moveCalories: null, restMinutes, breatheMinutes: null });
+      const run = { date: "2026-12-10", startedAt: "2026-12-10T17:00:00.000Z", name: "Run", minutes: 30 };
+      const batch = {
+        days: [day("2026-12-09", 9999, 430), day("2026-12-10", 2000)],
+        vitals: [{ date: "2026-12-10", hrv: 48, restingHeartRate: 57 }],
+        workouts: [run],
+      };
+      const activities = { activities: [], stepActivities: [], restPeriods: [], breathworkSessions: [] };
+      await insertDailyMetrics(userId, [makeMetric("2026-12-09", { ...activities, source: "garmin", steps: 5000, restMinutes: null })]);
+
+      expect(await saveAppleHealth(userId, batch)).toBeNull();
+      await connectAppleHealth(userId);
+      await connectAppleHealth(userId);
+      expect(await saveAppleHealth(userId, batch)).toEqual({ changedDays: 2 });
+      expect(await saveAppleHealth(userId, { ...batch, days: [day("2026-12-10", 7000, 420)], workouts: [{ ...run, minutes: 31 }] })).toEqual({ changedDays: 1 });
+      expect(await readDailyMetrics(userId)).toMatchObject([
+        { date: "2026-12-09", source: "garmin", steps: 5000, restMinutes: 430 },
+        { date: "2026-12-10", source: "apple_health", steps: 7000, restMinutes: 420 },
+      ]);
+      const count = async (sql: string) => (await pool.query(sql, [userId])).rows[0];
+      expect(await count("SELECT count(*)::int AS n, max(duration_seconds)::int AS seconds FROM activities WHERE user_id=$1")).toEqual({ n: 1, seconds: 1860 });
+      expect(await count("SELECT count(*)::int AS n FROM daily_metric_aggregates WHERE user_id=$1")).toEqual({ n: 2 });
+      expect((await connection()).last_successful_sync_at).not.toBeNull();
+
+      // Deleting everything on the website also stops the phone from sending it all back.
+      await deleteAllRecords(userId);
+      expect(await saveAppleHealth(userId, batch)).toBeNull();
+      expect(await readDailyMetrics(userId)).toEqual([]);
+
+      await connectAppleHealth(userId);
+      await saveAppleHealth(userId, batch);
+      await disconnectAppleHealth(userId);
+      expect(await saveAppleHealth(userId, batch)).toBeNull();
+      expect(await readDailyMetrics(userId)).toHaveLength(2);
+    });
+
     it("keeps today's numbers current without touching other sources or corrected days", async () => {
       const { insertDailyMetrics } = await import("./metricsRepository");
       const { changeDay } = await import("./journal");

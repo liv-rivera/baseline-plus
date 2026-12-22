@@ -5,6 +5,7 @@
   "dependencies": {
     "@better-auth/expo": "^1.7.31",
     "@expo-google-fonts/instrument-serif": "^0.4.1",
+    "@kingstinct/react-native-healthkit": "^16.2.0",
     "better-auth": "^1.7.31",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
@@ -25,6 +26,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
+    "react-native-nitro-modules": "^0.37.2",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
@@ -41,8 +43,10 @@
   },
   "scripts": {
     "start": "expo start",
-    "ios": "expo run:ios",
-    "ios:device": "expo run:ios --device",
+    "ios": "expo prebuild -p ios && expo run:ios",
+    "ios:device": "expo prebuild -p ios && expo run:ios --device",
+    "ios:health": "BASELINE_HEALTH=1 npm run ios",
+    "ios:health:device": "BASELINE_HEALTH=1 npm run ios:device",
     "android": "expo run:android",
     "web": "expo start --web",
     "lint": "expo lint",

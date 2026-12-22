@@ -1,6 +1,6 @@
-# Check-in and today API
+# Phone app API
 
-These routes are for the phone app and the dashboard's quick check-in. They return JSON and use the same sign-in as the website: the app sends the Better Auth session cookie, and every route only reads or changes the signed-in person's own records. The web journal still saves through its server actions, and both paths go through the same code in `src/lib/checkIns.ts`, so the rules are identical.
+These routes are for the phone app, and the check-in ones also serve the dashboard's quick check-in. They return JSON and use the same sign-in as the website: the app sends the Better Auth session cookie, and every route only reads or changes the signed-in person's own records. The web journal still saves through its server actions, and both paths go through the same code in `src/lib/checkIns.ts`, so the rules are identical.
 
 Every response is marked `Cache-Control: private, no-store`. Errors come back as `{ "error": "message" }`, with a message that's fine to show to the person.
 
@@ -8,7 +8,8 @@ Every response is marked `Cache-Control: private, no-store`. Errors come back as
 | --- | --- |
 | 401 | Not signed in, or the session expired |
 | 400 | Bad date or body, or an answer that fails validation (the message names the field) |
-| 409 | The day changed since it was read, or a field changed since the form was loaded. Read again and retry |
+| 409 | The day changed since it was read, or a field changed since the form was loaded: read again and retry. From `/api/apple-health`, the sync is off |
+| 413 | More than 1 MB sent at once |
 | 415 | A write that wasn't sent as `application/json` |
 | 503 | The database couldn't be reached |
 
@@ -94,6 +95,28 @@ The summary for the app's today screen. Send the phone's local date; without it 
 - Each vital is `null` when there's no reading for the day. `status` compares it with the middle 80% of the 28 days before (`low` to `high`), and is `unknown` with fewer than 14 days to compare against. Sleep is in minutes, from Apple Health, Garmin or Oura. HRV is SDNN (Apple Health) or RMSSD (Garmin, Oura), whichever has more days in the window.
 - Only records up to `date` count, so asking about an earlier day shows what that day looked like then.
 
+## PUT and DELETE /api/apple-health
+
+PUT turns Apple Health sync on for the account, and DELETE turns it off. Days already saved stay. "Delete all data" on the website turns it off too.
+
+## POST /api/apple-health
+
+Saves what the app read from Apple Health on the phone. All three lists are required and can be empty.
+
+```json
+{
+  "days": [{ "date": "2026-12-19", "steps": 8123, "moveCalories": 410, "restMinutes": 445, "breatheMinutes": null }],
+  "vitals": [{ "date": "2026-12-19", "hrv": 48.2, "restingHeartRate": 61, "highHeartRateAlerts": 1 }],
+  "workouts": [{ "date": "2026-12-19", "startedAt": "2026-12-19T17:00:00.000Z", "name": "Run", "minutes": 42 }]
+}
+```
+
+- Send `null` for a total Apple Health didn't have. Leave `highHeartRateAlerts` out when there were none.
+- At most 400 days, each once. Everything is saved together or not at all.
+- Sending a day again updates the numbers an earlier sync wrote. Totals from another source, days corrected by hand and deleted days are left alone. Another source's heart readings are kept as well.
+- A workout with the same start and name replaces the saved one, so days also imported from an export file don't double up.
+- The answer is `{ "changedDays": 2 }`, or 409 when sync isn't on. The app then stops until the person connects again.
+
 ## GET /api/insights
 
 What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and always covers the 90 days up to the newest check-in.
@@ -128,4 +151,4 @@ What the server found in the person's own records: the same results as the dashb
 
 ## Why the writes are safe from other websites
 
-The writes use PUT and DELETE with a JSON body. A browser won't send either to another site without a CORS preflight, and these routes never approve one, so a page elsewhere can't use someone's cookie to change their check-ins. The session cookie is also `SameSite=Lax`.
+The writes use PUT, DELETE, or POST with a JSON body. A browser won't send any of them to another site without a CORS preflight, and these routes never approve one, so a page elsewhere can't use someone's cookie to change their check-ins. The session cookie is also `SameSite=Lax`.
