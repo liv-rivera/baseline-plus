@@ -24,7 +24,10 @@ beforeEach(() => {
   });
   vi.stubGlobal("fetch", fetchMock);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
 
 it("asks the first three tappable questions and keeps the rest under More", async () => {
   render(<QuickCheckIn />);
@@ -54,4 +57,39 @@ it("points to the journal when the questions can't load", async () => {
   fetchMock.mockImplementation(async () => json({}, 503));
   render(<QuickCheckIn />);
   expect(await screen.findByRole("alert")).toHaveTextContent("Could not load your questions.");
+});
+
+it("hides for the rest of the day and can be brought back", async () => {
+  const first = render(<QuickCheckIn />);
+  await userEvent.click(await screen.findByRole("button", { name: "Hide for today" }));
+  expect(screen.queryByRole("heading", { name: "How was today?" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Show today’s check-in" })).toHaveFocus();
+  first.unmount();
+
+  render(<QuickCheckIn />);
+  expect(screen.queryByRole("heading", { name: "How was today?" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Show today’s check-in" }));
+  expect(screen.getByRole("heading", { name: "How was today?" })).toBeInTheDocument();
+  expect(await screen.findByRole("radiogroup", { name: "Energy" })).toBeInTheDocument();
+  expect(localStorage).toHaveLength(0);
+});
+
+it("is back the day after it was hidden", async () => {
+  localStorage.setItem("quick-check-in-hidden", "2026-01-01");
+  render(<QuickCheckIn />);
+  expect(await screen.findByRole("heading", { name: "How was today?" })).toBeInTheDocument();
+});
+
+it("comes back if an answer tapped just before hiding didn't save", async () => {
+  let fail = () => {};
+  const load = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation((url: string, init?: RequestInit) =>
+    init?.method === "PUT" ? new Promise((resolve) => (fail = () => resolve(json({}, 500)))) : load(url, init),
+  );
+  render(<QuickCheckIn />);
+  const energy = await screen.findByRole("radiogroup", { name: "Energy" });
+  await userEvent.click(within(energy).getByRole("radio", { name: "4: Strong" }));
+  await userEvent.click(screen.getByRole("button", { name: "Hide for today" }));
+  fail();
+  expect(await screen.findByRole("button", { name: "Try again" })).toBeVisible();
 });
