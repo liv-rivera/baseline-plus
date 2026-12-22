@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -8,6 +8,8 @@ import { Card } from '@/components/card';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { ConnectHealthCard } from '@/features/health/health-card';
+import { useHealth } from '@/features/health/health-provider';
 import { todayHeadline } from '@/features/today/headline';
 import { ScoreRing } from '@/features/today/score-ring';
 import { useToday } from '@/features/today/use-today';
@@ -21,11 +23,21 @@ export default function TodayScreen() {
   const date = useLocalDay();
   const { summary, error, load } = useToday(date);
   const [refreshing, setRefreshing] = useState(false);
+  const { sync, state: health } = useHealth();
   const refresh = async () => {
     setRefreshing(true);
+    await sync?.sync({ force: true });
     await load();
     setRefreshing(false);
   };
+  // New numbers from Apple Health show up as soon as they're saved.
+  const lastSyncedAt = health?.lastSyncedAt ?? null;
+  const shownSync = useRef(lastSyncedAt);
+  useEffect(() => {
+    if (lastSyncedAt === shownSync.current) return;
+    shownSync.current = lastSyncedAt;
+    void load();
+  }, [lastSyncedAt, load]);
 
   return (
     <Screen
@@ -43,6 +55,7 @@ export default function TodayScreen() {
           ) : null}
           <Hero summary={summary} />
           <CheckInCard summary={summary} />
+          <ConnectHealthCard />
           <VitalsCard vitals={summary.vitals} />
           <Totals metrics={summary.metrics} />
         </>
