@@ -17,6 +17,7 @@ export const RECORD_TABLES = [
   "recovery_scores",
   "activities",
   "provider_records",
+  "imported_symptoms",
   "check_in_answers",
   "daily_check_ins",
   "daily_metrics", // metric_contributions go with it (ON DELETE CASCADE)

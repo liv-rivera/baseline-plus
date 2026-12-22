@@ -48,6 +48,11 @@
   grid-template-columns: repeat(2, minmax(0, 120px));
 }
 
+.form .ten {
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+}
+
 .form .scale button,
 .form .yesNo button,
 .form .tags button,
@@ -93,6 +98,11 @@
 }
 
 .form .faces button:hover,
+.form .ten button {
+  padding: 0;
+  font-size: 15px;
+}
+
 .form .scale button:hover,
 .form .yesNo button:hover,
 .form .tags button:hover,

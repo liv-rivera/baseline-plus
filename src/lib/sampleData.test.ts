@@ -42,7 +42,7 @@ describe("sample data", () => {
     const pots = findPreset("pots")!.fields.map((f) => [f.label, f.kind]);
     const checkIns = rows.flatMap((row, i) => (row.checkIn ? [{ i, symptoms: row.checkIn.symptoms ?? [] }] : []));
     expect(checkIns.length).toBeGreaterThan(20);
-    for (const { symptoms } of checkIns) expect(symptoms.map((s) => [s.label, s.kind])).toEqual(pots);
+    for (const { symptoms } of checkIns) expect(symptoms.filter((s) => s.label !== "Session effort").map((s) => [s.label, s.kind])).toEqual(pots);
     const salt = (flare: boolean) =>
       checkIns.filter(({ i }) => isSampleFlareDay(i) === flare).map(({ symptoms }) => symptoms.find((s) => s.label === "Salt")!.value as number);
     expect(Math.max(...salt(true))).toBeLessThan(3);

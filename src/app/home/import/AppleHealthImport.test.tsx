@@ -88,14 +88,38 @@ it("fills in heart readings for days that are already saved", async () => {
   vi.stubGlobal("fetch", fetchMock);
   const { user } = setup(["2026-11-02"]);
   await chooseFile(user);
-  expect(await screen.findByText(/HRV or resting heart rate for 1 day\./)).toBeInTheDocument();
+  expect(await screen.findByText(/Heart readings for 1 day\./)).toBeInTheDocument();
   await user.click(await screen.findByText("Add heart readings"));
 
-  expect(await screen.findByRole("status")).toHaveTextContent("Saved HRV and resting heart rate for 1 day.");
+  expect(await screen.findByRole("status")).toHaveTextContent("Saved heart readings for 1 day.");
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const [url, init] = fetchMock.mock.calls[0];
   expect(url).toBe("/api/vitals");
   expect(JSON.parse(init.body)).toEqual([{ date: "2026-11-02", hrv: 44.5, restingHeartRate: 57 }]);
+});
+
+it("adds workouts and symptoms even when every day is already saved", async () => {
+  const workouts = [{ date: "2026-11-02", startedAt: "2026-11-02T17:00:00.000Z", name: "Run", minutes: 32 }];
+  const symptoms = [
+    { date: "2026-11-02", symptom: "Dizziness", severity: 3 },
+    { date: "2026-11-03", symptom: "Dizziness", severity: null },
+  ];
+  reader.read.mockResolvedValueOnce({ days: [day("2026-11-02")], vitals: [], symptoms, workouts, recordsUsed: 4 });
+  const fetchMock = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    return new Response(JSON.stringify({ symptoms: body.symptoms?.length ?? 0, workouts: body.workouts?.length ?? 0 }), { status: 201 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const { user, onImported } = setup(["2026-11-02"]);
+  await chooseFile(user);
+  expect(await screen.findByText("1 workout. Symptoms from the Health app: Dizziness.")).toBeVisible();
+  await user.click(screen.getByText("Add new details"));
+  expect(await screen.findByText(/Saved 1 workout and 2 symptom entries\./)).toBeVisible();
+  expect(fetchMock.mock.calls.map(([url, init]) => [url, JSON.parse(String(init.body))])).toEqual([
+    ["/api/imported-details", { symptoms }],
+    ["/api/imported-details", { workouts }],
+  ]);
+  expect(onImported).toHaveBeenCalled();
 });
 
 it("shows the reader's explanation when the file isn't an export", async () => {

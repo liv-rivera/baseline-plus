@@ -38,6 +38,8 @@ npm run db:migrate:auth-rate-limits
 npm run db:migrate:profile-photos
 npm run db:migrate:import-sources
 npm run db:migrate:device-sync
+npm run db:migrate:apple-health-details
+npm run db:migrate:check-in-reminder
 npm run db:migrate:about-you
 npm run db:seed
 ```
@@ -134,6 +136,12 @@ The welcome page supports email and password sign-up and log-in, plus Google whe
 
 Settings is split into pages under `/home/settings`: **Account** (name, email, password, Google, closing the account), **Plan & billing** (free during the beta), **Daily check-in**, **Connected devices** (Oura and Garmin sync), **Data & privacy** (download and delete), and **Beta invites**, which only the owner sees. Migration `004_auth.sql` preserves existing user IDs and data, but existing users do not automatically gain credentials or verified status.
 
+## Daily reminder
+
+People can turn on one check-in reminder a day in Settings > Daily check-in. It's a web push notification, so it needs no app store or paid service. iPhones only allow it once the site is on the Home Screen (iOS 16.4 or later), which is what `src/app/manifest.ts` and `public/sw.js` are for.
+
+It stays hidden until `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set. Create the pair once with `npx web-push generate-vapid-keys`, use the same pair for good (new keys disconnect every phone), and set `CRON_SECRET` too. `vercel.json` calls `/api/cron/check-in-reminders` once in each hour of the day, as 24 separate daily jobs, because Vercel Hobby only runs a job once a day. Hobby also picks the minute, so a reminder set for 8 PM arrives some time between 8 and 9. Each run reminds the people whose local hour it is and who haven't checked in yet.
+
 ## CSV import
 
 The Import data page accepts CSV files with the following columns. The last column is optional:
@@ -177,7 +185,11 @@ Every record carries its own UTC offset, and its day is the local date in that o
 
 - **HRV** is the mean of the day's `HeartRateVariabilitySDNN` readings in ms, and **resting heart rate** the mean of `RestingHeartRate` in bpm, each from one device picked the same way as steps. Readings outside 1–300 ms or 20–250 bpm are dropped as glitches. They're sent to `POST /api/vitals` and stored in `daily_metric_aggregates` (`hrv_sdnn`, `resting_heart_rate`). A day can have heart readings without any totals, and importing again replaces a day's readings, so a newer export fills them in for days already saved. The check-in prompts compare them with the 28 days before.
 
-Workouts, heart rate samples and everything else in the export are ignored for now.
+- **Symptoms** (`HKCategoryTypeIdentifierDizziness` and the rest of Apple's symptom types) keep the day's worst severity: Not Present 1, Mild 2, Moderate 3, Severe 5, or null when none was given. They go to `imported_symptoms` (migration 015), apart from check-in answers, and the dashboard merges the two with the person's own answer winning.
+- **High heart rate alerts** are the day's `HighHeartRateEvent` count, stored as `high_heart_rate_alerts` in `daily_metric_aggregates`.
+- **Workouts** go to `activities` with `import_source = 'apple_health'`. Overlapping copies from two apps are kept once, the Watch's first. The dashboard's charts add them to days that have no sport session yet, and daily totals never change.
+
+Symptoms and workouts are sent to `POST /api/imported-details`. Single heart rate samples and everything else in the export are ignored for now.
 
 Some days won't have all four totals, for example steps but no sleep data. Migration 007 lets a total be blank for that reason. A blank total means nothing was recorded, and 0 still means a recorded zero. Blank totals are left out of averages, trends and comparisons rather than counted as 0. CSV rows still need all four totals.
 

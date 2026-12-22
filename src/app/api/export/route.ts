@@ -23,6 +23,11 @@ export async function GET(request: Request) {
       FROM check_in_fields WHERE user_id=$1) f),'[]') AS check_in_fields,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'metric',metric_key,'value',value,'unit',unit,'computed_at',computed_at)
       ORDER BY local_date,metric_key) FROM daily_metric_aggregates WHERE user_id=$1),'[]') AS daily_readings,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'symptom',symptom,'severity',severity,'source',source)
+      ORDER BY local_date,symptom) FROM imported_symptoms WHERE user_id=$1),'[]') AS imported_symptoms,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'started_at',started_at,'name',activity_type,
+      'duration_minutes',round(duration_seconds/60.0),'source',import_source) ORDER BY started_at)
+      FROM activities WHERE user_id=$1 AND import_source IS NOT NULL),'[]') AS workouts,
     (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
       'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
       FROM about_you WHERE user_id=$1) AS about_you`,
@@ -42,7 +47,8 @@ export async function GET(request: Request) {
           check_in_answers:
             "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz)",
           daily_readings:
-            "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import",
+            "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import; high_heart_rate_alerts is a count",
+          imported_symptoms: "severity 1 (none) to 5 (severe), or null when it was logged without one",
         },
         date_convention: "Source local calendar date (YYYY-MM-DD)",
         ...rows[0],

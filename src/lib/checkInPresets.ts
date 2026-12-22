@@ -1,4 +1,4 @@
-import { SALT_FACE_LABELS, type CheckInFieldKind, type PromptMetric } from "./checkInValues.ts";
+import { OUT_OF_TEN, SALT_FACE_LABELS, type CheckInFieldKind, type PromptMetric } from "./checkInValues.ts";
 
 // Starter sets of check-in fields (T259, more conditions in T299). Each preset is plain data,
 // so another condition can be added here without touching the database code. A preset only
@@ -173,6 +173,12 @@ export const CHECK_IN_PRESETS: CheckInPreset[] = [
       { label: "Low mood", kind: "score" },
       headache,
     ],
+  },
+  {
+    id: "session-effort",
+    name: "Session effort",
+    description: "How hard training felt, from 0 to 10. Goes with any other set.",
+    fields: [{ label: "Session effort", kind: "number", unit: OUT_OF_TEN }],
   },
   {
     id: "everyday",

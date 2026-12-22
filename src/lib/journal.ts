@@ -125,11 +125,12 @@ export async function changeDay(owner: string, form: FormData) {
     : "The record changed or includes individual activities. Reload before editing.";
 }
 
-export async function recentCheckIns(owner: string) {
+/** Newest first. The dashboard asks for a year, the journal for its latest 30. */
+export async function recentCheckIns(owner: string, limit = 30) {
   const result = await getDatabasePool().query<{ date: string; check_in: DayCheckIn }>(
     `SELECT local_date::text AS date, ${CHECK_IN_JSON} AS check_in
-       FROM daily_check_ins c WHERE user_id=$1 ORDER BY local_date DESC LIMIT 30`,
-    [owner],
+       FROM daily_check_ins c WHERE user_id=$1 ORDER BY local_date DESC LIMIT $2`,
+    [owner, limit],
   );
   return result.rows.map((row) => ({ date: row.date, checkIn: row.check_in }));
 }

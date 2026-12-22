@@ -19,15 +19,15 @@ const checkIns: string[] = [];
 const answers: string[] = [];
 let contributionId = 0;
 
-// The demo account starts with the POTS starter set after Energy and Soreness.
+// The demo account starts with the POTS and Session effort starter sets after Energy and Soreness.
 const pots = findPreset("pots")!;
-const potsFields = pots.fields.map((field, i) => ({ ...field, id: uuid("0005", i + 1) }));
+const demoFields = [pots, findPreset("session-effort")!].flatMap((preset) => preset.fields.map((field) => ({ ...field, preset: preset.id }))).map((field, i) => ({ ...field, id: uuid("0005", i + 1) }));
 const textArray = (items: string[]) => `ARRAY[${items.map(quote).join(", ")}]`;
-const fieldRows = potsFields.map((field, i) => {
+const fieldRows = demoFields.map((field, i) => {
   const labels =
     field.kind === "score" ? (field.scoreLabels ?? SYMPTOM_SCORE_LABELS) : field.kind === "faces" ? field.scoreLabels! : null;
   const metrics = field.promptMetrics?.length ? `${textArray(field.promptMetrics)}::text[]` : "'{}'";
-  return `    (${field.id}, ${quote(demoUserId)}, ${quote(field.label)}, '${field.kind}', ${labels ? textArray(labels) : "NULL"}, ${field.unit ? quote(field.unit) : "NULL"}, ${metrics}, ${i + 2}, 'pots')`;
+  return `    (${field.id}, ${quote(demoUserId)}, ${quote(field.label)}, '${field.kind}', ${labels ? textArray(labels) : "NULL"}, ${field.unit ? quote(field.unit) : "NULL"}, ${metrics}, ${i + 2}, '${field.preset}')`;
 });
 
 rows.forEach((row, index) => {
@@ -42,8 +42,8 @@ rows.forEach((row, index) => {
   if (row.checkIn) {
     checkIns.push(`    (${quote(demoUserId)}, ${day(index)}, ${row.checkIn.energy ?? "NULL"}, ${row.checkIn.soreness ?? "NULL"})`);
     for (const symptom of row.checkIn.symptoms ?? []) {
-      const field = potsFields.find((f) => f.label === symptom.label && f.kind === symptom.kind);
-      if (!field) throw new Error(`Sample answer ${symptom.label} has no POTS field`);
+      const field = demoFields.find((f) => f.label === symptom.label && f.kind === symptom.kind);
+      if (!field) throw new Error(`Sample answer ${symptom.label} has no demo field`);
       const score = symptom.kind === "score" || symptom.kind === "faces" ? symptom.value : "NULL";
       const yesNo = symptom.kind === "yes_no" ? symptom.value : "NULL";
       const number = symptom.kind === "number" ? symptom.value : "NULL";
@@ -80,7 +80,7 @@ INSERT INTO daily_check_ins (user_id, local_date, energy, soreness)
 VALUES
 ${checkIns.join(",\n")};
 
--- ${pots.name}, so the demo shows symptom tracking next to training.
+-- ${pots.name} and session effort, so the demo shows symptom tracking next to training.
 INSERT INTO check_in_fields (id, user_id, label, kind, score_labels, unit, prompt_metrics, position, preset)
 VALUES
 ${fieldRows.join(",\n")};
@@ -93,4 +93,4 @@ COMMIT;
 `;
 
 writeFileSync(new URL("../database/seed.sql", import.meta.url), sql);
-console.info(`Wrote database/seed.sql: ${rows.length} days, ${contributionId} contributions, ${checkIns.length} check-ins, ${answers.length} POTS answers.`);
+console.info(`Wrote database/seed.sql: ${rows.length} days, ${contributionId} contributions, ${checkIns.length} check-ins, ${answers.length} answers.`);

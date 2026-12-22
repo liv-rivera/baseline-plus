@@ -33,6 +33,8 @@ const migrationFiles = [
   "012_profile_photos.sql",
   "013_garmin_strava_oura_sources.sql",
   "014_device_sync.sql",
+  "015_imported_symptoms_and_workouts.sql",
+  "016_check_in_reminder.sql",
   "017_about_you.sql",
 ];
 
@@ -194,6 +196,79 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     const { deleteAllRecords } = await import("./deleteAllData");
     await deleteAllRecords(userId);
     expect((await read(userId)).rows).toEqual([]);
+  });
+
+  it("saves imported symptoms, workouts and alerts once, apart from what the person entered", async () => {
+    const { saveImportedSymptoms, saveImportedWorkouts, readImportedDetails, readImportedSymptoms } = await import("./importedDetails");
+    const { readVitals, saveVitals } = await import("./vitalsRepository");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const today = new Date().toISOString().slice(0, 10);
+    const workout = { date: today, startedAt: `${today}T07:00:00.000Z`, name: "Run", minutes: 32 };
+    const vitals = { date: today, hrv: null, restingHeartRate: null };
+
+    for (const severity of [2, 5]) {
+      await saveImportedSymptoms(userId, [
+        { date: today, symptom: "Dizziness", severity },
+        { date: today, symptom: "Fatigue", severity: null },
+      ]);
+      await saveImportedWorkouts(userId, [{ ...workout, minutes: 30 + severity }]);
+      await saveVitals(userId, [{ ...vitals, highHeartRateAlerts: severity }], "apple_health");
+    }
+    expect(await readImportedDetails(userId)).toEqual({
+      symptoms: [
+        { date: today, symptom: "Dizziness", severity: 5 },
+        { date: today, symptom: "Fatigue", severity: null },
+      ],
+      workouts: [{ ...workout, minutes: 35 }],
+    });
+    expect(await readImportedSymptoms(userId, today)).toEqual([
+      { symptom: "Dizziness", severity: 5 },
+      { symptom: "Fatigue", severity: null },
+    ]);
+    expect(await readVitals(userId)).toMatchObject([{ date: today, highHeartRateAlerts: 5 }]);
+    expect(await readImportedDetails(legacyUser)).toEqual({ symptoms: [], workouts: [] });
+
+    await deleteAllRecords(userId);
+    expect(await readImportedDetails(userId)).toEqual({ symptoms: [], workouts: [] });
+    expect(await readVitals(userId)).toEqual([]);
+  });
+
+  it("reminds once a day at the person's own hour, and not after a check-in", async () => {
+    const push = await import("./reminders/push");
+    const send = vi.spyOn(push, "sendPush").mockResolvedValue("sent");
+    const { getReminderHour, removeReminder, saveReminder, sendDueReminders } = await import("./reminders/reminders");
+    const phone = { endpoint: `https://web.push.apple.com/${userId}`, keys: { p256dh: "p".repeat(87), auth: "a".repeat(22) } };
+    const nothing = { sent: 0, expired: 0, failed: 0 };
+    // 8 PM on 20 November in Honolulu is 6 AM on the 21st in UTC.
+    const at = (day: number, utcHour: number) => new Date(Date.UTC(2026, 10, day, utcHour, 25));
+    try {
+      expect(await saveReminder(userId, phone, 20, "Mars/Olympus")).toBe(false);
+      expect(await getReminderHour(userId)).toBeNull();
+      expect(await saveReminder(userId, phone, 20, "Pacific/Honolulu")).toBe(true);
+      expect(await getReminderHour(userId)).toBe(20);
+
+      expect(await sendDueReminders(at(21, 5))).toEqual(nothing);
+      expect(await sendDueReminders(at(21, 6))).toEqual({ ...nothing, sent: 1 });
+      expect(send).toHaveBeenLastCalledWith(phone, expect.objectContaining({ title: "How was today?" }));
+      expect(await sendDueReminders(at(21, 6))).toEqual(nothing);
+      expect(await sendDueReminders(at(21, 7))).toEqual(nothing);
+      // The next day's 8 PM run never came, so the 9 PM one covers it.
+      expect(await sendDueReminders(at(22, 7))).toEqual({ ...nothing, sent: 1 });
+      await pool.query("INSERT INTO daily_check_ins (user_id, local_date, energy) VALUES ($1, '2026-11-22', 3)", [userId]);
+      expect(await sendDueReminders(at(23, 6))).toEqual(nothing);
+
+      send.mockResolvedValueOnce("gone");
+      expect(await sendDueReminders(at(24, 6))).toEqual({ ...nothing, expired: 1 });
+      expect((await pool.query("SELECT 1 FROM push_subscriptions WHERE user_id = $1", [userId])).rowCount).toBe(0);
+
+      await saveReminder(userId, phone, 20, "Pacific/Honolulu");
+      await removeReminder(legacyUser, phone.endpoint);
+      expect(await getReminderHour(userId)).toBe(20);
+      await removeReminder(userId, phone.endpoint);
+      expect(await getReminderHour(userId)).toBeNull();
+    } finally {
+      send.mockRestore();
+    }
   });
 
   it("keeps check-ins independent and rejects stale, conflicting and unconfirmed changes", async () => {
@@ -1345,6 +1420,26 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         resting_heart_rate: [{ date: "2026-11-19", value: 58 }],
         sleep_duration: [{ date: day, value: 410 }],
       });
+    });
+
+    it("gives the dashboard check-ins from days without totals, and one kind of HRV", async () => {
+      const { listCheckInFields, saveCheckIn } = await import("./checkIns");
+      const { recentCheckIns } = await import("./journal");
+      const { readVitals, saveVitals } = await import("./vitalsRepository");
+      const { readDailyMetrics } = await import("./metricsRepository");
+      const energy = (await listCheckInFields(userId)).find((f) => f.systemKey === "energy")!;
+      const day = (back: number) => new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
+      await saveCheckIn(userId, day(1), { [energy.id]: 2 });
+      await saveCheckIn(userId, day(2), { [energy.id]: 4 });
+      expect(await readDailyMetrics(userId)).toEqual([]);
+      expect((await recentCheckIns(userId, 365)).map((c) => [c.date, c.checkIn.energy])).toEqual([[day(1), 2], [day(2), 4]]);
+
+      await saveVitals(userId, [day(1), day(2)].map((date) => ({ date, hrv: 50, restingHeartRate: 60 })));
+      await saveVitals(userId, [{ date: day(3), hrv: 90, restingHeartRate: null }], "garmin");
+      expect(await readVitals(userId)).toEqual([
+        { date: day(2), hrv: 50, restingHeartRate: 60 },
+        { date: day(1), hrv: 50, restingHeartRate: 60 },
+      ]);
     });
 
     it("adds the POTS starter set once, skipping fields the owner already has", async () => {

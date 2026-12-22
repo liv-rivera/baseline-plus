@@ -22,6 +22,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Baseline",
   description: "Better metrics. Better performance.",
+  appleWebApp: { title: "Baseline+" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

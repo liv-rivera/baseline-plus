@@ -37,6 +37,10 @@ export function YourData() {
             </li>
             <li>Daily HRV and resting heart rate from Apple Health, Garmin or Oura.</li>
             <li>
+              High heart rate alerts, workouts and logged symptoms from Apple
+              Health.
+            </li>
+            <li>
               If you connect Oura or Garmin, the access they gave Baseline+,
               encrypted. Disconnecting deletes it.
             </li>
@@ -47,7 +51,7 @@ export function YourData() {
           </ul>
           <p>
             An Apple Health export file stays on your device. Baseline+ reads it
-            in your browser and only sends the daily totals.
+            in your browser and only sends the daily summaries listed above.
           </p>
           <h3>The download</h3>
           <p>

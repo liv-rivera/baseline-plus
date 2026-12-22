@@ -174,7 +174,7 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
     page.getByRole("link", { name: "Baseline+", exact: true }),
   ).toBeFocused();
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/");
-  await expect(page.getByRole("heading", { name: "Training" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Training", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(
     await page.evaluate(

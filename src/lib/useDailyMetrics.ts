@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { SYNCED_EVENT } from "@/lib/deviceSync/syncOnOpen";
-import type { Averages, DailyMetrics } from "@/types/metrics";
+import type { Averages, DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 
 type MetricsResponse = {
   metrics: DailyMetrics[];
   averages: Averages;
+  checkIns: DatedCheckIn[];
+  vitals: DayVitals[];
+  workouts: ImportedWorkout[];
 };
 
 const emptyAverages: Averages = {
@@ -19,6 +22,9 @@ const emptyAverages: Averages = {
 export function useDailyMetrics() {
   const [metrics, setMetrics] = useState<DailyMetrics[]>([]);
   const [averages, setAverages] = useState<Averages>(emptyAverages);
+  const [checkIns, setCheckIns] = useState<DatedCheckIn[]>([]);
+  const [vitals, setVitals] = useState<DayVitals[]>([]);
+  const [workouts, setWorkouts] = useState<ImportedWorkout[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -40,6 +46,9 @@ export function useDailyMetrics() {
         setError(null);
         setMetrics(data.metrics);
         setAverages(data.averages);
+        setCheckIns(data.checkIns ?? []);
+        setVitals(data.vitals ?? []);
+        setWorkouts(data.workouts ?? []);
       } catch (loadError) {
         if (loadError instanceof Error && loadError.name === "AbortError") {
           return;
@@ -67,6 +76,9 @@ export function useDailyMetrics() {
   return {
     metrics,
     averages,
+    checkIns,
+    vitals,
+    workouts,
     loading,
     error,
     refreshQuietly,
