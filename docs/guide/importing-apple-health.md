@@ -43,7 +43,15 @@ It also brings in two heart readings for each day, which the check-in uses to as
 - **HRV.** The average of the day's heart rate variability readings (SDNN, in ms) from one device, the Watch when there is one.
 - **Resting heart rate.** The day's resting heart rate in bpm, from the same kind of device.
 
-Unlike the totals, heart readings are filled in for days you already have, so importing a newer export adds them to days you imported before. Workouts and everything else in the export are skipped for now. Apple Health also doesn't have a readiness score, so imported days won't show one.
+Three more things feed the **Symptoms and training** panel and the training chart:
+
+- **Symptoms.** Anything you log in the Health app, such as Dizziness, Fatigue or Nausea. Apple's Mild, Moderate and Severe become 2, 3 and 5 on the check-in's scale, using the worst entry of the day. A symptom logged without a severity is kept as "yes", with no number. If you also answered that symptom in Baseline+, your own answer is the one shown.
+- **High heart rate alerts.** How many your Watch gave you that day, if you have those notifications turned on. They're shown as a count, never as a symptom.
+- **Workouts.** The type, start time and length. If two apps saved the same session, it's counted once. Workout calories aren't added to Move, which already includes them.
+
+Your Watch can't tell that you're dizzy or tired, so those still need you to log them, in Health or in Baseline+.
+
+Unlike the totals, all of these and the heart readings are filled in for days you already have, so importing a newer export adds them to days you imported before. Everything else in the export is skipped for now. Apple Health also doesn't have a readiness score, so imported days won't show one.
 
 ## Missing totals
 

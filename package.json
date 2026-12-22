@@ -32,6 +32,8 @@
     "db:migrate:profile-photos": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/012_profile_photos.sql",
     "db:migrate:import-sources": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/013_garmin_strava_oura_sources.sql",
     "db:migrate:device-sync": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/014_device_sync.sql",
+    "db:migrate:apple-health-details": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/015_imported_symptoms_and_workouts.sql",
+    "db:migrate:check-in-reminder": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/016_check_in_reminder.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",
@@ -53,7 +55,8 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "recharts": "^3.10.1",
-    "resend": "^6.30.0"
+    "resend": "^6.30.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.0",
@@ -69,6 +72,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
