@@ -4,7 +4,7 @@ Numbers from your watch only tell part of the story. The check-in is where you r
 
 ## Filling it in
 
-The quickest way is the **How was today?** card at the top of the dashboard. Tap an answer and it's saved, with no button to press. The first three questions show straight away and the rest are under **More questions**. To change which three come first, move them up in **Settings > Daily check-in**. The card is always for today, even if your last import was days ago.
+The quickest way is the **How was today?** card at the top of the dashboard. Tap an answer and it's saved, with no button to press. The first three questions show straight away and the rest are under **More questions**. To change which three come first, move them up in **Settings > Daily check-in**. The card is always for today, even if your last import was days ago. Not in the mood? **Hide for today** puts it away until tomorrow on that device, and **Show today's check-in** brings it back sooner.
 
 For notes, tags or an earlier day, open **Journal**. It starts on today with the check-in at the top, and you can pick another date.
 
