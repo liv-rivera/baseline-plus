@@ -40,6 +40,7 @@ npm run db:migrate:import-sources
 npm run db:migrate:device-sync
 npm run db:migrate:apple-health-details
 npm run db:migrate:check-in-reminder
+npm run db:migrate:about-you
 npm run db:seed
 ```
 

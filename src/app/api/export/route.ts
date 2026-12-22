@@ -27,7 +27,10 @@ export async function GET(request: Request) {
       ORDER BY local_date,symptom) FROM imported_symptoms WHERE user_id=$1),'[]') AS imported_symptoms,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'started_at',started_at,'name',activity_type,
       'duration_minutes',round(duration_seconds/60.0),'source',import_source) ORDER BY started_at)
-      FROM activities WHERE user_id=$1 AND import_source IS NOT NULL),'[]') AS workouts`,
+      FROM activities WHERE user_id=$1 AND import_source IS NOT NULL),'[]') AS workouts,
+    (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
+      'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
+      FROM about_you WHERE user_id=$1) AS about_you`,
       [session.user.id],
     );
     return Response.json(

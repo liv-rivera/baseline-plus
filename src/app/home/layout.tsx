@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { needsWelcome } from "@/lib/aboutYouRepository";
 import { SyncOnOpen } from "@/components/shell/SyncOnOpen";
 import { AppShell } from "@/components/shell/AppShell";
 
@@ -11,6 +12,7 @@ export default async function AuthenticatedHomeLayout({ children }: { children: 
   if (!session) {
     redirect("/");
   }
+  if (await needsWelcome(session.user.id)) redirect("/welcome");
 
   return (
     <AppShell>

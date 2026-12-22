@@ -28,6 +28,10 @@ export function YourData() {
               text) and a linked Google account if you add one.
             </li>
             <li>
+              Your answers in About you, if you gave any: birth year,
+              conditions, fitness goals, activities and how often you exercise.
+            </li>
+            <li>
               Daily totals: steps, move, rest, breathwork and a readiness score
               if your data has one, plus the activities that came with them.
             </li>
@@ -53,7 +57,7 @@ export function YourData() {
           <p>
             Download my records gives you one JSON file with every saved day,
             activity, reading and check-in, including days older than the
-            dashboard shows. It also lists your check-in fields, what their
+            dashboard shows, and your About you answers. It also lists your check-in fields, what their
             scores mean and their units, so the file makes sense on its own. It
             holds your health data, so keep it somewhere private.
           </p>
@@ -65,8 +69,8 @@ export function YourData() {
             </li>
             <li>
               <strong>Delete all data:</strong> removes every saved day,
-              activity, import, reading and check-in, and disconnects your
-              devices so they don&apos;t bring days back. Your account, sign-in
+              activity, import, reading and check-in, clears your About you
+              answers, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
               and check-in setup stay.
             </li>
             <li>

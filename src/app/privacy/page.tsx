@@ -33,6 +33,11 @@ const sections = [
             secure hash.
           </li>
           <li>
+            <strong>Profile information:</strong> if you choose to answer our sign-up questions, your year of birth,
+            health conditions, fitness goals, the activities you do and how often you exercise. Every question is
+            optional, and you can change or clear your answers at any time.
+          </li>
+          <li>
             <strong>Health and fitness information:</strong> data you import or enter, including daily totals (such as
             steps, active energy, rest and breathwork), activities (such as runs or rides), readiness scores, heart rate
             variability, resting heart rate, high heart rate alerts, and symptoms you logged in Apple Health.
@@ -94,7 +99,8 @@ const sections = [
       <>
         <p>We use the information described above only to:</p>
         <ul>
-          <li>provide, operate and maintain the Service, including your dashboard, journal and check-in prompts;</li>
+          <li>provide, operate and maintain the Service, including your dashboard, journal and check-in prompts, and to
+            suggest check-in questions that fit the conditions you tell us about;</li>
           <li>create and secure your account and authenticate you when you sign in;</li>
           <li>send service emails, such as invitations, email verification and password resets;</li>
           <li>respond to your requests and support inquiries; and</li>
@@ -173,6 +179,10 @@ const sections = [
           </li>
           <li>
             <strong>Correct or delete</strong> individual days from the Journal.
+          </li>
+          <li>
+            <strong>Change or clear</strong> your answers to the sign-up questions from{" "}
+            <strong>Settings &gt; About you</strong>.
           </li>
           <li>
             <strong>Delete all your data</strong> from <strong>Settings &gt; Delete all data</strong>, keeping your

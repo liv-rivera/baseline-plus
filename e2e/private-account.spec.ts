@@ -61,6 +61,15 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   await expect(page.getByRole("status")).toContainText("verification link");
   expect((await page.request.get("/api/metrics")).status()).toBe(401);
   await page.goto((await actionLink("Verify your Baseline+ account")).href);
+  // New accounts are asked a few optional questions first.
+  await expect(page).toHaveURL(origin + "/welcome");
+  await page.getByLabel("What year were you born?").fill("1994");
+  await page.getByRole("checkbox", { name: "Asthma and breathing" }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("checkbox", { name: "Build fitness steadily" }).check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("checkbox", { name: /Asthma and breathing/ })).toBeChecked();
+  await page.getByRole("button", { name: "Finish" }).click();
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();
