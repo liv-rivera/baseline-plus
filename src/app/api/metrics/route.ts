@@ -12,7 +12,8 @@ import {
 } from "@/lib/metricsRepository";
 import { recentCheckIns } from "@/lib/journal";
 import { readImportedDetails } from "@/lib/importedDetails";
-import { mergeSymptoms } from "@/lib/mergeImported";
+import { readAnalyses } from "@/lib/analysis/analysisResults";
+import { mergeSymptoms, mergeWorkouts } from "@/lib/mergeImported";
 import { readVitals } from "@/lib/vitalsRepository";
 import { EXPORT_SOURCES, type DailyMetrics, type ExportSource } from "@/types/metrics";
 
@@ -177,12 +178,14 @@ export async function GET(request: Request) {
       readVitals(userId),
       readImportedDetails(userId),
     ]);
+    const days = mergeSymptoms(checkIns, imported.symptoms);
     return NextResponse.json({
       metrics,
       averages,
-      checkIns: mergeSymptoms(checkIns, imported.symptoms),
+      checkIns: days,
       vitals,
       workouts: imported.workouts,
+      analyses: await readAnalyses(userId, { metrics: mergeWorkouts(metrics, imported.workouts), checkIns: days, vitals }),
     });
   } catch (error) {
     if (error instanceof DatabaseConfigurationError) {

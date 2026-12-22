@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { INSIGHT_RULES, symptomInsights, symptomRows, type InsightInput, type SymptomInsight, type SymptomRow } from "@/lib/symptomInsights";
+import type { Analyses } from "@/lib/analysis/analyses";
+import { INSIGHT_RULES, symptomRows, type InsightInput, type InsightResult, type SymptomInsight, type SymptomRow } from "@/lib/symptomInsights";
 import { addDays } from "@/lib/trainingResponse";
 import { AfterTraining } from "./AfterTraining";
 import dashboard from "./Dashboard.module.css";
@@ -11,8 +12,10 @@ import styles from "./SymptomPanel.module.css";
 const shortDate = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
+type Records = Omit<InsightInput, "metrics">;
+
 /** Symptoms day by day, what they do after training, then where they line up with sleep and heart readings. */
-export function SymptomPanel({ metrics, checkIns, vitals, end, days, demo = false }: InsightInput & { end: string; days: number; demo?: boolean }) {
+export function SymptomPanel({ analyses, checkIns, vitals, end, days, demo = false }: Records & { analyses: Analyses; end: string; days: number; demo?: boolean }) {
   return (
     <section className={dashboard.panel} aria-labelledby="symptoms-title">
       <div className={styles.heading}>
@@ -21,15 +24,15 @@ export function SymptomPanel({ metrics, checkIns, vitals, end, days, demo = fals
       </div>
       <SymptomDays checkIns={checkIns} vitals={vitals} end={end} days={days} demo={demo} />
       <h3 className={styles.subheading}>After training</h3>
-      <AfterTraining metrics={metrics} checkIns={checkIns} limit={3} demo={demo} />
+      <AfterTraining response={analyses.afterTraining} checkIns={checkIns} limit={3} demo={demo} />
       <h3 className={styles.subheading}>What lines up</h3>
-      <LinesUp metrics={metrics} checkIns={checkIns} vitals={vitals} />
+      <LinesUp result={analyses.linesUp} />
     </section>
   );
 }
 
 /** One row per symptom, one square per day. */
-export function SymptomDays({ checkIns, vitals, end, days, demo = false }: Omit<InsightInput, "metrics"> & { end: string; days: number; demo?: boolean }) {
+export function SymptomDays({ checkIns, vitals, end, days, demo = false }: Records & { end: string; days: number; demo?: boolean }) {
   const rows = useMemo(() => symptomRows(checkIns, end, days), [checkIns, end, days]);
   const alerts = useMemo(() => {
     const byDate = new Map(vitals.map((v) => [v.date, v.highHeartRateAlerts ?? 0]));
@@ -119,8 +122,7 @@ function AlertStrip({ alerts, end }: { alerts: number[]; end: string }) {
   );
 }
 
-export function LinesUp({ metrics, checkIns, vitals }: InsightInput) {
-  const result = useMemo(() => symptomInsights({ metrics, checkIns, vitals }), [metrics, checkIns, vitals]);
+export function LinesUp({ result }: { result: InsightResult }) {
   if (result.status === "collecting")
     return (
       <p className={dashboard.subtle}>

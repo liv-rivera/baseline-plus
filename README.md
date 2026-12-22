@@ -41,6 +41,7 @@ npm run db:migrate:device-sync
 npm run db:migrate:apple-health-details
 npm run db:migrate:check-in-reminder
 npm run db:migrate:about-you
+npm run db:migrate:analysis-results
 npm run db:seed
 ```
 
@@ -124,7 +125,9 @@ The workflow needs three repository secrets: `STAGING_DATABASE_URL` (the staging
 
 The provider foundation adds `provider_connections` for consent/scopes and encrypted-token fields, `provider_records` for external identity and normalization status, `activities` and `activity_sources` for cross-provider workout reconciliation, typed `metric_observations`, `daily_metric_aggregates`, and algorithm-versioned `recovery_scores`. `provider_sync_cursors` and `provider_sync_jobs` support backfill and incremental work; `provider_webhook_events` stores only event identifiers/status, not raw webhook payloads. Provider records can carry retention deadlines so provider-specific purge policies can be enforced.
 
-Oura and Garmin sync use `provider_connections` for the connection and its encrypted access (see [Connected devices](#connected-devices)). The other tables are foundation only: webhook handlers, workers, device companions, and the new aggregate/score pipeline are not implemented yet. Strava is intentionally not connected: its API policy caps storage at seven days and appears to prohibit the cross-source analytics Baseline+ needs. Obtain written provider clarification and legal approval before implementing any Strava-derived storage or scoring.
+Oura and Garmin sync use `provider_connections` for the connection and its encrypted access (see [Connected devices](#connected-devices)). The other tables are foundation only: webhook handlers, workers, device companions, and the recovery score pipeline are not implemented yet. Strava is intentionally not connected: its API policy caps storage at seven days and appears to prohibit the cross-source analytics Baseline+ needs. Obtain written provider clarification and legal approval before implementing any Strava-derived storage or scoring.
+
+`analysis_results` keeps the latest result of each analysis in `src/lib/analysis/`, with the method version and a fingerprint of the records behind it. The server reuses a saved result only while both still match, so editing or deleting a record always leads to a new answer. The dashboard gets the results from `/api/metrics` and the phone app from `/api/insights`.
 
 Before building more connectors, use the authenticated server session as the sole source of user identity. Store provider tokens only encrypted at rest, never return credentials to the client, request minimal scopes, verify webhook signatures, enqueue event processing, and implement disconnect, provider revocation, user deletion, retention purges, and periodic reconciliation.
 

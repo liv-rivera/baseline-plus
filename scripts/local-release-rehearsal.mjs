@@ -151,6 +151,7 @@ try {
   );
   await ready();
   assert.equal((await request("/api/metrics")).status, 401);
+  assert.equal((await request("/api/insights")).status, 401);
   assert.equal((await request("/home")).status, 307);
   const blockedEmail = randomUUID() + "@example.test",
     blockedPassword = randomUUID();
@@ -302,6 +303,13 @@ try {
       body: JSON.stringify({ answers: { [energy.id]: fixture.steps / 10 } }),
     });
     assert.equal(saved.status, 201);
+    // Saving a check-in works out the analyses once the response has gone out, and saves them.
+    const results = async () =>
+      (await db.query("SELECT analysis FROM analysis_results WHERE user_id=$1 ORDER BY analysis", [fixture.id])).rows;
+    for (let i = 0; i < 50 && !(await results()).length; i++) await new Promise((done) => setTimeout(done, 100));
+    assert.deepEqual((await results()).map((row) => row.analysis), ["afterTraining", "linesUp"]);
+    const insights = await (await api("/api/insights")).json();
+    assert.deepEqual([insights.asOf, insights.linesUp], ["2026-11-01", { status: "collecting", days: 1 }]);
     const { revision } = await saved.json();
     const savedDay = await (await api("/api/check-ins/2026-11-01")).json();
     assert.equal(savedDay.checkIn.revision, revision);
