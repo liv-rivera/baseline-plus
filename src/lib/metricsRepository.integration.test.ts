@@ -1740,6 +1740,32 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       return days;
     };
 
+    it("tells the phone how check-ins are adding up", async () => {
+      const { readCheckInProgress } = await import("./checkInProgress");
+      const today = "2026-12-21";
+      expect(await readCheckInProgress(userId, today)).toMatchObject({ checkIns: 0, note: null, patterns: { status: "collecting", days: 0, needsDays: 28, dateCounts: false, readingDays: 0, found: [] } });
+
+      const { listCheckInFields, saveCheckIn } = await import("./checkIns");
+      const fields = await listCheckInFields(userId);
+      const energy = fields.find((f) => f.systemKey === "energy")!.id;
+      const notes = fields.find((f) => f.systemKey === "notes")!.id;
+      expect((await saveCheckIn(userId, today, { [notes]: { tags: ["travel"], note: "" } })).ok).toBe(true);
+      expect((await saveCheckIn(userId, "2026-12-20", { [energy]: 3 })).ok).toBe(true);
+      // A note alone is a check-in, but there's no score to compare.
+      expect(await readCheckInProgress(userId, today)).toMatchObject({ checkIns: 2, note: { kind: "count" }, patterns: { days: 1, dateCounts: false } });
+      expect(await readCheckInProgress(userId, "2026-12-20")).toMatchObject({ checkIns: 2, note: { kind: "count" }, patterns: { dateCounts: true } });
+      expect((await readCheckInProgress(userId, "2026-12-19")).note).toBeNull();
+    });
+
+    it("has enough to look for patterns after six weeks", async () => {
+      const days = await fill();
+      const { readCheckInProgress } = await import("./checkInProgress");
+      const { patterns, note } = await readCheckInProgress(userId, days[days.length - 1].date);
+      expect(patterns.status).toBe("ready");
+      expect(patterns.readingDays).toBeGreaterThanOrEqual(patterns.needsReadingDays);
+      expect(note).not.toBeNull();
+    });
+
     it("saves the same answer the calculation gives, and reuses it until a record changes", async () => {
       const days = await fill();
       const { current, readAnalysisInput } = await records();

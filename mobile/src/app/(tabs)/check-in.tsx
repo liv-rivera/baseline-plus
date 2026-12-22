@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { Questions } from '@/features/check-in/questions';
 import type { SaveStatus } from '@/features/check-in/saver';
 import { useCheckIn } from '@/features/check-in/use-check-in';
+import { PatternsCard } from '@/features/progress/patterns-card';
+import { useProgress } from '@/features/progress/use-progress';
 import { addDays, dayName, longDay } from '@/lib/dates';
+import type { CheckInProgress } from '@/lib/types';
 import { useLocalDay } from '@/lib/use-local-day';
+
+/** Quick taps in a row ask for the payoff once. */
+const SETTLE_MS = 1000;
 
 export default function CheckInScreen() {
   const today = useLocalDay();
@@ -22,6 +29,12 @@ export default function CheckInScreen() {
 
 function Day({ date, today, onMove }: { date: string; today: string; onMove: (days: number) => void }) {
   const { loaded, error, status, load } = useCheckIn(date);
+  const { progress, load: loadProgress } = useProgress(date);
+  useEffect(() => {
+    if (status.state !== 'saved') return;
+    const timer = setTimeout(() => void loadProgress(), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [status, loadProgress]);
   // Leaving the day would drop an answer that couldn't be saved.
   const stuck = status.state === 'error';
   return (
@@ -44,11 +57,30 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
         <>
           <Status state={status.state} />
           <Questions key={loaded.version} {...loaded} />
+          {progress ? <Payoff progress={progress} isToday={date === today} /> : null}
         </>
       ) : (
         <Loading error={error} onRetry={load} />
       )}
     </Screen>
+  );
+}
+
+/** What the check-in gives back, at the end of the questions so nothing moves while answering. */
+function Payoff({ progress, isToday }: { progress: CheckInProgress; isToday: boolean }) {
+  const { note, checkIns } = progress;
+  return (
+    <>
+      {note ? (
+        <Card tone="soft" accessibilityLiveRegion="polite">
+          <AppText variant="heading">
+            {/* The line compares with the days before, which reads oddly when filling in an old day. */}
+            {isToday ? note.text : `Added. That's ${checkIns} ${checkIns === 1 ? 'check-in' : 'check-ins'} so far.`}
+          </AppText>
+        </Card>
+      ) : null}
+      <PatternsCard progress={progress} />
+    </>
   );
 }
 

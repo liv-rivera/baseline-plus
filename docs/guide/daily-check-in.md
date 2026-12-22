@@ -24,6 +24,12 @@ In the journal, press **Save check-in** when you're done. You can come back and 
 
 If you have the journal open in two tabs, Baseline+ won't let an older tab overwrite something you saved in the newer one. Reload and try again.
 
+## What you get back in the phone app
+
+After you check in on the phone, a line under the questions tells you something about your own answers, like "Energy has been steadier over the past 7 days than the week before." On a hard day it just says thanks. The same line shows on the Today tab.
+
+Below it is how many more check-ins you need before Baseline+ can look for patterns, which takes 28 days with at least one 1 to 5 answer, out of the last 90. They don't have to be in a row, and there's no streak to lose. Patterns compare how you feel with your sleep, HRV and resting heart rate, so you need some of those readings too. When one shows up, it gets a card of its own. It's fine if none does: that means nothing clearly stood out.
+
 ## Questions from your metrics
 
 When you check in on today or yesterday, a short question can appear above a field if your HRV, resting heart rate or last night's sleep was outside your usual range, higher or lower. For example: "HRV is lower than usual (38 ms, usual 45 to 62). Is your energy lower than usual today?"
