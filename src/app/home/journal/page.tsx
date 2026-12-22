@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getRequestSession } from "@/lib/auth-session";
 import { readDay, recentCheckIns, validDay } from "@/lib/journal";
 import { checkInLine } from "@/lib/dashboardStats";
+import { readImportedSymptoms } from "@/lib/importedDetails";
 import { listCheckInFields, readCheckIn, recentCheckInTags } from "@/lib/checkIns";
 import { buildPrompts, isPromptDate } from "@/lib/checkInPrompts";
 import { readPromptHistory } from "@/lib/promptHistory";
@@ -25,13 +26,14 @@ export default async function Journal({
     ? await readDay(session.user.id, date)
     : { metric: undefined, activities: [] };
   const recent = await recentCheckIns(session.user.id);
-  const [fields, saved, tags] = selected
+  const [fields, saved, tags, imported] = selected
     ? await Promise.all([
         listCheckInFields(session.user.id),
         readCheckIn(session.user.id, date),
         recentCheckInTags(session.user.id),
+        readImportedSymptoms(session.user.id, date),
       ])
-    : [[], null, []];
+    : [[], null, [], []];
   // Questions only make sense while the day is fresh, so older days never get them.
   const prompts =
     selected && isPromptDate(date, new Date())
@@ -49,6 +51,13 @@ export default async function Journal({
             Every field is optional. Leave anything you didn&apos;t notice empty.{" "}
             <Link href="/home/settings/check-in#check-in-fields">Change fields</Link>
           </p>
+          {imported.length > 0 && (
+            <p>
+              From Apple Health:{" "}
+              {imported.map((s) => (s.severity === null ? s.symptom : `${s.symptom} ${s.severity} of 5`)).join(" · ")}. Your
+              own answers below come first when both have the same symptom.
+            </p>
+          )}
           <CheckInForm
             key={date + "check-in"}
             date={date}

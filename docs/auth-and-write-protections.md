@@ -30,8 +30,10 @@ Every write takes the account from the session, never from the request:
 | --- | --- | --- |
 | CSV and Apple Health import | `POST /api/metrics` | session user; a mismatched `X-Baseline-Preview-Owner` returns 409 |
 | HRV and resting heart rate | `POST /api/vitals` | session user; same preview check |
+| Imported symptoms and workouts | `POST /api/imported-details` | session user; same preview check; JSON only; cross-site requests refused |
 | Journal day | `saveDay` action | session user must equal the form's `owner` |
 | Check-in | `submitCheckIn` action | same; fields are loaded for that user only |
+| Daily reminder | `turnOnReminder`, `turnOffReminder` actions | same; only known push services are accepted as addresses |
 | Check-in settings | `manageCheckIn` action | same; every query filters on `user_id` |
 | Delete all data | `deleteAllData` action | same; also needs "DELETE" typed |
 | Beta invites | `manageInvite` action | verified owner email only |

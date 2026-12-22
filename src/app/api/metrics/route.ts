@@ -10,6 +10,10 @@ import {
   readDailyMetrics,
   readMetricAverages,
 } from "@/lib/metricsRepository";
+import { recentCheckIns } from "@/lib/journal";
+import { readImportedDetails } from "@/lib/importedDetails";
+import { mergeSymptoms } from "@/lib/mergeImported";
+import { readVitals } from "@/lib/vitalsRepository";
 import { EXPORT_SOURCES, type DailyMetrics, type ExportSource } from "@/types/metrics";
 
 const isExportSource = (value: unknown): value is ExportSource => EXPORT_SOURCES.includes(value as ExportSource);
@@ -165,11 +169,21 @@ export async function GET(request: Request) {
     }
 
     const userId = session.user.id;
-    const [metrics, averages] = await Promise.all([
+    const [metrics, averages, checkIns, vitals, imported] = await Promise.all([
       readDailyMetrics(userId),
       readMetricAverages(userId),
+      // Every check-in, including days that have no imported totals.
+      recentCheckIns(userId, 365),
+      readVitals(userId),
+      readImportedDetails(userId),
     ]);
-    return NextResponse.json({ metrics, averages });
+    return NextResponse.json({
+      metrics,
+      averages,
+      checkIns: mergeSymptoms(checkIns, imported.symptoms),
+      vitals,
+      workouts: imported.workouts,
+    });
   } catch (error) {
     if (error instanceof DatabaseConfigurationError) {
       return databaseUnavailableResponse();

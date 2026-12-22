@@ -1,4 +1,4 @@
-import type { CheckInSymptom, DailyMetrics, DayCheckIn } from "@/types/metrics";
+import type { CheckInSymptom, DailyMetrics, DatedCheckIn, DayCheckIn } from "@/types/metrics";
 import { FACES } from "./checkInValues";
 
 export type MetricKey = "steps" | "moveCalories" | "restMinutes" | "breatheMinutes" | "readinessScore";
@@ -135,9 +135,13 @@ export function checkInLine(checkIn: DayCheckIn | undefined, { scoresOnly = fals
   return parts.length ? parts.join(" · ") : null;
 }
 
-/** Each calendar day in the window with its sport sessions, readiness and whether energy was checked in as low. */
-export function trainingDays(rows: DailyMetrics[], latest: DailyMetrics, days: number): TrainingDay[] {
+/**
+ * Each calendar day in the window with its sport sessions, readiness and whether energy was
+ * checked in as low. `checkIns` adds the ones on days without any daily totals.
+ */
+export function trainingDays(rows: DailyMetrics[], latest: { date: string }, days: number, checkIns: DatedCheckIn[] = []): TrainingDay[] {
   const byDate = new Map(rows.map((row) => [row.date, row]));
+  const checkInByDate = new Map(checkIns.map((c) => [c.date, c.checkIn]));
   const end = new Date(`${latest.date}T12:00:00Z`);
   return Array.from({ length: days }, (_, i) => {
     const day = new Date(end);
@@ -148,13 +152,14 @@ export function trainingDays(rows: DailyMetrics[], latest: DailyMetrics, days: n
       const sport = sportOf(activity.name);
       return sport ? [{ sport, name: activity.name, minutes: activity.durationMinutes }] : [];
     });
-    const energy = row?.checkIn?.energy ?? null;
+    const checkIn = checkInByDate.get(date) ?? row?.checkIn;
+    const energy = checkIn?.energy ?? null;
     return {
       date,
       sessions,
       readiness: row?.readinessScore ?? null,
       lowEnergy: energy !== null && energy <= 2,
-      checkIn: checkInLine(row?.checkIn),
+      checkIn: checkInLine(checkIn),
     };
   });
 }

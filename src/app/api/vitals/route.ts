@@ -24,13 +24,20 @@ function parse(payload: unknown): DayVitals[] | string {
   const days: DayVitals[] = [];
   for (const item of payload) {
     if (typeof item !== "object" || item === null || Array.isArray(item)) return "Each day must be an object.";
-    const { date, hrv, restingHeartRate } = item as Record<string, unknown>;
+    const { date, hrv, restingHeartRate, highHeartRateAlerts } = item as Record<string, unknown>;
     if (!realDate(date)) return "Dates must be real calendar dates in YYYY-MM-DD format.";
     if (dates.has(date)) return `The import contains more than one entry for ${date}.`;
     dates.add(date);
     if (!reading(hrv, 1, 300)) return "HRV must be between 1 and 300 ms.";
     if (!reading(restingHeartRate, 20, 250)) return "Resting heart rate must be between 20 and 250 bpm.";
-    days.push({ date, hrv: hrv as number | null, restingHeartRate: restingHeartRate as number | null });
+    if (highHeartRateAlerts !== undefined && !(Number.isInteger(highHeartRateAlerts) && Number(highHeartRateAlerts) >= 1 && Number(highHeartRateAlerts) <= 1440))
+      return "High heart rate alerts must be a whole number from 1 to 1440.";
+    days.push({
+      date,
+      hrv: hrv as number | null,
+      restingHeartRate: restingHeartRate as number | null,
+      ...(highHeartRateAlerts !== undefined && { highHeartRateAlerts: highHeartRateAlerts as number }),
+    });
   }
   return days;
 }
