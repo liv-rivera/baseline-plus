@@ -66,6 +66,9 @@ Each device is turned on or off separately, and they share one time. If you move
 - **Migraine and headache:** Headache, Nausea, Light or sound sensitivity, Migraine attack, Relief meds taken, Period today.
 - **Arthritis and autoimmune:** Joint pain, Morning stiffness (minutes), Swollen joints, Rash or skin flare, Flare today, Meds taken.
 - **Gut conditions:** Stomach pain, Bloating, Urgency, Toilet trips, Flare today, Meds taken.
+- **Multiple sclerosis:** Numbness or tingling, Balance trouble, Stiffness, Bladder urgency, Brain fog, Heat made it worse, Flare today.
+- **Mast cell reactions:** Flushing, Hives or itching, Stomach upset, Dizziness, Reaction today, Antihistamine taken.
+- **Thyroid:** Feeling cold, Feeling hot or sweaty, Racing heart, Brain fog, Meds taken.
 - **Asthma and breathing:** Breathlessness, Cough or wheeze, Reliever puffs, Preventer taken.
 - **Type 1 diabetes:** Time in range (%), Lows, Carbs before exercise (g), Low during exercise, Insulin changed for exercise. It uses time in range and a count of lows, so it works whether your meter shows mg/dL or mmol/L.
 - **Period and cycle:** Period today, Cramps, Bloating, Low mood, Headache.

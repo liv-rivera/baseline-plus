@@ -27,7 +27,7 @@ it("offers each starter set with only the fields the owner doesn't have yet", ()
     field("Notes", 3, { kind: "notes", systemKey: "notes" }),
   ];
   render(<CheckInSettings owner="u1" time="evening" fluidUnit="L" fields={fields} />);
-  expect(screen.getByText("Starter sets (12)")).toBeInTheDocument();
+  expect(screen.getByText("Starter sets (15)")).toBeInTheDocument();
   const fibro = screen.getByRole("button", { name: "Add Fibromyalgia starter set" }).closest("form")!;
   expect(within(fibro).getByText("Adds Widespread pain, Stiffness, Restful sleep, Meds taken.")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Add Everyday training starter set" })).toBeInTheDocument();
@@ -38,6 +38,6 @@ it("hides a set once every one of its fields is on the form", () => {
   render(
     <CheckInSettings owner="u1" time="evening" fluidUnit="L" fields={labels.map((label, i) => field(label, i))} />,
   );
-  expect(screen.getByText("Starter sets (11)")).toBeInTheDocument();
+  expect(screen.getByText("Starter sets (14)")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Add Asthma and breathing starter set" })).toBeNull();
 });
