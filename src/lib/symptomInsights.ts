@@ -207,6 +207,20 @@ export function symptomInsights({ metrics, checkIns, vitals }: InsightInput): In
   return { status: "ready", days, insights: found.slice(0, INSIGHT_RULES.maxShown) };
 }
 
+/** Days in the window with both a score and a reading, for whichever of sleep, HRV and resting heart rate has the most. */
+export function daysWithReadings({ metrics, checkIns, vitals }: InsightInput): number {
+  const end = checkIns.map((c) => c.date).sort().at(-1);
+  if (!end) return 0;
+  const start = addDays(end, -(INSIGHT_RULES.windowDays - 1));
+  const scored = new Set(checkIns.filter((c) => c.date >= start && scoresOf(c).size > 0).map((c) => c.date));
+  const count = (dates: string[]) => new Set(dates.filter((date) => scored.has(date))).size;
+  return Math.max(
+    count(metrics.filter((m) => SLEEP_SOURCES.includes(m.source ?? "") && m.restMinutes !== null).map((m) => m.date)),
+    count(vitals.filter((v) => v.hrv !== null).map((v) => v.date)),
+    count(vitals.filter((v) => v.restingHeartRate !== null).map((v) => v.date)),
+  );
+}
+
 export type SymptomRow = {
   field: string;
   /** One value per day, oldest first. null = not recorded. */

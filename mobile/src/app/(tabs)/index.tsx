@@ -10,6 +10,8 @@ import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
+import { PatternsCard } from '@/features/progress/patterns-card';
+import { useProgress } from '@/features/progress/use-progress';
 import { todayHeadline } from '@/features/today/headline';
 import { ScoreRing } from '@/features/today/score-ring';
 import { useToday } from '@/features/today/use-today';
@@ -22,12 +24,13 @@ import { useLocalDay } from '@/lib/use-local-day';
 export default function TodayScreen() {
   const date = useLocalDay();
   const { summary, error, load } = useToday(date);
+  const { progress, load: loadProgress } = useProgress(date);
   const [refreshing, setRefreshing] = useState(false);
   const { sync, state: health } = useHealth();
   const refresh = async () => {
     setRefreshing(true);
     await sync?.sync({ force: true });
-    await load();
+    await Promise.all([load(), loadProgress()]);
     setRefreshing(false);
   };
   // New numbers from Apple Health show up as soon as they're saved.
@@ -37,7 +40,8 @@ export default function TodayScreen() {
     if (lastSyncedAt === shownSync.current) return;
     shownSync.current = lastSyncedAt;
     void load();
-  }, [lastSyncedAt, load]);
+    void loadProgress();
+  }, [lastSyncedAt, load, loadProgress]);
 
   return (
     <Screen
@@ -54,7 +58,11 @@ export default function TodayScreen() {
             </AppText>
           ) : null}
           <Hero summary={summary} />
-          <CheckInCard summary={summary} />
+          <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
+          {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
+          {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
+            <PatternsCard progress={progress} />
+          ) : null}
           <ConnectHealthCard />
           <VitalsCard vitals={summary.vitals} />
           <Totals metrics={summary.metrics} />
@@ -84,7 +92,13 @@ function Hero({ summary }: { summary: TodaySummary }) {
   );
 }
 
-function CheckInCard({ summary: { checkIn, prompts } }: { summary: TodaySummary }) {
+function CheckInCard({
+  summary: { checkIn, prompts },
+  note,
+}: {
+  summary: TodaySummary;
+  note: string | null;
+}) {
   const router = useRouter();
   const question = prompts.find((prompt) => !checkIn?.answers[prompt.fieldId]);
   return (
@@ -97,6 +111,7 @@ function CheckInCard({ summary: { checkIn, prompts } }: { summary: TodaySummary 
       ) : (
         <AppText tone="muted">A few taps. Answer what you like and skip the rest.</AppText>
       )}
+      {checkIn && note ? <AppText tone="accent">{note}</AppText> : null}
       {question ? <AppText tone="muted">{question.text}</AppText> : null}
       <View style={styles.action}>
         <Button
