@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { BookOpen, LayoutDashboard, Settings, Upload } from "lucide-react";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UserDetailsPopup } from "@/components/UserDetailsPopup";
+import { dashboardPages, isDashboardPath } from "./dashboardPages";
 import { SignOutButton } from "./SignOutButton";
 import styles from "./AppShell.module.css";
 
@@ -17,9 +18,7 @@ const navItems = [
 ];
 
 const isActive = (pathname: string, href: string) =>
-  href === "/home"
-    ? pathname === "/home" || ["/home/steps", "/home/move-calories", "/home/rest", "/home/breathwork"].includes(pathname)
-    : pathname.startsWith(href);
+  href === "/home" ? isDashboardPath(pathname) : pathname.startsWith(href);
 
 /** Sidebar layout shared by every signed-in page and the read-only /demo. */
 export function AppShell({ children, demo = false }: { children: ReactNode; demo?: boolean }) {
@@ -57,10 +56,36 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
                 </span>
               );
             }
-            return (
-              <Link key={href} href={href} className={active ? styles.active : styles.link} aria-current={active ? "page" : undefined}>
+            const link = (
+              <Link
+                key={href}
+                href={href}
+                className={active ? styles.active : styles.link}
+                aria-current={active && pathname === href ? "page" : undefined}
+              >
                 {content}
               </Link>
+            );
+            if (href !== "/home") return link;
+            // Dashboard's detail pages sit under it (hidden on phones, where the tabs take over).
+            return (
+              <div key={href} className={styles.group}>
+                {link}
+                <ul className={styles.subnav} aria-label="Dashboard details">
+                  {dashboardPages.map((page) => (
+                    <li key={page.href}>
+                      <Link
+                        href={page.href}
+                        className={pathname === page.href ? styles.subActive : styles.subLink}
+                        aria-current={pathname === page.href ? "page" : undefined}
+                      >
+                        <page.icon size={15} strokeWidth={2} aria-hidden="true" />
+                        {page.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             );
           })}
         </nav>

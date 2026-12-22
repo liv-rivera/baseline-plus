@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { AfterTraining, SessionsHandled } from "@/components/dashboard/AfterTraining";
 import dashboard from "@/components/dashboard/Dashboard.module.css";
 import { LinesUp, SymptomDays } from "@/components/dashboard/SymptomPanel";
+import { DashboardTabs } from "@/components/shell/DashboardTabs";
 import { mergeWorkouts } from "@/lib/mergeImported";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 import styles from "../page.module.css";
@@ -17,6 +18,7 @@ export default function Symptoms() {
   const end = checkIns.reduce((newest, c) => (c.date > newest ? c.date : newest), "");
   return (
     <div className={dashboard.dashboard}>
+      <DashboardTabs />
       <h1 className={styles.title}>Symptoms</h1>
       {loading || error || !end ? (
         <section className={styles.dataState} role={error ? "alert" : "status"}>

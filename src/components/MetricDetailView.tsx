@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DashboardTabs } from "@/components/shell/DashboardTabs";
 import { MetricHistoryChart } from "@/components/MetricHistoryChart";
 import type { MetricDetailRecord } from "@/types/metrics";
 import styles from "./MetricDetailView.module.css";
@@ -45,7 +45,7 @@ export const MetricDetailView = ({
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <Link className={styles.backLink} href="/home">Back to dashboard</Link>
+        <DashboardTabs />
 
         <header className={styles.header}>
           <p className={styles.eyebrow}>METRIC DETAILS</p>
