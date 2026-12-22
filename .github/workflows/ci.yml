@@ -191,5 +191,6 @@ jobs:
       - run: npm ci
       - run: npx expo lint
       - run: npx tsc --noEmit
+      - run: npm test
       - name: Bundle iOS and Android JavaScript
         run: npx expo export --platform ios --platform android --output-dir /tmp/expo-export
