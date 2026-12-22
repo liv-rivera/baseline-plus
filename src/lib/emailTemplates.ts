@@ -1,8 +1,9 @@
 // The emails Baseline+ sends: beta invites, email verification and password resets.
-// Each one has a plain-text version and an HTML version in the app's "Clear and calm"
-// style. The HTML sticks to what email apps reliably support: tables for layout, inline
-// styles, no web fonts, and one PNG illustration sent inside the email (cid:) rather
-// than loaded from a server.
+// Each one has a plain-text version and an HTML version that matches the site: neutral
+// near-white page, white card, serif headline, near-black pill button. The HTML sticks to
+// what email apps reliably support: tables for layout, inline styles, no web fonts (the
+// serif falls back to Georgia), and one image sent inside the email (cid:) rather than
+// loaded from a server. The invite leads with a real photo; the others with an illustration.
 
 import { emailArt, type EmailArtName } from "./emailArt.ts";
 
@@ -12,7 +13,8 @@ export interface InlineImage {
   /** Referenced from the HTML as cid:<contentId>. */
   contentId: string;
   filename: string;
-  /** Base64-encoded PNG. */
+  contentType: "image/png" | "image/jpeg";
+  /** Base64-encoded image. */
   base64: string;
 }
 
@@ -23,20 +25,22 @@ export interface AccountEmailContent {
   images: InlineImage[];
 }
 
+// Mirrors the design tokens in src/app/globals.css.
 const colors = {
-  page: "#f6f8f7",
+  page: "#fafaf9",
   surface: "#ffffff",
-  surfaceMuted: "#f0f4f2",
-  ink: "#10201a",
-  muted: "#5b6b64",
-  line: "#e1e7e4",
-  brand: "#0f3d2e",
-  brandInk: "#eaf6ef",
-  accent: "#0f7a4f",
-  accentSoft: "#e3f2ea",
+  surfaceMuted: "#f1f2f0",
+  ink: "#1c211e",
+  muted: "#5c605d",
+  line: "#e4e5e2",
+  brand: "#143a2e",
+  brandInk: "#f3eee4",
+  action: "#1c211e",
+  accent: "#1f6b4c",
 };
 
 const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const serif = "'Instrument Serif', Georgia, 'Times New Roman', serif";
 
 function escapeHtml(value: string) {
   return value
@@ -76,6 +80,7 @@ function paragraph(html: string) {
 }
 
 function render(layout: Layout) {
+  const photo = emailArt[layout.art].contentType === "image/jpeg";
   const url = escapeHtml(layout.url);
   const host = escapeHtml(siteHost(layout.url));
   return `<!DOCTYPE html>
@@ -89,7 +94,7 @@ function render(layout: Layout) {
 <style>
   @media (max-width: 600px) {
     .bp-card { padding: 24px 20px 28px !important; }
-    .bp-heading { font-size: 24px !important; line-height: 31px !important; }
+    .bp-heading { font-size: 30px !important; line-height: 36px !important; }
     .bp-button { width: 100% !important; }
     .bp-button a { display: block !important; }
   }
@@ -105,21 +110,26 @@ function render(layout: Layout) {
           <td style="padding:0 4px 20px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td width="32" height="32" align="center" valign="middle" style="width:32px;height:32px;border-radius:8px;background-color:${colors.brand};font-family:${font};font-size:16px;font-weight:700;line-height:32px;color:${colors.brandInk};">B</td>
-                <td style="padding-left:10px;font-family:${font};font-size:20px;font-weight:700;letter-spacing:-0.4px;color:${colors.brand};">Baseline+</td>
+                <td width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border-radius:9px;background-color:${colors.brand};font-family:${serif};font-size:18px;line-height:30px;color:${colors.brandInk};">B</td>
+                <td style="padding-left:10px;font-family:${serif};font-size:24px;letter-spacing:-0.2px;color:${colors.ink};">Baseline+</td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td class="bp-card" style="background-color:${colors.surface};border:1px solid ${colors.line};border-radius:16px;padding:32px 40px 36px;">
-            <img src="cid:${layout.art}" width="480" alt="${escapeHtml(layout.artAlt)}" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto 28px;border:0;border-radius:12px;">
-            <h1 class="bp-heading" style="margin:0 0 16px;font-family:${font};font-size:28px;line-height:35px;font-weight:700;letter-spacing:-0.5px;color:${colors.ink};">${escapeHtml(layout.heading)}</h1>
+          ${photo ? `<td style="padding:0;background-color:${colors.surface};border:1px solid ${colors.line};border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden;line-height:0;">
+            <img src="cid:${layout.art}" width="560" alt="${escapeHtml(layout.artAlt)}" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:20px 20px 0 0;">
+          </td>
+        </tr>
+        <tr>
+          ` : ""}<td class="bp-card" style="background-color:${colors.surface};border:1px solid ${colors.line};${photo ? "border-top:0;border-radius:0 0 20px 20px;" : "border-radius:20px;"}box-shadow:0 1px 2px rgba(20,24,22,0.05),0 8px 24px rgba(20,24,22,0.07);padding:${photo ? "28px" : "32px"} 40px 36px;">
+            ${photo ? "" : `<img src="cid:${layout.art}" width="480" alt="${escapeHtml(layout.artAlt)}" style="display:block;width:100%;max-width:480px;height:auto;margin:0 auto 28px;border:0;border-radius:14px;">`}
+            <h1 class="bp-heading" style="margin:0 0 16px;font-family:${serif};font-size:36px;line-height:42px;font-weight:400;letter-spacing:-0.4px;color:${colors.ink};">${escapeHtml(layout.heading)}</h1>
             ${layout.intro.map(paragraph).join("\n            ")}
             <table role="presentation" class="bp-button" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
               <tr>
-                <td align="center" style="border-radius:10px;background-color:${colors.accent};">
-                  <a href="${url}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:${font};font-size:16px;font-weight:700;line-height:20px;color:#ffffff;text-decoration:none;border-radius:10px;">${escapeHtml(layout.button)}</a>
+                <td align="center" style="border-radius:999px;background-color:${colors.action};">
+                  <a href="${url}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:${font};font-size:16px;font-weight:600;line-height:20px;color:#ffffff;text-decoration:none;border-radius:999px;">${escapeHtml(layout.button)}</a>
                 </td>
               </tr>
             </table>
@@ -133,7 +143,7 @@ function render(layout: Layout) {
         <tr>
           <td style="padding:24px 8px 0;font-family:${font};font-size:12px;line-height:19px;color:${colors.muted};text-align:center;">
             ${escapeHtml(layout.footnote)}<br>
-            <span style="color:${colors.brand};font-weight:700;">Baseline+</span>${host ? ` &middot; ${host}` : ""} &middot; Not a medical device
+            <span style="font-family:${serif};font-size:14px;color:${colors.ink};">Baseline+</span>${host ? ` &middot; ${host}` : ""} &middot; Not a medical device
           </td>
         </tr>
       </table>
@@ -146,9 +156,9 @@ function render(layout: Layout) {
 
 /** The three things a new beta user will find, shown as a small list in the invite. */
 const inviteHighlights = [
-  { color: "#0f7a4f", title: "Compared with your own normal", body: "Steps, activity, sleep and breathwork, measured against your last four weeks. Never against anyone else." },
-  { color: "#8a5cc7", title: "A quick daily check-in", body: "Energy, soreness and the symptoms you choose to track, lined up with your training." },
-  { color: "#e4572e", title: "Bring your history with you", body: "Import an Apple Health export or a spreadsheet and start with weeks of data, not a blank page." },
+  { color: "#1f6b4c", title: "Compared with your own normal", body: "Steps, activity, sleep and breathwork, measured against your last four weeks. Never against anyone else." },
+  { color: "#6b4fc4", title: "A quick daily check-in", body: "Energy, soreness and the symptoms you choose to track, lined up with your training." },
+  { color: "#d9481f", title: "Bring your history with you", body: "Import an Apple Health export or a spreadsheet and start with weeks of data, not a blank page." },
 ];
 
 function highlightsHtml() {
@@ -160,7 +170,7 @@ function highlightsHtml() {
               </tr>`,
     )
     .join("\n              ");
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;background-color:${colors.surfaceMuted};border-radius:12px;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;background-color:${colors.surfaceMuted};border-radius:16px;">
               <tr><td style="padding:20px 20px 6px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               ${rows}
@@ -190,7 +200,7 @@ function content(action: AccountEmailAction, email: string, url: string): { subj
       ].join("\n"),
       layout: {
         art: "invite",
-        artAlt: "An envelope holding a card with a small progress chart",
+        artAlt: "Two cyclists riding a tree-lined lane, the closer one smiling",
         preview: "Your spot in the Baseline+ beta is ready.",
         heading: "You're invited to the Baseline+ beta",
         intro: [
@@ -268,6 +278,13 @@ export function composeAccountEmail(action: AccountEmailAction, email: string, u
     subject,
     text,
     html: render(layout),
-    images: [{ contentId: layout.art, filename: `${layout.art}.png`, base64: emailArt[layout.art] }],
+    images: [
+      {
+        contentId: layout.art,
+        filename: `${layout.art}.${emailArt[layout.art].extension}`,
+        contentType: emailArt[layout.art].contentType,
+        base64: emailArt[layout.art].base64,
+      },
+    ],
   };
 }

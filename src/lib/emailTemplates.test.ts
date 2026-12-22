@@ -14,7 +14,10 @@ describe("account emails", () => {
     expect(email.images).toHaveLength(1);
     const [image] = email.images;
     expect(email.html).toContain(`src="cid:${image.contentId}"`);
-    expect(Buffer.from(image.base64, "base64").subarray(1, 4).toString()).toBe("PNG");
+    const bytes = Buffer.from(image.base64, "base64");
+    if (image.contentType === "image/png") expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+    else expect([...bytes.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+    expect(image.filename).toBe(`${image.contentId}.${image.contentType === "image/png" ? "png" : "jpg"}`);
   });
 
   it("uses the subjects people already know", () => {
