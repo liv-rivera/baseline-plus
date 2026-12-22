@@ -1,8 +1,9 @@
 /**
  * Settings > Data & privacy (T081): what Baseline+ keeps, what the download holds, what each kind of
  * deletion removes, and how long the database host's restore history can hold deleted data.
- * Keep this in step with docs/guide/your-data-and-privacy.md.
+ * Keep this in step with docs/guide/your-data-and-privacy.md and src/app/privacy-guide/page.tsx.
  */
+import Link from "next/link";
 import styles from "./YourData.module.css";
 
 export const RESTORE_HISTORY = "6 hours";
@@ -87,9 +88,7 @@ export function YourData() {
             already downloaded are yours to delete.
           </p>
           <p>
-            <a href="https://github.com/liv-rivera/baseline-plus/blob/main/docs/guide/your-data-and-privacy.md">
-              Read the full data and privacy guide
-            </a>
+            <Link href="/privacy-guide">Read the full data and privacy guide</Link>
           </p>
         </div>
       </details>
