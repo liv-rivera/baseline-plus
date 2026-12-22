@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "bench:analysis": "BENCH_PEOPLE=400 vitest run --silent=false src/lib/analysis/bench",
     "test:integration": "vitest run -c vitest.integration.config.ts",
     "db:migrate": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/001_initial_schema.sql",
     "db:migrate:providers": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/002_provider_data_foundation.sql",

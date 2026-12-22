@@ -21,7 +21,7 @@ type Method<Name extends AnalysisName> = { version: number; run: (input: Analysi
 
 export const METHODS: { [Name in AnalysisName]: Method<Name> } = {
   afterTraining: { version: 1, run: trainingResponse },
-  linesUp: { version: 1, run: symptomInsights },
+  linesUp: { version: 2, run: symptomInsights },
 };
 
 export const NO_ANALYSES: Analyses = {

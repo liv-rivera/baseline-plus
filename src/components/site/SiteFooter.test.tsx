@@ -8,10 +8,11 @@ import Help from "@/app/help/page";
 import HowItWorks from "@/app/how-it-works/page";
 import Privacy from "@/app/privacy/page";
 import PrivacyGuide from "@/app/privacy-guide/page";
+import Research from "@/app/research/page";
 import Security from "@/app/security/page";
 import Terms from "@/app/terms/page";
 
-const pages = { About, Accessibility, Contact, Help, HowItWorks, Privacy, PrivacyGuide, Security, Terms };
+const pages = { About, Accessibility, Contact, Help, HowItWorks, Privacy, PrivacyGuide, Research, Security, Terms };
 
 it("full footer groups every site page under Product, Company, Support and Legal", () => {
   render(<SiteFooter />);
@@ -19,6 +20,7 @@ it("full footer groups every site page under Product, Company, Support and Legal
   expect(nav.getAllByRole("heading").map((h) => h.textContent)).toEqual(["Product", "Company", "Support", "Legal"]);
   for (const [name, href] of [
     ["How it works", "/how-it-works"],
+    ["The research", "/research"],
     ["About", "/about"],
     ["Contact", "/contact"],
     ["Help & FAQ", "/help"],

@@ -135,13 +135,18 @@ What the server found in the person's own records: the same results as the dashb
     "insights": [{ "factor": "sleep", "field": "Energy", "text": "After shorter nights, Energy was …", "groups": [{ "label": "Under 7 h", "average": -0.4, "days": 18 }, { "label": "7 h or more", "average": 0.3, "days": 20 }], "strength": 3.6 }]
   },
   "tracksCrashes": false,
-  "needs": { "checkInDays": 14, "biggerDays": 6, "sessionsPerGroup": 4 }
+  "evidence": {
+    "afterTraining": [{ "id": "delayed-symptoms", "finding": "In ME/CFS, symptoms typically get worse …", "strength": "Clinical guideline", "link": "/research#delayed-symptoms" }],
+    "linesUp": [{ "id": "morning-readings", "finding": "Lower morning HRV …", "strength": "Weak evidence", "link": "/research#morning-readings" }]
+  },
+  "needs": { "checkInDays": 28, "biggerDays": 6, "sessionsPerGroup": 4 }
 }
 ```
 
 - `asOf` is the newest check-in, or `null` when there are none.
 - `curves` are average points above or below the 3 days before, for the training day and the 3 days after. `rise` is `null` when nothing stands out. `curves` and `groups` are empty until there are enough days.
 - `linesUp.status` is `collecting` until there are `needs.checkInDays` days of check-ins, and then has no `insights` list. An empty list means nothing stood out.
+- `evidence` is the published research each analysis rests on. `link` is a path on the website. The entries are in `src/lib/research/library.ts`.
 - Show these as what happened, never as a cause, a target or a prediction. When `tracksCrashes` is true, point to staying within energy limits, as the dashboard does.
 
 ## Why the writes are safe from other websites

@@ -27,10 +27,13 @@ const ready = (input: Parameters<typeof symptomInsights>[0]) => {
   return result.insights;
 };
 
+/** Low HRV days with no rhythm to them. */
+const LOW_DAYS = [2, 3, 8, 11, 17, 18, 20, 25, 31, 33, 39, 40, 46, 50, 51, 57];
+
 describe("symptomInsights", () => {
   it("waits for enough days of scores", () => {
     expect(symptomInsights({ metrics: [], checkIns: [], vitals: [] })).toEqual({ status: "collecting", days: 0 });
-    expect(symptomInsights({ metrics: [], checkIns: days(13).map((i) => dizzy(i, 2)), vitals: [] })).toEqual({ status: "collecting", days: 13 });
+    expect(symptomInsights({ metrics: [], checkIns: days(27).map((i) => dizzy(i, 2)), vitals: [] })).toEqual({ status: "collecting", days: 27 });
   });
 
   it("doesn't blame sleep for a flare", () => {
@@ -46,7 +49,7 @@ describe("symptomInsights", () => {
   });
 
   it("compares HRV days with the days around them", () => {
-    const low = (i: number) => i % 3 === 0;
+    const low = (i: number) => LOW_DAYS.includes(i);
     const insights = ready({
       metrics: [],
       checkIns: days(60).map((i) => dizzy(i, low(i) ? 4 : 2)),
@@ -56,6 +59,13 @@ describe("symptomInsights", () => {
     expect(insights).toHaveLength(1);
     expect(insights[0].factor).toBe("hrv");
     expect(insights[0].text).toMatch(/^On lower HRV days, Dizziness was \d\.\d higher than the days around them\./);
+  });
+
+  it("doesn't trust a pattern that repeats on a fixed cycle", () => {
+    // It would line up just as well with the calendar moved by three days.
+    const low = (i: number) => i % 3 === 0;
+    const vitals = days(60).map((i) => ({ date: date(i), hrv: low(i) ? 30 : 50, restingHeartRate: null }));
+    expect(ready({ metrics: [], checkIns: days(60).map((i) => dizzy(i, low(i) ? 4 : 2)), vitals })).toEqual([]);
   });
 
   it("never compares yes/no answers such as meds", () => {

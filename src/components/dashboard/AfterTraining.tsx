@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EVIDENCE, researchLink } from "@/lib/research/library";
 import { tracksCrashes } from "@/lib/symptomStatus";
 import { EFFORT_FIELD, RESPONSE_RULES, type ResponseCurve, type SessionGroup, type SessionOutcome, type TrainingResponse } from "@/lib/trainingResponse";
 import type { DatedCheckIn } from "@/types/metrics";
@@ -39,7 +40,8 @@ export function AfterTraining({ response, checkIns, limit, demo = false }: Props
         {shown.map((curve) => <Curve key={curve.field} curve={curve} />)}
       </ul>
       <p className={styles.note}>
-        Points above or below your average for the 3 days before. It shows what tended to follow, not what caused it, and it isn&apos;t a guide to how much to do.
+        Points above or below your average for the 3 days before. It shows what tended to follow, not what caused it, and it isn&apos;t a guide to how much to do.{" "}
+        <Link href={researchLink(EVIDENCE.afterTraining[0])}>The research behind this</Link>
         {!demo && basis === "minutes" && <EffortHint checkIns={checkIns} />}
       </p>
     </>

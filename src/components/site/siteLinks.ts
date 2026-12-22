@@ -8,6 +8,7 @@ export const footerGroups: { title: string; links: SiteLink[] }[] = [
     title: "Product",
     links: [
       { href: "/how-it-works", label: "How it works" },
+      { href: "/research", label: "The research" },
       { href: "/demo", label: "Sample dashboard" },
       { href: "/", label: "Sign in" },
     ],

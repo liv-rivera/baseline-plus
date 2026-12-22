@@ -48,11 +48,13 @@ Days you checked in but haven't imported yet are included, so the chart runs up 
 
 **After training.** Symptoms often show up a day or two after a session, not straight away. Each chart follows one symptom from the training day to three days later, in points above or below your average for the three days before. The solid line is your bigger training days (above your own middle session). The dashed line is lighter or rest days that started out at a similar level, so a good or bad week doesn't skew it. If bigger days were clearly followed by worse symptoms, the text says by how much and when. It needs at least 6 bigger days with check-ins around them.
 
-**What lines up.** Once you have 14 days of check-ins, this looks for symptoms that move with your sleep, HRV or resting heart rate:
+**What lines up.** Once you have 28 days of check-ins, this looks for symptoms that move with your sleep, HRV or resting heart rate:
 
-- **Sleep, HRV and resting heart rate** split your days at your own middle value, then compare each day's score with the days around it. That keeps a flare week from skewing the result.
+- **Sleep, HRV and resting heart rate** split your days at your own middle value, then compare each day's score with the days around it. That makes a flare week count for less.
 
-It covers the last 90 days and shows four at most. A comparison only appears when each side has at least 6 days and the difference is clearly bigger than your normal ups and downs. If nothing does, it says so. Chance patterns can still slip through, so treat one as something to watch.
+It covers the last 90 days and shows four at most. A comparison only appears when each side has at least 6 days and the difference is clearly bigger than your normal ups and downs. It also has to beat luck: the app slides your readings along the calendar and keeps a pattern only if it's clearer than almost all of those mismatched versions. If nothing passes, it says so.
+
+A pattern can still be there without one thing affecting the other. A flare can raise your symptoms, change your sleep and lower your HRV in the same week, so treat a result as something to watch. [The research page](https://baselineplus.app/research) lists the studies behind these charts and how strong each one is.
 
 Yes/no answers such as **Meds taken** or **Compression worn** are never compared. People often reach for those because a day is already bad, which would make them look like the cause.
 

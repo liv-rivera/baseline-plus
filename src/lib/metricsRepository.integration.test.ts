@@ -1766,7 +1766,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       const first = await current();
       await pool.query("UPDATE analysis_results SET method_version = 99, result = '{}' WHERE user_id=$1", [userId]);
       expect(await current()).toEqual(first);
-      expect((await saved()).every((r) => r.method_version === 1)).toBe(true);
+      const { METHODS } = await import("./analysis/analyses");
+      expect((await saved()).map((r) => r.method_version).sort()).toEqual(Object.values(METHODS).map((m) => m.version).sort());
     });
 
     it("keeps nothing once the records are gone, even from a run that started before the deletion", async () => {
