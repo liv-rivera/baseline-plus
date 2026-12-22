@@ -73,4 +73,7 @@ export const Fonts = Platform.select({
   default: { text: 'sans-serif', rounded: 'sans-serif', mono: 'monospace' },
 });
 
+/** Instrument Serif, the site's headline face. Loaded in the root layout. */
+export const DisplayFont = 'InstrumentSerif_400Regular';
+
 export const MaxContentWidth = 640;
