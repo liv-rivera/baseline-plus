@@ -1,5 +1,7 @@
 # Your data and privacy
 
+<!-- The site serves this guide at /privacy-guide (src/app/privacy-guide/page.tsx). Change both together. -->
+
 The full Privacy Policy, Terms of Use and our Trust & security principles are on the site, linked from the footer of every page. Questions go to hello@baselineplus.app.
 
 ## What Baseline+ stores

@@ -50,6 +50,7 @@ export const compactLinks: SiteLink[] = [
 export const legalLinks: SiteLink[] = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Use" },
+  { href: "/privacy-guide", label: "Data & privacy guide" },
   { href: "/security", label: "Trust & security" },
   { href: "/accessibility", label: "Accessibility" },
 ];
