@@ -1,4 +1,4 @@
-import { Footprints, Flame, Moon, Wind, type LucideIcon } from "lucide-react";
+import { Footprints, Flame, HeartPulse, Moon, Wind, type LucideIcon } from "lucide-react";
 
 export type DashboardPage = { href: string; label: string; icon: LucideIcon };
 
@@ -7,6 +7,7 @@ export type DashboardPage = { href: string; label: string; icon: LucideIcon };
  * top of the dashboard and each detail page. Add a page here and it shows up in both.
  */
 export const dashboardPages: DashboardPage[] = [
+  { href: "/home/symptoms", label: "Symptoms", icon: HeartPulse },
   { href: "/home/steps", label: "Steps", icon: Footprints },
   { href: "/home/move-calories", label: "Move", icon: Flame },
   { href: "/home/rest", label: "Rest", icon: Moon },
