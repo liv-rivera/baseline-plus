@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { tracksCrashes } from "@/lib/symptomStatus";
-import { EFFORT_FIELD, RESPONSE_RULES, trainingResponse, type ResponseCurve, type SessionGroup, type SessionOutcome } from "@/lib/trainingResponse";
-import type { DailyMetrics, DatedCheckIn } from "@/types/metrics";
+import { EFFORT_FIELD, RESPONSE_RULES, type ResponseCurve, type SessionGroup, type SessionOutcome, type TrainingResponse } from "@/lib/trainingResponse";
+import type { DatedCheckIn } from "@/types/metrics";
 import dashboard from "./Dashboard.module.css";
 import styles from "./AfterTraining.module.css";
 
@@ -15,11 +14,11 @@ const signed = (value: number) => (Math.abs(value) < 0.05 ? "0" : `${value > 0 ?
 const DAY_NAMES = ["Training day", "Next day", "2 days on", "3 days on"];
 const WHEN = ["on the day", "the next day", "2 days later", "3 days later"];
 
-type Props = { metrics: DailyMetrics[]; checkIns: DatedCheckIn[]; demo?: boolean };
+type Props = { response: TrainingResponse; checkIns: DatedCheckIn[]; demo?: boolean };
 
 /** How each symptom moves on a bigger training day and the three days after it. */
-export function AfterTraining({ metrics, checkIns, limit, demo = false }: Props & { limit?: number }) {
-  const { curves, middle, basis } = useMemo(() => trainingResponse({ metrics, checkIns }), [metrics, checkIns]);
+export function AfterTraining({ response, checkIns, limit, demo = false }: Props & { limit?: number }) {
+  const { curves, middle, basis } = response;
   if (!curves.length)
     return (
       <p className={dashboard.subtle}>
@@ -100,8 +99,8 @@ function Curve({ curve }: { curve: ResponseCurve }) {
 }
 
 /** Past sessions by size, with how often symptoms went up, then the latest ones in turn. */
-export function SessionsHandled({ metrics, checkIns }: Props) {
-  const { groups, sessions, basis } = useMemo(() => trainingResponse({ metrics, checkIns }), [metrics, checkIns]);
+export function SessionsHandled({ response, checkIns }: Props) {
+  const { groups, sessions, basis } = response;
   const crashes = tracksCrashes(checkIns, checkIns.reduce((newest, c) => (c.date > newest ? c.date : newest), ""));
   if (!sessions.length)
     return <p className={dashboard.subtle}>Sessions show up here once you have check-ins from a few days before and the 2 days after them.</p>;

@@ -1,5 +1,6 @@
 import { Dashboard } from "@/components/dashboard/Dashboard";
 import { AppShell } from "@/components/shell/AppShell";
+import { runAnalyses } from "@/lib/analysis/analyses";
 import { averageMetrics, generateSampleMetrics } from "@/lib/sampleData";
 
 // Re-render daily so the six sample weeks always end today.
@@ -11,7 +12,7 @@ export default function Demo() {
   const checkIns = metrics.flatMap(({ date, checkIn }) => (checkIn ? [{ date, checkIn }] : []));
   return (
     <AppShell demo>
-      <Dashboard metrics={metrics} averages={averageMetrics(metrics)} checkIns={checkIns} demo />
+      <Dashboard metrics={metrics} averages={averageMetrics(metrics)} checkIns={checkIns} analyses={runAnalyses({ metrics, checkIns, vitals: [] })} demo />
     </AppShell>
   );
 }
