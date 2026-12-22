@@ -40,6 +40,10 @@ export default function PrivacyGuide() {
         </li>
         <li>Your check-ins and your check-in setup.</li>
         <li>
+          The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training.
+          They&apos;re worked out again when your records change, and <strong>Delete all data</strong> removes them.
+        </li>
+        <li>
           If you turn on the daily reminder: its time, your time zone, and the notification address of each device you
           turned it on for. The notification never mentions your health data.
         </li>
@@ -67,8 +71,8 @@ export default function PrivacyGuide() {
       <p>
         Go to <strong>Settings &gt; Data &amp; privacy</strong> and choose <strong>Download my records</strong>.
         You&apos;ll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up,
-        what their scores and faces mean, and each field&apos;s unit), plus your About you answers, including days older
-        than the dashboard shows. The Journal page has the same download at the bottom.
+        what their scores and faces mean, and each field&apos;s unit), plus your About you answers and the patterns
+        Baseline+ worked out from your records, including days older than the dashboard shows. The Journal page has the same download at the bottom.
       </p>
       <p>The file contains your health data, so keep it somewhere private.</p>
 
