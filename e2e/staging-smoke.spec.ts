@@ -10,7 +10,7 @@ test.beforeAll(() => {
 });
 
 test("public pages load", async ({ page, request }) => {
-  for (const path of ["/about", "/privacy", "/terms", "/help", "/demo"]) {
+  for (const path of ["/about", "/privacy", "/privacy-guide", "/terms", "/help", "/demo"]) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
   }
