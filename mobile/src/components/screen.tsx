@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
@@ -8,20 +8,29 @@ import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
 type Props = {
   title: string;
   subtitle?: string;
+  /** A pull-to-refresh control. */
+  refreshControl?: ScrollViewProps['refreshControl'];
+  /** Stays in view above the scrolling content, for problems that need attention. */
+  banner?: ReactNode;
   children: ReactNode;
 };
 
 /** A tab's page: safe-area padding, a large title and scrolling content. */
-export function Screen({ title, subtitle, children }: Props) {
+export function Screen({ title, subtitle, refreshControl, banner, children }: Props) {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      {banner}
       <ScrollView
+        refreshControl={refreshControl}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={styles.scroll}
         contentInsetAdjustmentBehavior="automatic">
         <View style={styles.column}>
           <View style={styles.header}>
             {subtitle ? (
-              <AppText variant="eyebrow" tone="muted">
+              <AppText variant="eyebrow" tone="highlight">
                 {subtitle}
               </AppText>
             ) : null}

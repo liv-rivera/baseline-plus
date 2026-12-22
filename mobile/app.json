@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "baselineplus",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f6f8f7",
+    "backgroundColor": "#fafaf9",
     "ios": {
       "bundleIdentifier": "app.baselineplus.mobile",
       "supportsTablet": false,
@@ -38,6 +38,12 @@
           "backgroundColor": "#0f3d2e",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
         }
       ]
     ],

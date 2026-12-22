@@ -1,10 +1,10 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors, DisplayFont, Fonts } from '@/constants/theme';
 
 export type AppTextProps = TextProps & {
-  variant?: 'body' | 'title' | 'heading' | 'label' | 'small' | 'eyebrow';
-  tone?: 'ink' | 'muted' | 'accent' | 'brandInk' | 'warn';
+  variant?: 'body' | 'display' | 'title' | 'heading' | 'label' | 'small' | 'eyebrow';
+  tone?: 'ink' | 'muted' | 'accent' | 'brandInk' | 'warn' | 'highlight';
 };
 
 const toneColor = {
@@ -13,6 +13,7 @@ const toneColor = {
   accent: Colors.accent,
   brandInk: Colors.brandInk,
   warn: Colors.warn,
+  highlight: Colors.highlight,
 } as const;
 
 /** Text in the app's type scale. Defaults to body copy in ink. */
@@ -28,11 +29,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 23,
   },
-  title: {
-    fontSize: 32,
-    lineHeight: 38,
-    fontWeight: '700',
+  display: {
+    fontFamily: DisplayFont,
+    fontSize: 44,
+    lineHeight: 46,
     letterSpacing: -0.6,
+  },
+  title: {
+    fontFamily: DisplayFont,
+    fontSize: 38,
+    lineHeight: 42,
+    letterSpacing: -0.4,
   },
   heading: {
     fontSize: 18,

@@ -1,4 +1,4 @@
-This is the Baseline+ phone app: an Expo/React Native companion to the Next.js web app at the repo root. Its own package.json, lockfile, lint and type check live in this folder. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is the Baseline+ phone app: the main Baseline+ product, built with Expo and React Native. The Next.js web app at the repo root is its server. Its own package.json, lockfile, lint and type check live in this folder. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 

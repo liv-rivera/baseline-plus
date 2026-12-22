@@ -1,11 +1,14 @@
 import Constants from 'expo-constants';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { authClient } from '@/lib/auth';
 import { API_URL, webUrl } from '@/lib/config';
 
 const links = [
@@ -19,9 +22,33 @@ const links = [
 export default function MoreScreen() {
   const version = Constants.expoConfig?.version ?? '';
   const host = API_URL.replace(/^https?:\/\//, '');
+  const { data: session } = authClient.useSession();
+  const [leaving, setLeaving] = useState(false);
+  const logOut = async () => {
+    setLeaving(true);
+    // The app forgets the session even when the server can't be reached.
+    await authClient.signOut().catch(() => {});
+    setLeaving(false);
+  };
 
   return (
-    <Screen title="More" subtitle="Baseline+ on the web">
+    <Screen title="More" subtitle="Your account">
+      <Card>
+        <AppText variant="heading">{session?.user.name}</AppText>
+        <AppText tone="muted">{session?.user.email}</AppText>
+        <View style={styles.action}>
+          <Button
+            variant="secondary"
+            label={leaving ? 'Logging out…' : 'Log out'}
+            disabled={leaving}
+            onPress={logOut}
+          />
+        </View>
+      </Card>
+
+      <AppText variant="small" tone="muted">
+        These open the website, where you log in once more.
+      </AppText>
       <Card style={styles.list}>
         {links.map(({ label, path }, index) => (
           <Pressable
@@ -67,6 +94,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  action: {
+    marginTop: Spacing.two,
   },
   footer: {
     alignItems: 'center',

@@ -8,16 +8,24 @@ type Props = {
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'onBrand';
   accessibilityHint?: string;
+  disabled?: boolean;
 };
 
-/** The web app's .button / .button-secondary, sized for thumbs (44pt). */
-export function Button({ label, onPress, variant = 'primary', accessibilityHint }: Props) {
+/** The web app's .button / .button-secondary, sized for thumbs (48pt). */
+export function Button({ label, onPress, variant = 'primary', accessibilityHint, disabled }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.base, styles[variant], pressed && pressedStyles[variant]]}>
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        pressed && pressedStyles[variant],
+        disabled && styles.disabled,
+      ]}>
       <AppText variant="label" style={{ color: textColor[variant] }}>
         {label}
       </AppText>
@@ -33,7 +41,7 @@ const textColor = {
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
@@ -50,6 +58,9 @@ const styles = StyleSheet.create({
   },
   onBrand: {
     backgroundColor: Colors.brandInk,
+  },
+  disabled: {
+    opacity: 0.6,
   },
 });
 
