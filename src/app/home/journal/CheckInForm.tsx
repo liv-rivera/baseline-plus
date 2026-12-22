@@ -1,10 +1,10 @@
 "use client";
 import { Fragment, useActionState, useState, useSyncExternalStore } from "react";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
-import type { CheckInAnswer, CheckInField } from "@/lib/checkInValues";
+import { OUT_OF_TEN, type CheckInAnswer, type CheckInField } from "@/lib/checkInValues";
 import { type CheckInFormState, submitCheckIn } from "./checkInActions";
 import { CheckInPrompt } from "./CheckInPrompt";
-import { FacesField, ScoreField, YesNoField } from "./AnswerFields";
+import { FacesField, ScoreField, TenField, YesNoField } from "./AnswerFields";
 import styles from "./checkIn.module.css";
 
 const initial: CheckInFormState = { ok: false, message: "" };
@@ -110,6 +110,8 @@ export function CheckInForm({
           case "yes_no":
             return <YesNoField key={field.id + (state.cleared ? "-cleared" : "")} field={field} initial={answer?.kind === "yes_no" ? answer.yesNo : null} />;
           case "number":
+            if (field.unit === OUT_OF_TEN)
+              return <TenField key={field.id + (state.cleared ? "-cleared" : "")} field={field} initial={answer?.kind === "number" ? answer.number : null} />;
             return (
               <label key={field.id + (state.cleared ? "-cleared" : "")} className={styles.number}>
                 <span className={styles.label}>{field.label}</span>

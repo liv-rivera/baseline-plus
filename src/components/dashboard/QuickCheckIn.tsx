@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { FacesField, ScoreField, YesNoField } from "@/app/home/journal/AnswerFields";
+import { FacesField, ScoreField, TenField, YesNoField } from "@/app/home/journal/AnswerFields";
 import { CheckInPrompt } from "@/app/home/journal/CheckInPrompt";
 import form from "@/app/home/journal/checkIn.module.css";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
 import type { SavedCheckIn } from "@/lib/checkIns";
-import type { CheckInAnswer, CheckInField } from "@/lib/checkInValues";
+import { OUT_OF_TEN, type CheckInAnswer, type CheckInField } from "@/lib/checkInValues";
 import { localToday } from "@/lib/localDate";
 import { QuickCheckInSaver, type QuickAnswer, type SaveStatus } from "@/lib/quickCheckInSaver";
 import styles from "./QuickCheckIn.module.css";
@@ -120,7 +120,7 @@ function Questions({ date, journalHref, fields, checkIn, prompts, onSaved, onPro
     return new QuickCheckInSaver(date, checkIn, report, onSaved);
   });
   const { main, more } = useMemo(() => {
-    const tappable = fields.filter((f) => f.kind !== "notes" && f.kind !== "number");
+    const tappable = fields.filter((f) => f.kind !== "notes" && (f.kind !== "number" || f.unit === OUT_OF_TEN));
     const first = tappable.slice(0, MAIN_FIELDS);
     return { main: first, more: fields.filter((f) => f.kind !== "notes" && !first.includes(f)) };
   }, [fields]);
@@ -171,6 +171,7 @@ function Answer({ field, saved, onChange }: { field: CheckInField; saved?: Check
   if (field.kind === "score") return <ScoreField field={field} initial={saved?.kind === "score" ? saved.score : null} onChange={onChange} />;
   if (field.kind === "faces") return <FacesField field={field} initial={saved?.kind === "faces" ? saved.score : null} onChange={onChange} />;
   if (field.kind === "yes_no") return <YesNoField field={field} initial={saved?.kind === "yes_no" ? saved.yesNo : null} onChange={onChange} />;
+  if (field.unit === OUT_OF_TEN) return <TenField field={field} initial={saved?.kind === "number" ? saved.number : null} onChange={onChange} />;
   return <NumberAnswer field={field} initial={saved?.kind === "number" ? String(saved.number) : ""} onChange={onChange} />;
 }
 

@@ -42,6 +42,12 @@ Go to **Settings > Daily check-in**.
 
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 
+**Daily reminder.** Turn this on to get one notification a day on that device, at a time you pick. It only comes if you haven't checked in yet, and tapping it opens today's card. It arrives within the hour after your time, so 8 PM means some time between 8 and 9.
+
+On an iPhone or iPad, add Baseline+ to your Home Screen first: open the site in Safari, tap Share, then **Add to Home Screen**. Open it from the new icon, sign in, and turn the reminder on there. That icon is also the fastest way to check in. You need iOS 16.4 or later. On Android and on computers it works straight from the browser.
+
+Each device is turned on or off separately, and they share one time. If you move to a new time zone, open the setting there, pick your time and save it again.
+
 **Measure fluids in.** Choose litres or US fluid ounces. Switching converts the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
 
 **Fields on your check-in.** You can rename fields, move them up or down, and hide ones you don't use. To add your own, give it a name and pick a type:
@@ -66,6 +72,7 @@ Go to **Settings > Daily check-in**.
 - **Asthma and breathing:** Breathlessness, Cough or wheeze, Reliever puffs, Preventer taken.
 - **Type 1 diabetes:** Time in range (%), Lows, Carbs before exercise (g), Low during exercise, Insulin changed for exercise. It uses time in range and a count of lows, so it works whether your meter shows mg/dL or mmol/L.
 - **Period and cycle:** Period today, Cramps, Bloating, Low mood, Headache.
+- **Session effort:** Session effort, from 0 (rest) to 10 (maximal). One tap for how hard training felt that day. Once most of your training days have one, session size is worked out as minutes × effort instead of minutes alone.
 - **Everyday training:** Stress, Mood (faces), Restful sleep, Caffeine (cups), Alcohol (drinks). No condition needed.
 
 They're a starting point, not a clinical list. You can add more than one set: a field two sets share, like Brain fog or Meds taken, is only added once. Anything you already track under the same name is left alone, and a field you'd hidden comes back instead of being added twice. Rename, hide or reorder them afterwards like any other field. A set disappears from the list once you have all of its fields.

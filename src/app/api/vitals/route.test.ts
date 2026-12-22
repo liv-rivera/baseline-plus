@@ -37,6 +37,14 @@ it("passes the export source along and refuses unknown ones", async () => {
   expect(saveVitals).toHaveBeenCalledTimes(2);
 });
 
+it("saves a day that only has high heart rate alerts, and refuses a bad count", async () => {
+  const days = [{ date: "2026-11-01", hrv: null, restingHeartRate: null, highHeartRateAlerts: 3 }];
+  expect((await post(days)).status).toBe(201);
+  expect(saveVitals).toHaveBeenCalledWith("owner-1", days, "apple_health");
+  expect((await post([{ ...days[0], highHeartRateAlerts: 1.5 }])).status).toBe(400);
+  expect((await post([{ ...days[0], highHeartRateAlerts: -1 }])).status).toBe(400);
+});
+
 it("refuses a write sent from another site", async () => {
   const response = await post([{ date: "2026-11-01", hrv: 40, restingHeartRate: null }], {
     Origin: "https://evil.example",
