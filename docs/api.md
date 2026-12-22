@@ -117,6 +117,33 @@ Saves what the app read from Apple Health on the phone. All three lists are requ
 - A workout with the same start and name replaces the saved one, so days also imported from an export file don't double up.
 - The answer is `{ "changedDays": 2 }`, or 409 when sync isn't on. The app then stops until the person connects again.
 
+## GET /api/insights
+
+What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and always covers the 90 days up to the newest check-in.
+
+```json
+{
+  "asOf": "2026-12-21",
+  "afterTraining": {
+    "basis": "minutes", "middle": 42,
+    "curves": [{ "field": "Dizziness", "bigger": [0.1, 1.2, 0.6, 0.2], "lighter": [0, 0.1, 0, 0], "days": 9, "rise": { "day": 1, "points": 1.1 } }],
+    "groups": [{ "label": "Over 42 min", "days": 9, "up": 5 }],
+    "sessions": [{ "date": "2026-12-18", "minutes": 50, "name": "Easy run", "effort": null, "result": "up", "fields": ["Dizziness"], "settledAfter": 3 }]
+  },
+  "linesUp": {
+    "status": "ready", "days": 41,
+    "insights": [{ "factor": "sleep", "field": "Energy", "text": "After shorter nights, Energy was …", "groups": [{ "label": "Under 7 h", "average": -0.4, "days": 18 }, { "label": "7 h or more", "average": 0.3, "days": 20 }], "strength": 3.6 }]
+  },
+  "tracksCrashes": false,
+  "needs": { "checkInDays": 14, "biggerDays": 6, "sessionsPerGroup": 4 }
+}
+```
+
+- `asOf` is the newest check-in, or `null` when there are none.
+- `curves` are average points above or below the 3 days before, for the training day and the 3 days after. `rise` is `null` when nothing stands out. `curves` and `groups` are empty until there are enough days.
+- `linesUp.status` is `collecting` until there are `needs.checkInDays` days of check-ins, and then has no `insights` list. An empty list means nothing stood out.
+- Show these as what happened, never as a cause, a target or a prediction. When `tracksCrashes` is true, point to staying within energy limits, as the dashboard does.
+
 ## Why the writes are safe from other websites
 
 The writes use PUT, DELETE, or POST with a JSON body. A browser won't send any of them to another site without a CORS preflight, and these routes never approve one, so a page elsewhere can't use someone's cookie to change their check-ins. The session cookie is also `SameSite=Lax`.

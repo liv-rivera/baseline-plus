@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { refreshAnalysesSoon } from "@/lib/analysis/analysisResults";
 import { getRequestSession } from "@/lib/auth-session";
 import {
   addCheckInField,
@@ -30,6 +31,7 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
   const fieldId = String(form.get("field") ?? "");
   const done = (message: string): ManageState => {
     revalidatePath("/home", "layout");
+    refreshAnalysesSoon(owner);
     return { ok: true, message };
   };
   try {

@@ -1,4 +1,5 @@
 import { revalidatePath } from "next/cache";
+import { refreshAnalysesSoon } from "@/lib/analysis/analysisResults";
 import { apiError, isJsonRequest, ok, requireOwner, unavailable } from "@/lib/apiSession";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 import { clearCheckIn, listCheckInFields, readCheckIn, saveCheckIn } from "@/lib/checkIns";
@@ -70,6 +71,7 @@ export async function PUT(request: Request, context: Context) {
     const result = await saveCheckIn(owner, date, body.answers, revision);
     if (!result.ok) return apiError(result.conflict ? 409 : 400, result.message);
     revalidatePath("/home", "layout");
+    refreshAnalysesSoon(owner);
     return ok({ date, revision: result.revision }, revision ? 200 : 201);
   } catch {
     console.error("Unable to save a check-in.");
@@ -89,6 +91,7 @@ export async function DELETE(request: Request, context: Context) {
     if (!(await clearCheckIn(owner, date, revision)))
       return apiError(409, "This check-in changed or was already cleared. Reload before clearing.");
     revalidatePath("/home", "layout");
+    refreshAnalysesSoon(owner);
     return ok({ date, cleared: true });
   } catch {
     console.error("Unable to clear a check-in.");

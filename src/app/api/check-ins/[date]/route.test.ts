@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   listCheckInFields: vi.fn(),
   readPromptHistory: vi.fn(),
   revalidatePath: vi.fn(),
+  refreshAnalysesSoon: vi.fn(),
 }));
 vi.mock("@/lib/auth-session", () => ({ getRequestSession: m.session }));
 vi.mock("@/lib/checkIns", () => ({
@@ -18,6 +19,7 @@ vi.mock("@/lib/checkIns", () => ({
 }));
 vi.mock("@/lib/promptHistory", () => ({ readPromptHistory: m.readPromptHistory }));
 vi.mock("@/lib/database", () => ({ getDatabasePool: vi.fn() }));
+vi.mock("@/lib/analysis/analysisResults", () => ({ refreshAnalysesSoon: m.refreshAnalysesSoon }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 import { DELETE, GET, PUT } from "./route";
 

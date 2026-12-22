@@ -36,6 +36,7 @@ const migrationFiles = [
   "015_imported_symptoms_and_workouts.sql",
   "016_check_in_reminder.sql",
   "017_about_you.sql",
+  "018_analysis_results.sql",
 ];
 
 const makeMetric = (
@@ -1716,6 +1717,89 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         checkIn: null,
         prompts: [],
       });
+    });
+  });
+
+  describe("saved analysis results", () => {
+    const records = async () => {
+      const analysis = await import("./analysis/analysisResults");
+      return { ...analysis, current: async () => analysis.readAnalyses(userId, await analysis.readAnalysisInput(userId)) };
+    };
+    const saved = async () =>
+      (await pool.query("SELECT analysis, method_version, input_fingerprint, as_of::text, result, xmin::text FROM analysis_results WHERE user_id=$1 ORDER BY analysis", [userId])).rows;
+    // Copies the seeded demo person's six weeks to this test's own account.
+    const fill = async () => {
+      const demo = (await pool.query("SELECT id FROM users WHERE email='demo@baseline.example'")).rows[0].id;
+      const { readDailyMetrics, insertDailyMetrics } = await import("./metricsRepository");
+      const days = (await readDailyMetrics(demo)).map((day) => ({ ...day, source: "apple_health" as const }));
+      await insertDailyMetrics(userId, days);
+      await pool.query(
+        "INSERT INTO daily_check_ins(user_id,local_date,energy,soreness,note) SELECT $1,local_date,energy,soreness,'' FROM daily_check_ins WHERE user_id=$2 AND (energy IS NOT NULL OR soreness IS NOT NULL)",
+        [userId, demo],
+      );
+      return days;
+    };
+
+    it("saves the same answer the calculation gives, and reuses it until a record changes", async () => {
+      const days = await fill();
+      const { current, readAnalysisInput } = await records();
+      const { runAnalyses } = await import("./analysis/analyses");
+      const first = await current();
+      expect(first.afterTraining.curves.length).toBeGreaterThan(0);
+      expect(first).toEqual(JSON.parse(JSON.stringify(runAnalyses(await readAnalysisInput(userId)))));
+      const rows = await saved();
+      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "linesUp"]);
+      expect(rows[0].result).toEqual(first.afterTraining);
+
+      expect(await current()).toEqual(first);
+      expect(await saved()).toEqual(rows);
+
+      const last = days[days.length - 1].date;
+      await pool.query("UPDATE daily_check_ins SET energy = CASE WHEN energy = 1 THEN 2 ELSE 1 END WHERE user_id=$1 AND local_date=(SELECT max(local_date) FROM daily_check_ins WHERE user_id=$1 AND energy IS NOT NULL AND local_date <= $2)", [userId, last]);
+      await current();
+      expect((await saved())[0].input_fingerprint).not.toBe(rows[0].input_fingerprint);
+    });
+
+    it("replaces a result saved by an older method", async () => {
+      await fill();
+      const { current } = await records();
+      const first = await current();
+      await pool.query("UPDATE analysis_results SET method_version = 99, result = '{}' WHERE user_id=$1", [userId]);
+      expect(await current()).toEqual(first);
+      expect((await saved()).every((r) => r.method_version === 1)).toBe(true);
+    });
+
+    it("keeps nothing once the records are gone, even from a run that started before the deletion", async () => {
+      await fill();
+      const { deleteAllRecords } = await import("./deleteAllData");
+      const { current, readAnalyses, readAnalysisInput } = await records();
+      const before = await readAnalysisInput(userId);
+      await current();
+      expect(await saved()).toHaveLength(2);
+      await deleteAllRecords(userId);
+      expect(await saved()).toEqual([]);
+      await readAnalyses(userId, before);
+      expect(await saved()).toEqual([]);
+
+      await fill();
+      await current();
+      await pool.query("DELETE FROM daily_check_ins WHERE user_id=$1", [userId]);
+      expect((await current()).linesUp).toEqual({ status: "collecting", days: 0 });
+      expect(await saved()).toEqual([]);
+    });
+
+    it("still answers when the results table is missing", async () => {
+      await fill();
+      const { current } = await records();
+      const first = await current();
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      await pool.query("ALTER TABLE analysis_results RENAME TO analysis_results_away");
+      try {
+        expect(await current()).toEqual(first);
+      } finally {
+        await pool.query("ALTER TABLE analysis_results_away RENAME TO analysis_results");
+        errors.mockRestore();
+      }
     });
   });
 
