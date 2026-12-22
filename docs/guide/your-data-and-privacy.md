@@ -33,7 +33,7 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you answers. It also disconnects Oura and Garmin, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you answers. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
 **Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, profile photo, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE.
 

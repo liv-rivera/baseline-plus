@@ -2,7 +2,7 @@
 
 The phone app is the main Baseline+ product, iPhone first and Android after. It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
 
-Where things stand: you can log in, see Today and fill in the check-in. Apple Health sync is next.
+Where things stand: you can log in, see Today, fill in the check-in and sync Apple Health. Sync hasn't run on a real iPhone yet. Trends and training are next.
 
 ## Why an app
 
@@ -16,11 +16,12 @@ Done:
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 
+- Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
+
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.
 
 Before the first TestFlight build:
 
-- Apple Health sync, so new days arrive on their own and today's totals keep updating
 - Trends: each reading and symptom over time
 - Training: recent sessions, and how symptoms went in the days after
 
@@ -29,6 +30,7 @@ Before other people get it:
 - Choosing check-in questions and starter sets in the app
 - Creating an account, resetting a password and deleting the account in the app. Apple requires in-app deletion for any app that lets people create accounts
 - A daily check-in reminder, sent by the phone itself
+- Symptoms logged in the Health app, and syncing in the background
 - Check-ins that work offline and send later
 
 Importing export files, downloading data and beta invites stay on the website.
@@ -39,6 +41,17 @@ Importing export files, downloading data and beta invites stay on the website.
 - **A JSON API on the web app.** The web pages save check-ins through Next.js server actions, which only they can call, so the app uses signed-in JSON routes that read check-in settings, save a day and return today's summary, reusing the logic in `src/lib`. They're described in [api.md](api.md).
 - **Better Auth's Expo plugin**, with the app's URL scheme added to trusted origins, so the app can sign in with email and password and keep its session.
 - **A hosted web app.** The phone needs a real address to talk to. The site runs at https://baselineplus.app on Vercel's free Hobby plan with the Neon database.
+
+## How Apple Health sync works
+
+The app reads Health on the phone (`mobile/src/features/health/`), turns it into days by the same rules as the export import, and sends them to `/api/apple-health` (see [api.md](api.md)). It only reads, and only while the app is open. The code that does the reading is `apple-health.ts`, the day rules are in `summarize.ts`, and `health-sync.ts` decides when to run.
+
+- iPhone and Watch both count the same walk. Apple's own daily sum counts it once, and sleep and heart readings come from the Watch when it has any.
+- Days follow the phone's current time zone. After a flight, the past week is worked out in the new one.
+- Apple never tells an app which permissions were refused, so a refused type looks like one with no data.
+- "Sync is on" is noted on the phone for each account, and on the server. Turning it off in the app or deleting all data on the website clears the server's, and the next sync notices.
+
+Access to Health needs an entitlement that Apple may not give a free account, so it's a separate build: `npm run ios:health` or `npm run ios:health:device`. `app.config.ts` adds the entitlement. In the normal build everything else works, and connecting says that the build can't read Apple Health.
 
 ## How the app signs in
 
@@ -71,14 +84,14 @@ Nothing beyond the domain gets paid for until it has to be.
 
 | Step | Cost | When |
 | --- | --- | --- |
-| Build on a Mac with Xcode (`npx expo run:ios`) | Free | From the start |
+| Build on a Mac with Xcode (`npm run ios`) | Free | From the start |
 | Test in the iOS Simulator, including HealthKit with sample data | Free | From the start |
 | Install on your own iPhone with a free Apple account | Free (installs expire after 7 days and get re-run from Xcode) | From the start |
 | Apple Developer Program, for TestFlight and the App Store | 99 USD a year | Only when the first TestFlight build is ready |
 | Android development and the emulator | Free | After the iPhone app |
 | Google Play developer account | 25 USD once | Only when Android is ready for Play testing |
 
-Expo's cloud builds aren't needed: building locally on the Mac covers it, and cloud builds for iPhone need the paid Apple account anyway. Whether a free Apple account can sign an app that reads Apple Health isn't settled: sources disagree and Apple's own page doesn't say in text. One build on the owner's Mac answers it. If Apple refuses, sync is tested in the Simulator until TestFlight.
+Expo's cloud builds aren't needed: building locally on the Mac covers it, and cloud builds for iPhone need the paid Apple account anyway. Whether a free Apple account can sign an app that reads Apple Health isn't settled: sources disagree and Apple's own page doesn't say in text. `npm run ios:health:device` on the owner's Mac answers it. If Apple refuses, sync is tested in the Simulator until TestFlight.
 
 Google Play makes new personal accounts run a closed test with at least 12 testers opted in for 14 days in a row before an app can go public, so the Android release takes at least two weeks longer than the build itself.
 
@@ -87,7 +100,7 @@ Google Play makes new personal accounts run a closed test with at least 12 teste
 1. Put the web app online (done)
 2. Privacy policy page, which App Store and Play review both ask for (done)
 3. JSON API and app sign-in on the server (done)
-4. App shell, log-in, Today and the check-in (done), then Apple Health sync, trends and training
+4. App shell, log-in, Today, the check-in and Apple Health sync (done), then trends and training
 5. TestFlight build on the owner's iPhone, which is also how beta testers will get the app
 6. Android
 

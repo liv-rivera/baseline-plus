@@ -1,0 +1,70 @@
+import * as SecureStore from 'expo-secure-store';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { AppState } from 'react-native';
+
+import { api, errorMessage } from '@/lib/api';
+
+import { askForHealth, hasAppleHealth, readHealth } from './apple-health';
+import { HealthSync, type HealthState } from './health-sync';
+
+const PATH = '/api/apple-health';
+
+function createSync(userId: string) {
+  // One note per account, so a second person logging in on this phone starts with sync off.
+  const key = `apple-health.${userId.replace(/[^\w.-]/g, '_')}`;
+  return new HealthSync({
+    ask: askForHealth,
+    read: readHealth,
+    connect: () => api(PATH, { method: 'PUT' }),
+    disconnect: () => api(PATH, { method: 'DELETE' }),
+    send: (batch) => api(PATH, { method: 'POST', body: batch }),
+    load: async () => {
+      const saved = await SecureStore.getItemAsync(key);
+      return saved === null ? null : Number(saved) || 0;
+    },
+    store: (last) =>
+      last === null
+        ? SecureStore.deleteItemAsync(key)
+        : SecureStore.setItemAsync(key, String(last)),
+    message: errorMessage,
+  });
+}
+
+const HealthContext = createContext<HealthSync | null>(null);
+
+/** Keeps Apple Health in step while someone is logged in. Does nothing on a device without it. */
+export function HealthProvider({ userId, children }: { userId: string; children: ReactNode }) {
+  const [sync] = useState(() => (hasAppleHealth() ? createSync(userId) : null));
+
+  useEffect(() => {
+    if (!sync) return;
+    void sync.start();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void sync.sync();
+    });
+    return () => subscription.remove();
+  }, [sync]);
+
+  return <HealthContext value={sync}>{children}</HealthContext>;
+}
+
+const nothing = () => () => {};
+const none = () => null;
+
+/** The sync and its state, or nulls on a device without Apple Health. */
+export function useHealth(): { sync: HealthSync | null; state: HealthState | null } {
+  const sync = useContext(HealthContext);
+  const state = useSyncExternalStore<HealthState | null>(
+    sync?.subscribe ?? nothing,
+    sync?.getState ?? none,
+    none
+  );
+  return { sync, state };
+}

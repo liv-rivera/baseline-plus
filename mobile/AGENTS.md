@@ -33,7 +33,7 @@ Run lint and typecheck before declaring any task done.
 
 Baseline+ pays for nothing it doesn't have to yet, so the app is built locally on a Mac with Xcode, not with EAS cloud builds:
 
-- `npm run ios` builds a development build and opens it in the iOS Simulator (`npx expo run:ios`).
+- `npm run ios` builds a development build and opens it in the iOS Simulator (`expo prebuild`, then `expo run:ios`). `npm run ios:health` does the same with Apple Health access.
 - `npm run ios:device` installs it on a plugged-in iPhone signed with a free Apple account (installs expire after 7 days).
 - EAS Build and TestFlight wait for the paid Apple Developer Program (task X14 / T282). Don't add `eas.json` or EAS commands before then.
 
