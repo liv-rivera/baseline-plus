@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
+import { runAnalyses } from "@/lib/analysis/analyses";
 import { averageMetrics, generateSampleMetrics } from "@/lib/sampleData";
 import { Dashboard } from "./Dashboard";
 import { SymptomPanel } from "./SymptomPanel";
@@ -8,7 +9,7 @@ const metrics = generateSampleMetrics("2027-02-01");
 const checkIns = metrics.flatMap((m) => (m.checkIn ? [{ date: m.date, checkIn: m.checkIn }] : []));
 
 it("shows each symptom by day and what lines up with training", () => {
-  render(<SymptomPanel metrics={metrics} checkIns={checkIns} vitals={[]} end="2027-02-01" days={42} />);
+  render(<SymptomPanel analyses={runAnalyses({ metrics, checkIns, vitals: [] })} checkIns={checkIns} vitals={[]} end="2027-02-01" days={42} />);
   expect(screen.getByRole("img", { name: /^Dizziness: \d+ answers in 42 days, averaging/ })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: /^Dizziness\. Training day .* Next day \+/ })).toBeInTheDocument();
   expect(screen.getAllByText(/higher than after similar lighter days, clearest the next day/).length).toBeGreaterThan(0);
@@ -16,7 +17,8 @@ it("shows each symptom by day and what lines up with training", () => {
 });
 
 it("counts down to the first comparison", () => {
-  render(<SymptomPanel metrics={[]} checkIns={checkIns.slice(0, 3)} vitals={[]} end={checkIns[2].date} days={14} />);
+  const few = checkIns.slice(0, 3);
+  render(<SymptomPanel analyses={runAnalyses({ metrics: [], checkIns: few, vitals: [] })} checkIns={few} vitals={[]} end={checkIns[2].date} days={14} />);
   expect(screen.getByText(/You have 3 so far/)).toBeInTheDocument();
 });
 

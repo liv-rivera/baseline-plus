@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { refreshAnalysesSoon } from "@/lib/analysis/analysisResults";
 import { getRequestSession } from "@/lib/auth-session";
 import { clearCheckIn, listCheckInFields, saveCheckIn } from "@/lib/checkIns";
 import { validDay } from "@/lib/journal";
@@ -41,11 +42,13 @@ export async function submitCheckIn(_: CheckInFormState, form: FormData): Promis
       const cleared = await clearCheckIn(owner, day, revision);
       if (!cleared) return { ok: false, message: "This check-in changed in another tab. Reload before clearing." };
       revalidatePath("/home", "layout");
+      refreshAnalysesSoon(owner);
       return { ok: true, cleared: true, message: "Check-in cleared." };
     }
     const result = await saveCheckIn(owner, day, await readSubmittedAnswers(owner, form), revision);
     if (!result.ok) return { ok: false, message: result.message };
     revalidatePath("/home", "layout");
+    refreshAnalysesSoon(owner);
     return { ok: true, revision: result.revision, message: "Saved." };
   } catch {
     return { ok: false, message: "Could not save. Please try again." };

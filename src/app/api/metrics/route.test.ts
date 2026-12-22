@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NO_ANALYSES } from "@/lib/analysis/analyses";
 import type { DailyMetrics } from "@/types/metrics";
 
 const getRequestSessionMock = vi.fn();
@@ -27,6 +28,8 @@ vi.mock("@/lib/metricsRepository", async () => {
 vi.mock("@/lib/journal", () => ({ recentCheckIns: async () => [] }));
 vi.mock("@/lib/vitalsRepository", () => ({ readVitals: async () => [] }));
 vi.mock("@/lib/importedDetails", () => ({ readImportedDetails: async () => ({ symptoms: [], workouts: [] }) }));
+
+vi.mock("@/lib/analysis/analysisResults", () => ({ readAnalyses: async () => NO_ANALYSES }));
 
 const { GET, POST } = await import("./route");
 const { DatabaseConfigurationError } = await import("@/lib/database");
@@ -69,7 +72,7 @@ describe("GET /api/metrics", () => {
 
     const response = await GET(new Request("http://localhost/api/metrics"));
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ metrics, averages, checkIns: [], vitals: [], workouts: [] });
+    await expect(response.json()).resolves.toEqual({ metrics, averages, checkIns: [], vitals: [], workouts: [], analyses: NO_ANALYSES });
     expect(readDailyMetricsMock).toHaveBeenCalledWith("user-1");
     expect(readMetricAveragesMock).toHaveBeenCalledWith("user-1");
   });

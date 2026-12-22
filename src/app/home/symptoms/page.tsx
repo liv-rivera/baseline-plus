@@ -1,20 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import { AfterTraining, SessionsHandled } from "@/components/dashboard/AfterTraining";
 import dashboard from "@/components/dashboard/Dashboard.module.css";
 import { LinesUp, SymptomDays } from "@/components/dashboard/SymptomPanel";
 import { DashboardTabs } from "@/components/shell/DashboardTabs";
-import { mergeWorkouts } from "@/lib/mergeImported";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 import styles from "../page.module.css";
 
 const DAYS = 42;
 
 export default function Symptoms() {
-  const { metrics, checkIns, vitals, workouts, loading, error } = useDailyMetrics();
-  const trained = useMemo(() => mergeWorkouts(metrics, workouts), [metrics, workouts]);
+  const { checkIns, vitals, analyses, loading, error } = useDailyMetrics();
   const end = checkIns.reduce((newest, c) => (c.date > newest ? c.date : newest), "");
   return (
     <div className={dashboard.dashboard}>
@@ -41,15 +38,15 @@ export default function Symptoms() {
           </section>
           <section className={dashboard.panel} aria-labelledby="after-title">
             <h2 id="after-title">After training</h2>
-            <AfterTraining metrics={trained} checkIns={checkIns} />
+            <AfterTraining response={analyses.afterTraining} checkIns={checkIns} />
           </section>
           <section className={dashboard.panel} aria-labelledby="handled-title">
             <h2 id="handled-title">Sessions and what followed</h2>
-            <SessionsHandled metrics={trained} checkIns={checkIns} />
+            <SessionsHandled response={analyses.afterTraining} checkIns={checkIns} />
           </section>
           <section className={dashboard.panel} aria-labelledby="lines-title">
             <h2 id="lines-title">What lines up</h2>
-            <LinesUp metrics={trained} checkIns={checkIns} vitals={vitals} />
+            <LinesUp result={analyses.linesUp} />
           </section>
         </>
       )}

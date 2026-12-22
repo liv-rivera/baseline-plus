@@ -28,6 +28,8 @@ export async function GET(request: Request) {
     COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'started_at',started_at,'name',activity_type,
       'duration_minutes',round(duration_seconds/60.0),'source',import_source) ORDER BY started_at)
       FROM activities WHERE user_id=$1 AND import_source IS NOT NULL),'[]') AS workouts,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('analysis',analysis,'method_version',method_version,'as_of',as_of::text,'result',result,'computed_at',computed_at)
+      ORDER BY analysis) FROM analysis_results WHERE user_id=$1),'[]') AS analysis_results,
     (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
       'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
       FROM about_you WHERE user_id=$1) AS about_you`,
