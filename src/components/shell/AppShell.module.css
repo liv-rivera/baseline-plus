@@ -180,6 +180,11 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
+  /* A soft wash of colour across the top, so pages don't sit on flat grey. */
+  background:
+    radial-gradient(1100px 420px at 15% -140px, rgba(31, 107, 76, 0.16), transparent 70%),
+    radial-gradient(900px 400px at 95% -180px, rgba(47, 111, 219, 0.12), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 .main {

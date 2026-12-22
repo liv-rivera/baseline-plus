@@ -16,6 +16,8 @@ type MetricHistoryChartProps = {
   data: MetricDetailRecord[];
   metricName: string;
   unit: string;
+  /** Line and fill colour; each metric has its own (see --metric-* in globals.css). */
+  color?: string;
 };
 
 const formatDate = (date: string) =>
@@ -24,7 +26,7 @@ const formatDate = (date: string) =>
     day: "numeric",
   });
 
-export const MetricHistoryChart = ({ data, metricName, unit }: MetricHistoryChartProps) => {
+export const MetricHistoryChart = ({ data, metricName, unit, color = "#2d725d" }: MetricHistoryChartProps) => {
   const chartData = data.map(({ date, total }) => ({
     dateLabel: formatDate(date),
     total,
@@ -36,8 +38,8 @@ export const MetricHistoryChart = ({ data, metricName, unit }: MetricHistoryChar
         <AreaChart data={chartData} margin={{ top: 12, right: 12, left: 2, bottom: 0 }}>
           <defs>
             <linearGradient id="metric-history-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#4c9a79" stopOpacity={0.34} />
-              <stop offset="100%" stopColor="#4c9a79" stopOpacity={0.03} />
+              <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={color} stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="#d8e1dc" />
@@ -65,11 +67,11 @@ export const MetricHistoryChart = ({ data, metricName, unit }: MetricHistoryChar
             type="monotone"
             dataKey="total"
             name={metricName}
-            stroke="#2d725d"
+            stroke={color}
             strokeWidth={3}
             fill="url(#metric-history-fill)"
-            dot={{ fill: "#d57b58", stroke: "#ffffff", strokeWidth: 2, r: 4 }}
-            activeDot={{ r: 6, stroke: "#ffffff", strokeWidth: 2 }}
+            dot={{ fill: color, stroke: "#ffffff", strokeWidth: 2, r: 4 }}
+            activeDot={{ r: 6, fill: color, stroke: "#ffffff", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>

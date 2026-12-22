@@ -1,8 +1,9 @@
 .card {
   padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .heading {
@@ -73,6 +74,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
+  box-shadow: none;
 }
 
 .questions {

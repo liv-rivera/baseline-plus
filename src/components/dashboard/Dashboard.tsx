@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Flame, Footprints, Minus, Moon, Wind, type LucideIcon } from "lucide-react";
 import { DashboardTabs } from "@/components/shell/DashboardTabs";
 import { ReadinessGauge } from "@/components/readinessGauge";
 import { calculateChange, calculateTrend } from "@/lib/metricCalculations";
@@ -49,11 +49,19 @@ const ranges = [
   { days: 90, label: "3 months" },
 ] as const;
 
-const kpis: Array<{ key: MetricKey; label: string; href?: string; format: (v: number | null) => string; unit?: string }> = [
-  { key: "steps", label: "Steps", href: "/home/steps", format: formatNumber },
-  { key: "moveCalories", label: "Move", href: "/home/move-calories", format: formatNumber, unit: "kcal" },
-  { key: "restMinutes", label: "Rest", href: "/home/rest", format: formatMinutes },
-  { key: "breatheMinutes", label: "Breathwork", href: "/home/breathwork", format: formatNumber, unit: "min" },
+const kpis: Array<{
+  key: MetricKey;
+  label: string;
+  href?: string;
+  format: (v: number | null) => string;
+  unit?: string;
+  tone: "kpiSteps" | "kpiMove" | "kpiRest" | "kpiBreathe";
+  icon: LucideIcon;
+}> = [
+  { key: "steps", label: "Steps", href: "/home/steps", format: formatNumber, tone: "kpiSteps", icon: Footprints },
+  { key: "moveCalories", label: "Move", href: "/home/move-calories", format: formatNumber, unit: "kcal", tone: "kpiMove", icon: Flame },
+  { key: "restMinutes", label: "Rest", href: "/home/rest", format: formatMinutes, tone: "kpiRest", icon: Moon },
+  { key: "breatheMinutes", label: "Breathwork", href: "/home/breathwork", format: formatNumber, unit: "min", tone: "kpiBreathe", icon: Wind },
 ];
 
 const comparisonRows: Array<{ key: Exclude<MetricKey, "readinessScore">; label: string }> = [
@@ -169,14 +177,19 @@ export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals =
       </section>
 
       <section className={styles.kpis} aria-label="Latest values">
-        {kpis.map(({ key, label, href, format, unit }) => {
+        {kpis.map(({ key, label, href, format, unit, tone, icon: Icon }) => {
           const value = typeof latest[key] === "number" ? (latest[key] as number) : null;
           const pct = percentChange(value, priorMedian(metrics, latest, key));
           const linked = Boolean(href) && !demo;
           const body = (
             <>
               <p className={styles.kpiLabel}>
-                {label}
+                <span className={styles.kpiName}>
+                  <span className={styles.kpiIcon} aria-hidden="true">
+                    <Icon size={16} strokeWidth={2.2} />
+                  </span>
+                  {label}
+                </span>
                 {linked && (
                   <span className={styles.kpiMore} aria-hidden="true">
                     Details <ChevronRight size={14} strokeWidth={2.2} />
@@ -191,12 +204,12 @@ export function Dashboard({ metrics, averages, checkIns = NO_CHECK_INS, vitals =
             </>
           );
           return linked && href ? (
-            <Link key={key} href={href} className={`${styles.kpi} ${styles.kpiLink}`}>
+            <Link key={key} href={href} className={`${styles.kpi} ${styles[tone]} ${styles.kpiLink}`}>
               {body}
               <span className="visually-hidden">View {label.toLowerCase()} details</span>
             </Link>
           ) : (
-            <div key={key} className={styles.kpi}>{body}</div>
+            <div key={key} className={`${styles.kpi} ${styles[tone]}`}>{body}</div>
           );
         })}
       </section>

@@ -10,9 +10,10 @@
   display: grid;
   gap: 18px;
   padding: 18px 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .field {
@@ -258,4 +259,231 @@
 .why svg {
   max-width: 100%;
   height: auto;
+}
+
+/* ---- Journal check-in (the full survey on the journal page) ----
+   One question per row, separated by hairlines; answers are segmented controls
+   rather than separate outlined buttons. Scoped to .journal so the dashboard's
+   quick check-in, which shares the controls above, keeps its own look. */
+.form.journal {
+  gap: 0;
+  padding: 6px 28px 22px;
+}
+
+.journal .field,
+.journal .number {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* A floated legend is laid out like any other child, so it can sit in the grid. */
+.journal .field > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.journal .label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.journal .hint {
+  min-height: 0;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* Segmented controls: one soft track, the chosen answer lifts out of it. */
+.journal .scale,
+.journal .yesNo {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.journal .yesNo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 240px;
+}
+
+.journal .ten {
+  gap: 2px;
+}
+
+.journal .scale button,
+.journal .yesNo button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.journal .scale button:hover,
+.journal .yesNo button:hover {
+  border: 0;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--ink);
+}
+
+.journal .scale button.selected,
+.journal .yesNo button.selected {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 24, 22, 0.12),
+    0 4px 12px rgba(31, 107, 76, 0.28);
+}
+
+/* Faces: soft tiles; the chosen one gets a green ring. */
+.journal .faces {
+  gap: 8px;
+}
+
+.journal .faces button {
+  justify-self: stretch;
+  min-height: 84px;
+  padding: 12px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-muted);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.journal .faces button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.journal .faces button.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.journal .face {
+  font-size: 30px;
+}
+
+/* Number answers: input and unit read as one field. */
+.journal .number {
+  display: grid;
+  max-width: none;
+}
+
+.journal .number > .label {
+  margin-bottom: 10px;
+}
+
+.journal .numberInput {
+  grid-template-columns: 120px auto;
+  justify-content: start;
+}
+
+/* Notes: tags as soft chips, then the free text. */
+.journal .tags {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.journal .tags button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.journal .tags button:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.journal .addTag {
+  margin-bottom: 10px;
+}
+
+.journal .addTag .secondary {
+  min-height: 40px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+}
+
+.journal .prompt {
+  margin: 16px 0 0;
+}
+
+/* Footer: save on the left, the rarely used "clear" tucked away on the right. */
+.journal .actions {
+  padding-top: 20px;
+}
+
+.journal .actions button {
+  min-height: 44px;
+  padding: 0 24px;
+  font-size: 15px;
+}
+
+.journal .clear {
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.journal .clear summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.journal .clear[open] {
+  padding: 12px 14px;
+  border: 1px solid var(--warn-soft);
+  border-radius: var(--radius-small);
+  background: #fdf6f3;
+}
+
+/* Wider screens: question on the left, answer on the right. */
+@media (min-width: 760px) {
+  .journal .field,
+  .journal .number {
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: center;
+  }
+
+  .journal .field > legend,
+  .journal .number > .label {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    align-self: start;
+    margin: 0;
+    padding-top: 10px;
+  }
+
+  .journal .field > :not(legend),
+  .journal .number > :not(.label) {
+    grid-column: 2;
+  }
 }

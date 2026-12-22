@@ -2,6 +2,14 @@ import { Footprints, Flame, HeartPulse, Moon, Wind, type LucideIcon } from "luci
 
 export type DashboardPage = { href: string; label: string; icon: LucideIcon };
 
+/** Chart colours for the metric pages; keep in step with --metric-* in globals.css. */
+export const metricColors = {
+  steps: "#2f6fdb",
+  move: "#d9481f",
+  rest: "#6b4fc4",
+  breathe: "#0f8a9b",
+} as const;
+
 /**
  * Detail pages that sit under Dashboard: in the sidebar and in the tab strip at the
  * top of the dashboard and each detail page. Add a page here and it shows up in both.
