@@ -12,6 +12,7 @@ import { sendAccountEmail } from "@/lib/accountEmail";
 import { appBaseUrl, previewOrigins } from "@/lib/appUrl";
 import { authTrustedOrigins } from "@/lib/authOrigins";
 import { mayRegister } from "@/lib/betaInvites";
+import { refreshBetaSpots } from "@/lib/betaSpots";
 import { getDatabasePool } from "@/lib/database";
 import { logAuthEvent } from "@/lib/serverLog";
 
@@ -110,7 +111,7 @@ export const auth = betterAuth({
     }),
   },
   user: {
-    deleteUser: { enabled: true },
+    deleteUser: { enabled: true, afterDelete: async () => refreshBetaSpots() },
     modelName: "users",
     fields: {
       name: "display_name",
@@ -191,6 +192,7 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
+    afterEmailVerification: async () => refreshBetaSpots(),
     sendVerificationEmail: ({ user, url }) =>
       sendAccountEmail("verify", user.email, url),
   },
