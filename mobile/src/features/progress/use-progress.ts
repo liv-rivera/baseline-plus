@@ -1,9 +1,8 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
 
 import { api } from '@/lib/api';
 import type { CheckInProgress } from '@/lib/types';
+import { useLoadOnShow } from '@/lib/use-load-on-show';
 
 /**
  * What the day's check-in gives back. It's an extra, so when it can't be read the screen
@@ -23,17 +22,7 @@ export function useProgress(date: string) {
     }
   }, [date]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load])
-  );
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void load();
-    });
-    return () => subscription.remove();
-  }, [load]);
+  useLoadOnShow(load);
 
   return { progress: progress?.date === date ? progress : null, load };
 }

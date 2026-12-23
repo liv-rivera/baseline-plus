@@ -8,8 +8,10 @@ import { Card } from '@/components/card';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { MetricCards } from '@/features/details/metric-cards';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
+import { OpeningCard, OpeningRise } from '@/features/opening/opening';
 import { PatternsCard } from '@/features/progress/patterns-card';
 import { useProgress } from '@/features/progress/use-progress';
 import { todayHeadline } from '@/features/today/headline';
@@ -17,7 +19,6 @@ import { ScoreRing } from '@/features/today/score-ring';
 import { useToday } from '@/features/today/use-today';
 import { VitalsCard } from '@/features/today/vitals-card';
 import { longDay } from '@/lib/dates';
-import { formatDuration, formatNumber } from '@/lib/format';
 import type { TodaySummary } from '@/lib/types';
 import { useLocalDay } from '@/lib/use-local-day';
 
@@ -57,15 +58,19 @@ export default function TodayScreen() {
               {error}
             </AppText>
           ) : null}
-          <Hero summary={summary} />
-          <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
-          {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
-          {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
-            <PatternsCard progress={progress} />
-          ) : null}
-          <ConnectHealthCard />
-          <VitalsCard vitals={summary.vitals} />
-          <Totals metrics={summary.metrics} />
+          <OpeningCard>
+            <Hero summary={summary} />
+          </OpeningCard>
+          <OpeningRise style={styles.rest}>
+            <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
+            {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
+            {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
+            {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
+              <PatternsCard progress={progress} />
+            ) : null}
+            <ConnectHealthCard />
+            <VitalsCard vitals={summary.vitals} />
+          </OpeningRise>
         </>
       ) : (
         <Loading error={error} onRetry={load} />
@@ -124,29 +129,10 @@ function CheckInCard({
   );
 }
 
-function Totals({ metrics }: { metrics: TodaySummary['metrics'] }) {
-  if (!metrics) return null;
-  const totals = [
-    { label: 'Steps', value: metrics.steps === null ? null : formatNumber(metrics.steps) },
-    { label: 'Move', value: metrics.moveCalories === null ? null : `${formatNumber(metrics.moveCalories)} kcal` },
-    { label: 'Breathwork', value: metrics.breatheMinutes ? formatDuration(metrics.breatheMinutes) : null },
-  ].filter((total) => total.value !== null);
-  if (!totals.length) return null;
-  return (
-    <View style={styles.totals}>
-      {totals.map(({ label, value }) => (
-        <Card key={label} style={styles.total}>
-          <AppText variant="small" tone="muted">
-            {label}
-          </AppText>
-          <AppText variant="heading">{value}</AppText>
-        </Card>
-      ))}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
+  rest: {
+    gap: Spacing.three,
+  },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -162,15 +148,5 @@ const styles = StyleSheet.create({
   },
   action: {
     marginTop: Spacing.two,
-  },
-  totals: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.three,
-  },
-  total: {
-    flexGrow: 1,
-    flexBasis: 100,
-    gap: Spacing.one,
   },
 });

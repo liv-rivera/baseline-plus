@@ -1,11 +1,11 @@
 import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif/400Regular';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, usePathname, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { Colors } from '@/constants/theme';
+import { Opening, OpeningProvider } from '@/features/opening/opening';
 import { authClient } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
@@ -25,28 +25,42 @@ const theme: Theme = {
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
-  // The splash screen stays up until we know who's signed in, so the log-in screen never
+  // The opening screen stays up until we know who's signed in, so the log-in screen never
   // flashes by. Only the first answer counts: later checks must not blank the screen.
   const known = (session !== null || !isPending) && (fontsLoaded || fontError !== null);
   const [ready, setReady] = useState(known);
   if (known && !ready) setReady(true);
 
-  useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
+  const onToday = usePathname() === '/' && session !== null;
 
-  if (!ready) return null;
   return (
     <ThemeProvider value={theme}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={session !== null}>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Protected>
-        <Stack.Protected guard={session === null}>
-          <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
-        </Stack.Protected>
-      </Stack>
+      <OpeningProvider>
+        {ready ? (
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={session !== null}>
+              <Stack.Screen name="(tabs)" options={{ title: 'Today' }} />
+              <Stack.Screen
+                name="details/[metric]"
+                options={{
+                  headerShown: true,
+                  title: '',
+                  // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
+                  fullScreenGestureEnabled: false,
+                  headerBackButtonDisplayMode: 'minimal',
+                  headerShadowVisible: false,
+                  headerTintColor: Colors.ink,
+                  headerStyle: { backgroundColor: Colors.bg },
+                }}
+              />
+            </Stack.Protected>
+            <Stack.Protected guard={session === null}>
+              <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+            </Stack.Protected>
+          </Stack>
+        ) : null}
+        <Opening ready={ready} toCard={onToday} />
+      </OpeningProvider>
     </ThemeProvider>
   );
 }
