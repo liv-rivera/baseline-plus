@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { useReminder } from '@/features/reminder/reminder-provider';
 import { api, errorMessage } from '@/lib/api';
 import type { CheckInDay, CheckInSettings } from '@/lib/types';
 import { useLoadOnShow } from '@/lib/use-load-on-show';
@@ -33,6 +34,7 @@ export function useCheckIn(date: string) {
   const [loaded, setLoaded] = useState<LoadedCheckIn | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>({ state: 'idle' });
+  const { reminder } = useReminder();
   const current = useRef<LoadedCheckIn | null>(null);
 
   const load = useCallback(async () => {
@@ -42,6 +44,7 @@ export function useCheckIn(date: string) {
         api<CheckInDay>(`/api/check-ins/${date}`),
       ]);
       setError(null);
+      if (day.checkIn) void reminder?.checkedIn(date);
       const before = current.current;
       // Answers on their way out, or nothing new: leave the form as it is.
       const unchanged =
@@ -51,11 +54,16 @@ export function useCheckIn(date: string) {
             before.saver.revision === day.checkIn?.revision &&
             JSON.stringify(before.settings.fields) === JSON.stringify(settings.fields)));
       if (unchanged) return;
+      const saver: CheckInSaver = new CheckInSaver(date, day.checkIn, calls, (next) => {
+        setStatus(next);
+        // Here and not on the screen, because a save can finish after the day was left.
+        if (next.state === 'saved') void reminder?.checkedIn(date, saver.revision !== undefined);
+      });
       const next: LoadedCheckIn = {
         version: (before?.version ?? 0) + 1,
         settings,
         day,
-        saver: new CheckInSaver(date, day.checkIn, calls, setStatus),
+        saver,
       };
       current.current = next;
       setStatus({ state: 'idle' });
@@ -63,7 +71,7 @@ export function useCheckIn(date: string) {
     } catch (caught) {
       setError(errorMessage(caught));
     }
-  }, [date]);
+  }, [date, reminder]);
 
   // Unsent answers get another try when the tab or the app is opened again.
   const refresh = useCallback(async () => {

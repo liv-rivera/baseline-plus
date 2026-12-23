@@ -48,6 +48,12 @@
         {
           "faceIDPermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

@@ -19,6 +19,7 @@ Done:
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
+- A daily check-in reminder, off until you turn it on under More (`mobile/src/features/reminder/`)
 
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.
 
@@ -30,7 +31,6 @@ Before other people get it:
 
 - Choosing check-in questions and starter sets in the app
 - Creating an account, resetting a password and deleting the account in the app. Apple requires in-app deletion for any app that lets people create accounts
-- A daily check-in reminder, sent by the phone itself
 - Symptoms logged in the Health app, and syncing in the background
 - Check-ins that work offline and send later
 
@@ -53,6 +53,21 @@ The app reads Health on the phone (`mobile/src/features/health/`), turns it into
 - "Sync is on" is noted on the phone for each account, and on the server. Turning it off in the app or deleting all data on the website clears the server's, and the next sync notices.
 
 Access to Health needs an entitlement that Apple may not give a free account, so it's a separate build: `npm run ios:health` or `npm run ios:health:device`. `app.config.ts` adds the entitlement. In the normal build everything else works, and connecting says that the build can't read Apple Health.
+
+## How the daily reminder works
+
+The phone schedules the reminder itself with `expo-notifications`. Nothing goes through our server or Apple's push service, so it needs no paid account, and the time you pick stays on the phone.
+
+- iOS can't check anything when a repeating notification comes up. So the app schedules the next 14 days one by one, and takes away a day once it has a check-in. Every time the app opens it tops them up.
+- That also means someone who doesn't open the app for two weeks stops being reminded until they come back.
+- A check-in made on the website only counts once the app has been opened that day. Until then the phone doesn't know about it.
+- It's at most one a day: picking a later time after today's reminder came starts tomorrow.
+- Reminders follow the phone's clock, also in another time zone. Logging out clears them, and logging back in brings them back.
+- The text says nothing about health or missed days, because it can show on a locked screen.
+
+`app.json` sets `enableRemoteNotifications` to `false`. Without that, the package asks for Apple's push entitlement, which a free account can't sign.
+
+The website has its own reminder, which isn't switched on yet ([how-it-works.md](how-it-works.md)). The two don't know about each other's times, so someone who turns on both on one iPhone gets two on a day without a check-in.
 
 ## How the app signs in
 

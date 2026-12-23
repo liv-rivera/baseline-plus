@@ -1,5 +1,6 @@
 import AppTabs from '@/components/app-tabs';
 import { HealthProvider } from '@/features/health/health-provider';
+import { ReminderProvider } from '@/features/reminder/reminder-provider';
 import { authClient } from '@/lib/auth';
 
 export default function TabsLayout() {
@@ -9,7 +10,9 @@ export default function TabsLayout() {
   if (!userId) return null;
   return (
     <HealthProvider key={userId} userId={userId}>
-      <AppTabs />
+      <ReminderProvider userId={userId}>
+        <AppTabs />
+      </ReminderProvider>
     </HealthProvider>
   );
 }

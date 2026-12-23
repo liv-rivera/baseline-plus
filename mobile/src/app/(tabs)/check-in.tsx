@@ -12,6 +12,7 @@ import type { SaveStatus } from '@/features/check-in/saver';
 import { useCheckIn } from '@/features/check-in/use-check-in';
 import { PatternsCard } from '@/features/progress/patterns-card';
 import { useProgress } from '@/features/progress/use-progress';
+import { useReminderTaps } from '@/features/reminder/reminder-provider';
 import { addDays, dayName, longDay } from '@/lib/dates';
 import type { CheckInProgress } from '@/lib/types';
 import { useLocalDay } from '@/lib/use-local-day';
@@ -24,10 +25,34 @@ export default function CheckInScreen() {
   // How many days back, so an app left open overnight moves on with the calendar.
   const [back, setBack] = useState(0);
   const date = addDays(today, -back);
-  return <Day key={date} date={date} today={today} onMove={(days) => setBack((n) => Math.max(0, n - days))} />;
+  // The reminder is about today, whichever day was left open here.
+  const taps = useReminderTaps();
+  const [seenTaps, setSeenTaps] = useState(taps);
+  return (
+    <Day
+      key={date}
+      date={date}
+      today={today}
+      onMove={(days) => setBack((n) => Math.max(0, n - days))}
+      reminded={taps !== seenTaps}
+      onReminded={() => {
+        setSeenTaps(taps);
+        setBack(0);
+      }}
+    />
+  );
 }
 
-function Day({ date, today, onMove }: { date: string; today: string; onMove: (days: number) => void }) {
+type DayProps = {
+  date: string;
+  today: string;
+  onMove: (days: number) => void;
+  /** The reminder was tapped, so this should be showing today. */
+  reminded: boolean;
+  onReminded: () => void;
+};
+
+function Day({ date, today, onMove, reminded, onReminded }: DayProps) {
   const { loaded, error, status, load } = useCheckIn(date);
   const { progress, load: loadProgress } = useProgress(date);
   useEffect(() => {
@@ -37,6 +62,9 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
   }, [status, loadProgress]);
   // Leaving the day would drop an answer that couldn't be saved.
   const stuck = status.state === 'error';
+  useEffect(() => {
+    if (reminded && !stuck) onReminded();
+  }, [reminded, stuck, onReminded]);
   return (
     <Screen
       title="Check-in"

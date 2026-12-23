@@ -9,6 +9,7 @@ import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { HealthSettingsCard } from '@/features/health/health-card';
+import { ReminderCard } from '@/features/reminder/reminder-card';
 import { authClient } from '@/lib/auth';
 import { API_URL, webUrl } from '@/lib/config';
 
@@ -46,6 +47,8 @@ export default function MoreScreen() {
           />
         </View>
       </Card>
+
+      <ReminderCard />
 
       <HealthSettingsCard />
 
