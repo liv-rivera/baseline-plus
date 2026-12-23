@@ -985,6 +985,31 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     }
   });
 
+  it("counts confirmed testers, leaving out the owner and the demo account", async () => {
+    vi.stubEnv("BASELINE_OWNER_EMAIL", "Owner-Spots@example.test");
+    const added = ["owner-spots@example.test", "demo@baseline.example", "tester-spots@example.test", "unconfirmed-spots@example.test"];
+    try {
+      const { countTesters, isBetaFull, TESTER_LIMIT } = await import("@/lib/betaSpots");
+      const before = await countTesters();
+      for (const email of added)
+        await pool.query(
+          "INSERT INTO users (id, email, display_name, email_verified) VALUES ($1, $2, 'Spots fixture', $3) ON CONFLICT DO NOTHING",
+          [randomUUID(), email, !email.startsWith("unconfirmed")],
+        );
+      expect(await countTesters()).toBe(before + 1);
+      expect(await isBetaFull()).toBe(false);
+      for (let i = before + 1; i < TESTER_LIMIT; i++)
+        await pool.query(
+          "INSERT INTO users (id, email, display_name, email_verified) VALUES ($1, $2, 'Spots fixture', true)",
+          [randomUUID(), `spot-${i}@example.test`],
+        );
+      expect(await isBetaFull()).toBe(true);
+    } finally {
+      await pool.query("DELETE FROM users WHERE display_name = 'Spots fixture'");
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("keeps one access request per address, caps the day and throttles each client", async () => {
     const { addRequest, approveRequest, countIphonePeople, listRequests, removeRequest, withinRequestLimit, REQUEST_LIMITS } = await import("@/lib/betaRequests");
     const { addInvite, removeInvite } = await import("@/lib/betaInvites");
