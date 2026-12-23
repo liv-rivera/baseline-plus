@@ -78,7 +78,7 @@ export default function Help() {
           items={[
             {
               q: "Can I change what the daily check-in asks?",
-              a: <p>Yes. Go to <strong>Settings &gt; Daily check-in</strong> to manage your fields, or start from a set made for a condition, such as POTS.</p>,
+              a: <p>Yes. Go to <strong>Settings &gt; Daily check-in</strong> to manage your fields, or start from a pre-built set of symptoms to track. There are sets for fibromyalgia, POTS, type 1 diabetes and other conditions.</p>,
             },
             {
               q: "What does the readiness score mean?",

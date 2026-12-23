@@ -18,7 +18,7 @@ Each account starts with three fields:
 
 Tap a number to pick it, and tap it again to clear it. The description for that number shows underneath, so you don't have to remember what a 3 means.
 
-Some fields use four faces instead: 😞 😐 🙂 😃. Each face has a short description under it. For Salt in the POTS starter set that's a rough amount, from about 10 mg to 1 g under 😞 up to about 6 to 10 g under 😃. It's a quick estimate, not something to weigh out.
+Some fields use four faces instead: 😞 😐 🙂 😃. Each face has a short description under it. For Salt that's a rough amount, from about 10 mg to 1 g under 😞 up to about 6 to 10 g under 😃. It's a quick estimate, not something to weigh out.
 
 In the journal, press **Save check-in** when you're done. You can come back and change it any time, and the button then says **Save changes**. To wipe a day's answers, open **Clear this day**, tick the box and press **Clear day**.
 

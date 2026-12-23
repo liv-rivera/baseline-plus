@@ -22,7 +22,7 @@ export default function HowItWorks() {
             },
             {
               title: "Check in each day",
-              body: "Score energy and the symptoms you choose in under a minute. Start from a set made for your condition or build your own fields.",
+              body: "Score energy and the symptoms you choose in under a minute. Start from a pre-built set of symptoms to track, or build your own.",
             },
             {
               title: "See the patterns",
