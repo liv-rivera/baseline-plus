@@ -9,6 +9,9 @@ import { compareWithSeen } from './patterns';
 // every tab until the app is next started, so it isn't missed at the bottom of a screen.
 const atLaunch = new Map<string, Promise<string[]>>();
 
+/** Where this phone notes the patterns an account has seen. */
+export const seenPatternsKey = (userId: string) => `patterns-seen.${userId.replace(/[^\w.-]/g, '_')}`;
+
 const read = (name: string) => {
   let seen = atLaunch.get(name);
   if (!seen) {
@@ -28,7 +31,7 @@ export function useNewPatterns(keys: string[]) {
     const now = JSON.parse(list) as string[];
     if (!userId || !now.length) return;
     let stopped = false;
-    const name = `patterns-seen.${userId.replace(/[^\w.-]/g, '_')}`;
+    const name = seenPatternsKey(userId);
     void (async () => {
       try {
         const seen = await read(name);

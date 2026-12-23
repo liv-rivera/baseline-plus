@@ -22,8 +22,8 @@ const theme: Theme = {
   },
 };
 
-/** A screen opened from a tab, with only a back button in its bar. */
-const underBar = {
+/** A bar with only a back button. The screen has its own title. */
+const backBar = {
   headerShown: true,
   title: '',
   headerBackButtonDisplayMode: 'minimal',
@@ -31,6 +31,18 @@ const underBar = {
   headerTintColor: Colors.ink,
   headerStyle: { backgroundColor: Colors.bg },
 } as const;
+
+/** The screens in settings/. Each has to be named here, so that only someone logged in can open it. */
+const SETTINGS_SCREENS = [
+  'account',
+  'password',
+  'about-you',
+  'check-in',
+  'connections',
+  'data',
+  'delete-data',
+  'plan',
+];
 
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
@@ -53,15 +65,21 @@ export default function RootLayout() {
               <Stack.Screen
                 name="details/[metric]"
                 options={{
+                  ...backBar,
                   // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
                   fullScreenGestureEnabled: false,
-                  ...underBar,
                 }}
               />
-              <Stack.Screen name="check-in-questions" options={underBar} />
+              <Stack.Screen name="delete-account" options={backBar} />
+              <Stack.Screen name="check-in-questions" options={backBar} />
+              {SETTINGS_SCREENS.map((name) => (
+                <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
+              ))}
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+              <Stack.Screen name="sign-up" options={backBar} />
+              <Stack.Screen name="forgot-password" options={backBar} />
             </Stack.Protected>
           </Stack>
         ) : null}

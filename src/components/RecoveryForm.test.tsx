@@ -41,3 +41,18 @@ it("fills in the email passed from the login page", () => {
   render(<RecoveryForm verify email="owner@example.test" />);
   expect(screen.getByLabelText("Email")).toHaveValue("owner@example.test");
 });
+
+it("sends people who started in the iPhone app back to it", async () => {
+  client.requestPasswordReset.mockResolvedValue({ error: null });
+  client.resetPassword.mockResolvedValue({ error: null });
+  const user = userEvent.setup();
+  const { unmount } = render(<RecoveryForm fromApp invalidLink />);
+  await user.type(screen.getByLabelText("Email"), "user@example.test");
+  await user.click(screen.getByText("Send reset link"));
+  expect(client.requestPasswordReset).toHaveBeenLastCalledWith({ email: "user@example.test", redirectTo: "/recover?from=app" });
+  unmount();
+  render(<RecoveryForm fromApp token="fixture" />);
+  await user.type(screen.getByLabelText("New password"), "new-test-password");
+  await user.click(screen.getByText("Save password"));
+  expect(await screen.findByRole("status")).toHaveTextContent("Go back to the Baseline+ app");
+});

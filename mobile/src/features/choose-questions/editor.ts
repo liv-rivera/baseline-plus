@@ -3,11 +3,17 @@ import type { CheckInField, CheckInQuestions } from '../../lib/types.ts';
 /** What a change answers with: the new questions and a line saying what happened. */
 export type Changed = CheckInQuestions & { message: string };
 
+/** A new name, new descriptions, or both. */
+export type QuestionEdits = { label?: string; scoreLabels?: string[] };
+
 /** The calls the editor makes. A failed call throws. */
 export type QuestionsApi = {
   read: () => Promise<CheckInQuestions>;
   order: (ids: string[]) => Promise<Changed>;
   setHidden: (id: string, hidden: boolean) => Promise<Changed>;
+  edit: (id: string, changes: QuestionEdits) => Promise<Changed>;
+  countAnswers: (id: string) => Promise<number>;
+  remove: (id: string) => Promise<Changed>;
   add: (question: { label: string; kind: CheckInField['kind']; unit: string | null }) => Promise<Changed>;
   addSet: (id: string) => Promise<Changed>;
 };
@@ -71,8 +77,21 @@ export class QuestionsEditor {
   }
 
   setHidden = (id: string, hidden: boolean) => this.change(() => this.calls.setHidden(id, hidden));
+  edit = (id: string, changes: QuestionEdits) => this.change(() => this.calls.edit(id, changes));
+  remove = (id: string) => this.change(() => this.calls.remove(id));
   add = (question: Parameters<QuestionsApi['add']>[0]) => this.change(() => this.calls.add(question));
   addSet = (id: string) => this.change(() => this.calls.addSet(id));
+
+  /** How many days would lose an answer if the question were deleted, or null when that can't be read. */
+  async countAnswers(id: string): Promise<number | null> {
+    this.set({ notice: null });
+    try {
+      return await this.calls.countAnswers(id);
+    } catch (error) {
+      this.set({ notice: { ok: false, text: this.describe(error) } });
+      return null;
+    }
+  }
 
   private get unsaved() {
     return this.state.busy || this.ordering !== null;

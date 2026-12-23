@@ -55,7 +55,10 @@ async function ready() {
 
 // What the Expo client sends: no Origin (native fetch), the app scheme in
 // expo-origin, and the stored session cookie in a Cookie header.
-const fromApp = (route, { scheme = "baselineplus://", cookie, body } = {}) =>
+const fromApp = (
+  route,
+  { scheme = "baselineplus://", cookie, body, headers } = {},
+) =>
   fetch(origin + route, {
     method: body ? "POST" : "GET",
     redirect: "manual",
@@ -64,6 +67,7 @@ const fromApp = (route, { scheme = "baselineplus://", cookie, body } = {}) =>
       "user-agent": "Baseline/1 CFNetwork Darwin",
       ...(body && { "content-type": "application/json" }),
       ...(cookie && { cookie }),
+      ...headers,
     },
     ...(body && { body: JSON.stringify(body) }),
   });
@@ -189,8 +193,29 @@ try {
   // Another app can't have the sign-in sent to it.
   assert.equal((await startGoogle("otherapp:///")).status, 403);
 
+  // Deleting the account in the app needs the password and the account's own id.
+  const again = cookieFrom(
+    await fromApp("/api/auth/sign-in/email", { body: { email, password } }),
+  );
+  const remove = (body, confirm = id) =>
+    fromApp("/api/auth/delete-user", {
+      cookie: again,
+      body,
+      headers: { "x-baseline-confirm-deletion": confirm },
+    });
+  assert.equal((await remove({ password: "wrong-password-123" })).status, 400);
+  assert.equal((await remove({ password }, "someone-else")).status, 403);
+  assert.equal((await remove({})).status, 403);
+  assert.equal((await fromApp("/api/metrics", { cookie: again })).status, 200);
+  assert.equal((await remove({ password })).status, 200);
+  assert.equal((await fromApp("/api/metrics", { cookie: again })).status, 401);
+  assert.equal(
+    (await db.query("SELECT 1 FROM users WHERE id = $1", [id])).rows.length,
+    0,
+  );
+
   console.log(
-    "PASS app sign-in: email and password from the baselineplus:// app, session kept via cookie, other schemes refused, sign-out ends the session, Google sign-in starts and returns to the app only.",
+    "PASS app sign-in: email and password from the baselineplus:// app, session kept via cookie, other schemes refused, sign-out ends the session, Google sign-in starts and returns to the app only, account deletion needs the password and ends the session.",
   );
 } finally {
   if (app && app.exitCode === null)

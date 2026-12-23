@@ -56,6 +56,16 @@ export const OUT_OF_TEN = "out of 10";
 export const FLUID_UNITS = ["L", "oz"] as const;
 export type FluidUnit = (typeof FLUID_UNITS)[number];
 
+/** What the website and the phone app say once a setting is saved. */
+export const CHECK_IN_TIME_SAVED: Record<CheckInTime, string> = {
+  morning: "Check-ins now describe last night and today.",
+  evening: "Check-ins now describe the day just finished.",
+};
+export const FLUID_UNIT_SAVED: Record<FluidUnit, string> = {
+  L: "Fluids are now in litres. Saved amounts were converted.",
+  oz: "Fluids are now in US fluid ounces. Saved amounts were converted.",
+};
+
 /** Litres in one US fluid ounce. */
 export const LITRES_PER_FL_OZ = 0.0295735;
 

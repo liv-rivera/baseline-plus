@@ -12,6 +12,9 @@ const calls: QuestionsApi = {
   read: () => api<CheckInQuestions>(FIELDS),
   order: (order) => api<Changed>(FIELDS, { method: 'PUT', body: { order } }),
   setHidden: (id, hidden) => api<Changed>(`${FIELDS}/${id}`, { method: 'PUT', body: { hidden } }),
+  edit: (id, changes) => api<Changed>(`${FIELDS}/${id}`, { method: 'PUT', body: changes }),
+  countAnswers: async (id) => (await api<{ answerDays: number }>(`${FIELDS}/${id}`)).answerDays,
+  remove: (id) => api<Changed>(`${FIELDS}/${id}`, { method: 'DELETE' }),
   add: (question) => api<Changed>(FIELDS, { method: 'POST', body: question }),
   addSet: (id) => api<Changed>('/api/check-ins/starter-sets', { method: 'POST', body: { id } }),
 };
