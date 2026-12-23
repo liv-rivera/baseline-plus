@@ -1,6 +1,6 @@
 # Mobile app plan
 
-The phone app is the main Baseline+ product, iPhone first and Android after. It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
+The phone app is the main Baseline+ product, for iPhone only (Android is on hold). It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
 
 Where things stand: you can log in, see Today, fill in the check-in, look back at your symptoms and daily totals, and sync Apple Health. Sync hasn't run on a real iPhone yet.
 
@@ -106,13 +106,9 @@ Nothing beyond the domain gets paid for until it has to be.
 | Build on a Mac with Xcode (`npm run ios`) | Free | From the start |
 | Test in the iOS Simulator, including HealthKit with sample data | Free | From the start |
 | Install on your own iPhone with a free Apple account | Free (installs expire after 7 days and get re-run from Xcode) | From the start |
-| Apple Developer Program, for TestFlight and the App Store | 99 USD a year | Only when the first TestFlight build is ready |
-| Android development and the emulator | Free | After the iPhone app |
-| Google Play developer account | 25 USD once | Only when Android is ready for Play testing |
+| Apple Developer Program, for TestFlight and the App Store | 99 USD a year | Once 10 people with iPhones have asked for access |
 
 Expo's cloud builds aren't needed: building locally on the Mac covers it, and cloud builds for iPhone need the paid Apple account anyway. Apple's [capability list](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) says a free account can sign an app that reads Apple Health, though some developers report Xcode refusing. `npm run ios:health:device` on the owner's Mac settles it. If Apple refuses, sync is tested in the Simulator until TestFlight.
-
-Google Play makes new personal accounts run a closed test with at least 12 testers opted in for 14 days in a row before an app can go public, so the Android release takes at least two weeks longer than the build itself.
 
 ## Order
 
@@ -120,7 +116,8 @@ Google Play makes new personal accounts run a closed test with at least 12 teste
 2. Privacy policy page, which App Store and Play review both ask for (done)
 3. JSON API and app sign-in on the server (done)
 4. App shell, log-in, Today, the check-in, Apple Health sync, Symptoms and the daily totals (done), then heart and sleep readings over time
-5. TestFlight build on the owner's iPhone, which is also how beta testers will get the app
-6. Android
+5. TestFlight build on the owner's iPhone, then for beta testers ([testflight.md](testflight.md))
+
+Android is on hold (22 December 2026).
 
 The invite beta waits for step 5.
