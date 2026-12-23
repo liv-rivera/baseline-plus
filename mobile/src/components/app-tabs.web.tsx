@@ -28,6 +28,9 @@ export default function AppTabs() {
           <TabTrigger name="check-in" href="/check-in" asChild>
             <TabButton>Check-in</TabButton>
           </TabTrigger>
+          <TabTrigger name="symptoms" href="/symptoms" asChild>
+            <TabButton>Symptoms</TabButton>
+          </TabTrigger>
           <TabTrigger name="more" href="/more" asChild>
             <TabButton>More</TabButton>
           </TabTrigger>

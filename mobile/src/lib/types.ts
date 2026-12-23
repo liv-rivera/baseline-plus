@@ -102,3 +102,86 @@ export type CheckInProgress = {
   note: { kind: string; text: string } | null;
   patterns: Patterns;
 };
+
+/** One part of a day's total: a walk, a session, a nap. */
+type Entry = { id: string; name: string; durationMinutes: number };
+
+/** A day's totals. null means nothing was recorded; 0 is a recorded zero. */
+export type DayRecord = {
+  date: string;
+  source?: string;
+  steps: number | null;
+  moveCalories: number | null;
+  restMinutes: number | null;
+  breatheMinutes: number | null;
+  activities: (Entry & { calories: number })[];
+  stepActivities: (Entry & { steps: number })[];
+  restPeriods: Entry[];
+  breathworkSessions: Entry[];
+};
+
+export type DayAnswers = {
+  date: string;
+  checkIn: {
+    energy: number | null;
+    soreness: number | null;
+    symptoms?: { label: string; kind: 'score' | 'faces' | 'yes_no' | 'number'; value: number | boolean }[];
+  };
+};
+
+/** GET /api/metrics, the parts the app shows. */
+export type Records = {
+  metrics: DayRecord[];
+  checkIns: DayAnswers[];
+  vitals: { date: string; highHeartRateAlerts?: number }[];
+};
+
+/** Points above or below the 3 days before, for the training day and the 3 days after it. */
+export type ResponseCurve = {
+  field: string;
+  bigger: number[];
+  lighter: number[];
+  days: number;
+  rise: { day: number; points: number } | null;
+};
+
+export type SessionOutcome = {
+  date: string;
+  minutes: number;
+  name: string;
+  effort: number | null;
+  result: 'up' | 'steady';
+  fields: string[];
+  settledAfter: number | null;
+};
+
+export type AfterTraining = {
+  basis: 'minutes' | 'effort';
+  middle: number | null;
+  curves: ResponseCurve[];
+  groups: { label: string; days: number; up: number }[];
+  sessions: SessionOutcome[];
+};
+
+export type LinesUp =
+  | { status: 'collecting'; days: number }
+  | {
+      status: 'ready';
+      days: number;
+      insights: {
+        factor: string;
+        field: string;
+        text: string;
+        groups: { label: string; average: number; days: number }[];
+      }[];
+    };
+
+/** GET /api/insights */
+export type Insights = {
+  asOf: string | null;
+  afterTraining: AfterTraining;
+  linesUp: LinesUp;
+  tracksCrashes: boolean;
+  evidence: Record<'afterTraining' | 'linesUp', { link: string }[]>;
+  needs: { checkInDays: number; biggerDays: number; sessionsPerGroup: number };
+};

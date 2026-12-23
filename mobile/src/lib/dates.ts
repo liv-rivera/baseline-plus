@@ -27,6 +27,9 @@ export const longDay = (day: string) =>
 export const shortDay = (day: string) =>
   format(day, { weekday: 'short', month: 'short', day: 'numeric' });
 
+/** "Dec 21" */
+export const monthDay = (day: string) => format(day, { month: 'short', day: 'numeric' });
+
 /** "Today", "Yesterday" or the date. */
 export function dayName(day: string, today: string): string {
   if (day === today) return 'Today';
