@@ -22,7 +22,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://baselineplus.app"),
   title: "Baseline+",
-  description: "See how training, sleep and symptoms line up over weeks. A personal project with a sample dashboard anyone can open.",
+  description: "See how training, sleep and symptoms line up over weeks. Explore the sample dashboard or request beta access.",
   openGraph: { siteName: "Baseline+", type: "website" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { title: "Baseline+" },
