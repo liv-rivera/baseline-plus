@@ -20,7 +20,6 @@ export default function Research() {
       <Hero kicker="The research" title="What’s behind each chart.">
         <p>
           The studies and guidelines Baseline+ is built on, how far to trust each one, and what the app does because of it.
-          This isn’t medical advice, and no clinician has reviewed it yet.
         </p>
       </Hero>
       {topics.map(({ topic, title, intro }, i) => (
@@ -29,6 +28,9 @@ export default function Research() {
             {RESEARCH.filter((entry) => entry.topic === topic).map((entry) => <Entry key={entry.id} entry={entry} />)}
           </ul>
           {topic === "conditions" && <p className={styles.missing}>{NOT_REVIEWED.join(", ")} haven’t been reviewed yet.</p>}
+          {i === topics.length - 1 && (
+            <p className={styles.note}>This page isn’t medical advice, and no clinician has reviewed it yet.</p>
+          )}
         </Section>
       ))}
       <CallToAction title="See it on sample data">

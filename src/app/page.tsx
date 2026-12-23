@@ -122,16 +122,15 @@ export default async function Home({
           <div>
             <h2 id="request-title">Try it with your own data.</h2>
             <p>
-              Baseline+ is a personal project, so new accounts are by invitation. Leave your email, and if you&apos;re
+              Baseline+ is in beta, and new accounts are by invitation. Leave your email, and if you&apos;re
               approved you&apos;ll get a link to create your account. It&apos;s free during the beta.
             </p>
             <p>
-              Testing starts here on the website. We plan to open the iPhone app to testers once enough people with iPhones
-              have asked, so tick the box if that&apos;s you.
+              Testing starts here on the website. We plan to open the iPhone app to testers later, so tick the box if you&apos;d
+              like to try it.
             </p>
             <p>
-              Just looking? <Link href="/demo">Open the sample dashboard</Link>, or read{" "}
-              <a href="https://github.com/liv-rivera/baseline-plus">the code on GitHub</a>.
+              Just looking? <Link href="/demo">Open the sample dashboard</Link>. No account needed.
             </p>
           </div>
           <RequestAccessForm />
