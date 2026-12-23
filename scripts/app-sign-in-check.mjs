@@ -26,8 +26,9 @@ const env = {
   BETTER_AUTH_SECRET: randomUUID() + randomUUID(),
   BASELINE_OWNER_EMAIL: "",
   BASELINE_MAIL_TRANSPORT: "resend",
-  GOOGLE_CLIENT_ID: "",
-  GOOGLE_CLIENT_SECRET: "",
+  // Made up: enough to start a Google sign-in, which never reaches Google here.
+  GOOGLE_CLIENT_ID: "app-check-client",
+  GOOGLE_CLIENT_SECRET: "app-check-secret",
   RESEND_API_KEY: "",
   RESEND_FROM_EMAIL: "",
 };
@@ -148,8 +149,48 @@ try {
   );
   assert.equal((await fromApp("/api/metrics", { cookie })).status, 401);
 
+  // Continue with Google: the app gets Google's address, then opens it through
+  // the server so the system log-in window holds the matching state cookie.
+  const startGoogle = (url) =>
+    fromApp("/api/auth/sign-in/social", {
+      body: { provider: "google", callbackURL: url, errorCallbackURL: url },
+    });
+  const google = await startGoogle("baselineplus:///");
+  assert.equal(google.status, 200);
+  const googleUrl = new URL((await google.json()).url);
+  assert.equal(googleUrl.origin, "https://accounts.google.com");
+  assert.equal(
+    googleUrl.searchParams.get("redirect_uri"),
+    origin + "/api/auth/callback/google",
+  );
+  const opened = await fetch(
+    origin +
+      "/api/auth/expo-authorization-proxy?" +
+      new URLSearchParams({ authorizationURL: googleUrl.href }),
+    { redirect: "manual" },
+  );
+  assert.equal(opened.status, 302);
+  assert.equal(opened.headers.get("location"), googleUrl.href);
+
+  // Turning Google down goes back to the app, without a session.
+  const declined = await fetch(
+    origin +
+      "/api/auth/callback/google?" +
+      new URLSearchParams({
+        error: "access_denied",
+        state: googleUrl.searchParams.get("state"),
+      }),
+    { redirect: "manual", headers: { cookie: cookieFrom(opened) } },
+  );
+  assert.equal(declined.status, 302);
+  assert.match(declined.headers.get("location"), /^baselineplus:\/\//);
+  assert.doesNotMatch(declined.headers.get("location"), /session_token/);
+
+  // Another app can't have the sign-in sent to it.
+  assert.equal((await startGoogle("otherapp:///")).status, 403);
+
   console.log(
-    "PASS app sign-in: email and password from the baselineplus:// app, session kept via cookie, other schemes refused, sign-out ends the session.",
+    "PASS app sign-in: email and password from the baselineplus:// app, session kept via cookie, other schemes refused, sign-out ends the session, Google sign-in starts and returns to the app only.",
   );
 } finally {
   if (app && app.exitCode === null)
