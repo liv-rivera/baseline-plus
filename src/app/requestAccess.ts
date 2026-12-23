@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { appBaseUrl } from "@/lib/appUrl";
 import { sendAccountEmail } from "@/lib/accountEmail";
 import { ownerEmail } from "@/lib/betaInvites";
+import { isBetaFull } from "@/lib/betaSpots";
 import { addRequest, validateRequestEmail, withinRequestLimit } from "@/lib/betaRequests";
 
 export interface RequestState {
@@ -13,11 +14,14 @@ export interface RequestState {
   email: string;
   note: string;
   iphone: boolean;
+  /** The beta was full when they sent it, so they joined the waitlist. */
+  waitlist?: boolean;
 }
 
 /**
  * Anyone can ask for beta access. The answer is the same whether or not the address already asked,
- * has an invite or has an account, so the form can't be used to look people up.
+ * has an invite or has an account, so the form can't be used to look people up. Once the beta is full
+ * everyone who asks joins the waitlist, which is the same list of requests, oldest first.
  */
 export async function requestAccess(_: RequestState, form: FormData): Promise<RequestState> {
   const typed = { email: String(form.get("email") ?? "").slice(0, 300), note: String(form.get("note") ?? "").slice(0, 300), iphone: form.get("iphone") === "yes" };
@@ -45,7 +49,8 @@ export async function requestAccess(_: RequestState, form: FormData): Promise<Re
         console.error("Unable to email the owner about a beta request.");
       }
     }
-    return done;
+    // Checked again here: the last spot may have gone while the page was open.
+    return { ...done, waitlist: await isBetaFull() };
   } catch {
     return problem("Your request didn't save. Please try again in a minute.");
   }

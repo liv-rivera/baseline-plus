@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { compactLinks, footerGroups, MEDICAL_DISCLAIMER } from "./siteLinks";
+import { compactLinks, footerGroups, MEDICAL_DISCLAIMER, REQUEST_ACCESS } from "./siteLinks";
 import styles from "./SiteFooter.module.css";
 
 const year = () => new Date().getFullYear();
@@ -8,7 +8,7 @@ const year = () => new Date().getFullYear();
  * Site footer. "full" is the multi-column footer on public pages; "compact" is a
  * single row for the sign-in page and inside the app.
  */
-export function SiteFooter({ variant = "full", className }: { variant?: "full" | "compact"; className?: string }) {
+export function SiteFooter({ variant = "full", className, requestLabel }: { variant?: "full" | "compact"; className?: string; requestLabel?: string }) {
   if (variant === "compact") {
     return (
       <footer className={[styles.compact, className].filter(Boolean).join(" ")}>
@@ -44,7 +44,7 @@ export function SiteFooter({ variant = "full", className }: { variant?: "full" |
                 <ul>
                   {group.links.map(({ href, label }) => (
                     <li key={href + label}>
-                      <Link href={href}>{label}</Link>
+                      <Link href={href}>{(href === REQUEST_ACCESS && requestLabel) || label}</Link>
                     </li>
                   ))}
                 </ul>
