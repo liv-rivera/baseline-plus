@@ -16,7 +16,7 @@ Done:
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
-- Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
+- Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
 
