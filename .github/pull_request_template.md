@@ -11,4 +11,4 @@
 - [ ] `npm run lint` passes
 - [ ] `npm run build` passes
 - [ ] Database migrations added/updated if schema changed
-- [ ] README updated if setup or behavior changed
+- [ ] README or docs updated if setup or behavior changed

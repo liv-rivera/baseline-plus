@@ -40,7 +40,7 @@ export function ConnectedDevices({
         ) : (
           <p className={settings.hint}>
             {siteOwner
-              ? "Not set up yet. Add the Oura app details to this site's settings first (see “Connected devices” in the README)."
+              ? "Not set up yet. Add the Oura app details to this site's settings first (see “Connected devices” in docs/how-it-works.md)."
               : "Not available yet. You can import an Oura export file for now."}
           </p>
         )}
@@ -58,7 +58,7 @@ export function ConnectedDevices({
               , then paste it here. Garmin shows it only once, and lets it last up to a year.
             </>
           ) : (
-            "Not set up yet. Add DEVICE_SYNC_KEY to this site's settings first (see “Connected devices” in the README)."
+            "Not set up yet. Add DEVICE_SYNC_KEY to this site's settings first (see “Connected devices” in docs/how-it-works.md)."
           )}
         </p>
       </Service>

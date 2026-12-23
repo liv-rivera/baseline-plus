@@ -25,8 +25,7 @@ export default function About() {
         </p>
         <p>
           Baseline+ started as one person&apos;s answer to that problem: a single dashboard that puts heart rate
-          variability, resting heart rate, sleep, training and a short daily check-in side by side. It&apos;s now being
-          shaped into something others can use too.
+          variability, resting heart rate, sleep, training and a short daily check-in side by side.
         </p>
       </Section>
 
@@ -62,8 +61,10 @@ export default function About() {
 
       <Section title="Where we are">
         <p>
-          Baseline+ is in private development. A small, invite-only beta is planned for 2027, alongside an iPhone app.
-          It&apos;s free while in beta. If you&apos;d like to hear when it opens, <Link href="/contact">get in touch</Link>.
+          Baseline+ is a personal project, not a company. It&apos;s free, and new accounts are by invitation. There&apos;s
+          an iPhone app in development too. The code is{" "}
+          <a href="https://github.com/liv-rivera/baseline-plus">on GitHub</a>, and anyone can open the{" "}
+          <Link href="/demo">sample dashboard</Link>.
         </p>
       </Section>
 
