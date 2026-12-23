@@ -63,9 +63,7 @@ export default function About() {
       <Section title="Where we are">
         <p>
           Baseline+ is in beta. It&apos;s free, and new accounts are by invitation. An iPhone app is in
-          development too. The code is{" "}
-          <a href="https://github.com/liv-rivera/baseline-plus">on GitHub</a>, and anyone can open the{" "}
-          <Link href="/demo">sample dashboard</Link>.
+          development too. Anyone can open the <Link href="/demo">sample dashboard</Link>.
         </p>
       </Section>
 

@@ -53,3 +53,9 @@
   margin-top: 20px;
   color: var(--muted);
 }
+
+.note {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 13px;
+}
