@@ -36,6 +36,7 @@ jobs:
           maestro test $T/2.yaml || FAIL=1
           xcrun simctl io $U screenshot after2.png
           at "$(date -v+1d +%m%d)1900${Y}.00"
+          xcrun simctl launch $U app.baselineplus.mobile
           maestro test $T/3.yaml || FAIL=1
           xcrun simctl terminate $U app.baselineplus.mobile
           at "$(date +%m%d)1959${Y}.45"; sleep 40

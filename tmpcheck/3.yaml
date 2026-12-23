@@ -1,6 +1,5 @@
 appId: app.baselineplus.mobile
 ---
-- launchApp: {stopApp: false}
 - tapOn: "Check-in"
 - extendedWaitUntil: {visible: "Energy", timeout: 30000}
 - tapOn: "4: Good"

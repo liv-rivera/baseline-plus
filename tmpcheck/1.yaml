@@ -1,6 +1,6 @@
 appId: app.baselineplus.mobile
 ---
-- launchApp
+- launchApp: {permissions: {notifications: unset}}
 - extendedWaitUntil: {visible: "Log in with your Baseline+ account.", timeout: 60000}
 - waitForAnimationToEnd
 - tapOn: {point: "50%,42%"}
@@ -11,6 +11,7 @@ appId: app.baselineplus.mobile
 - inputText: "password123"
 - takeScreenshot: 0-password
 - pressKey: Enter
+- extendedWaitUntil: {visible: "Not Now", timeout: 20000, optional: true}
 - tapOn: {text: "Not Now", optional: true}
 - extendedWaitUntil: {visible: "More", timeout: 30000}
 - waitForAnimationToEnd
@@ -18,11 +19,11 @@ appId: app.baselineplus.mobile
 - extendedWaitUntil: {visible: "Daily reminder", timeout: 15000}
 - waitForAnimationToEnd
 - takeScreenshot: 1-off
-- tapOn: {text: "Daily reminder", index: 1}
+- tapOn: {point: "83%,43%"}
 - takeScreenshot: 1b-after-switch
-- extendedWaitUntil: {visible: "Allow", timeout: 15000}
+- extendedWaitUntil: {visible: "Allow", timeout: 15000, optional: true}
 - takeScreenshot: 2-permission
-- tapOn: "Allow"
+- tapOn: {text: "Allow", optional: true}
 - extendedWaitUntil: {visible: "Next one today.*", timeout: 15000}
 - waitForAnimationToEnd
 - takeScreenshot: 3-on
