@@ -1,0 +1,22 @@
+appId: app.baselineplus.mobile
+---
+- launchApp
+- extendedWaitUntil: {visible: "Log in with your Baseline+ account.", timeout: 60000}
+- tapOn: "Email"
+- inputText: "sample@example.com"
+- pressKey: Enter
+- inputText: "password123"
+- pressKey: Enter
+- extendedWaitUntil: {visible: "More", timeout: 30000}
+- waitForAnimationToEnd
+- tapOn: "More"
+- extendedWaitUntil: {visible: "Daily reminder", timeout: 15000}
+- waitForAnimationToEnd
+- takeScreenshot: 1-off
+- tapOn: {text: "Daily reminder", index: 1}
+- extendedWaitUntil: {visible: "Allow", timeout: 15000}
+- takeScreenshot: 2-permission
+- tapOn: "Allow"
+- extendedWaitUntil: {visible: "Next one today.*", timeout: 15000}
+- waitForAnimationToEnd
+- takeScreenshot: 3-on

@@ -1,0 +1,11 @@
+appId: app.baselineplus.mobile
+---
+- extendedWaitUntil: {visible: ".*Time for your check-in.*", timeout: 90000}
+- takeScreenshot: 4-notification
+- tapOn: ".*Time for your check-in.*"
+- extendedWaitUntil: {visible: "Energy", timeout: 30000}
+- waitForAnimationToEnd
+- takeScreenshot: 5-tapped-opens-check-in
+- tapOn: "4.*"
+- extendedWaitUntil: {visible: "Saved", timeout: 15000}
+- takeScreenshot: 6-checked-in

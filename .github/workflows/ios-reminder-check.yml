@@ -1,0 +1,57 @@
+name: iOS reminder check (temporary)
+on:
+  push:
+    branches: [tmp/ios-reminder-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 80
+    env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci && npx expo prebuild -p ios && cat ios/*/*.entitlements
+        working-directory: mobile
+      - name: Build for the simulator
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          W=$(ls -d *.xcworkspace); S=$(basename "$W" .xcworkspace)
+          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > /tmp/build.log 2>&1 || { grep -E "error:|FAILED" /tmp/build.log | head -40; tail -30 /tmp/build.log; exit 1; }
+          cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app /tmp/app.app
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: /tmp/app.app }
+      - name: Try it
+        run: |
+          curl -Ls https://get.maestro.mobile.dev | bash; export PATH="$PATH:$HOME/.maestro/bin"
+          brew list openjdk@17 >/dev/null 2>&1 || true; export JAVA_HOME=${JAVA_HOME_17_arm64:-$JAVA_HOME_21_arm64}
+          node tmpcheck/server.mjs > /tmp/server.log 2>&1 &
+          sudo systemsetup -setusingnetworktime off || true
+          D=$(date +%m%d); Y=$(date +%Y)
+          at() { sudo date "$1"; date; }
+          at "${D}1930${Y}.00"
+          U=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b; xcrun simctl install $U /tmp/app.app
+          mkdir -p /tmp/shots; cd /tmp/shots; T=$GITHUB_WORKSPACE/tmpcheck
+          maestro test $T/1.yaml || FAIL=1
+          xcrun simctl terminate $U app.baselineplus.mobile
+          at "${D}1959${Y}.35"
+          maestro test $T/2.yaml || FAIL=1
+          xcrun simctl io $U screenshot after2.png
+          at "$(date -v+1d +%m%d)1900${Y}.00"
+          maestro test $T/3.yaml || FAIL=1
+          xcrun simctl terminate $U app.baselineplus.mobile
+          at "$(date +%m%d)1959${Y}.45"; sleep 40
+          xcrun simctl io $U screenshot 9-no-reminder-after-check-in.png
+          at "$(date -v+1d +%m%d)1959${Y}.45"; sleep 25
+          xcrun simctl io $U screenshot 10-next-day-again.png
+          exit ${FAIL:-0}
+      - if: always()
+        run: cp /tmp/server.log /tmp/shots/ 2>/dev/null; cp -R ~/.maestro/tests /tmp/shots/maestro 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: /tmp/shots }

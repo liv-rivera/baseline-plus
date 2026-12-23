@@ -1,0 +1,13 @@
+appId: app.baselineplus.mobile
+---
+- launchApp: {stopApp: false}
+- tapOn: "Check-in"
+- extendedWaitUntil: {visible: "Energy", timeout: 30000}
+- tapOn: "4.*"
+- extendedWaitUntil: {visible: "Saved", timeout: 15000}
+- tapOn: "More"
+- extendedWaitUntil: {visible: "Next one tomorrow.*", timeout: 15000}
+- takeScreenshot: 7-checked-in-next-tomorrow
+- tapOn: "8:00.*PM"
+- waitForAnimationToEnd
+- takeScreenshot: 8-picker
