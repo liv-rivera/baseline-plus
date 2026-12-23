@@ -92,6 +92,7 @@ Each device is turned on or off separately, and they share one time. If you move
 - **Thyroid:** Feeling cold, Feeling hot or sweaty, Racing heart, Brain fog, Meds taken.
 - **Asthma and breathing:** Breathlessness, Cough or wheeze, Reliever puffs, Preventer taken.
 - **Type 1 diabetes:** Time in range (%), Lows, Carbs before exercise (g), Low during exercise, Insulin changed for exercise. It uses time in range and a count of lows, so it works whether your meter shows mg/dL or mmol/L.
+- **Type 2 diabetes:** Thirst, Numbness or tingling, Lows, Low during exercise, Feet checked, Meds taken. Lows are mostly a concern with insulin and some tablets, so hide those two fields if they don't apply to you.
 - **Period and cycle:** Period today, Cramps, Bloating, Low mood, Headache.
 - **Session effort:** Session effort, from 0 (rest) to 10 (maximal). One tap for how hard training felt that day. Once most of your training days have one, session size is worked out as minutes × effort instead of minutes alone.
 - **Everyday training:** Stress, Mood (faces), Restful sleep, Caffeine (cups), Alcohol (drinks). No condition needed.
