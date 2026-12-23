@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/lib/api';
 import type { CheckInDay, CheckInSettings } from '@/lib/types';
@@ -34,22 +34,39 @@ export function useCheckIn(date: string) {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>({ state: 'idle' });
   const current = useRef<LoadedCheckIn | null>(null);
+  const latestRequest = useRef(0);
+  /** Set when a load had to wait for answers on their way out, so it runs again after them. */
+  const waiting = useRef(false);
+  /** The saver whose conflict was already followed by a fresh load. One each, so it can't loop. */
+  const caughtUp = useRef<CheckInSaver | null>(null);
 
   const load = useCallback(async () => {
+    const request = ++latestRequest.current;
+    const saverAtStart = current.current?.saver;
+    const revisionAtStart = saverAtStart?.revision;
     try {
       const [settings, day] = await Promise.all([
         api<CheckInSettings>('/api/check-ins/settings'),
         api<CheckInDay>(`/api/check-ins/${date}`),
       ]);
+      if (request !== latestRequest.current) return;
       setError(null);
       const before = current.current;
-      // Answers on their way out, or nothing new: leave the form as it is.
+      before?.saver.dropHidden(settings.fields.map((field) => field.id));
+      // Answers still on their way out, or saved while this was loading: what came back is
+      // already behind the form, so load again once they're in.
+      const savedMeanwhile = before?.saver === saverAtStart && before?.saver.revision !== revisionAtStart;
+      if (before && (before.saver.busy || savedMeanwhile)) {
+        waiting.current = true;
+        if (before.saver.busy) await before.saver.flush();
+        else setStatus({ state: 'saved' });
+        return;
+      }
       const unchanged =
         before &&
-        (before.saver.busy ||
-          (!before.saver.stale &&
-            before.saver.revision === day.checkIn?.revision &&
-            JSON.stringify(before.settings.fields) === JSON.stringify(settings.fields)));
+        !before.saver.stale &&
+        before.saver.revision === day.checkIn?.revision &&
+        JSON.stringify(before.settings.fields) === JSON.stringify(settings.fields);
       if (unchanged) return;
       const next: LoadedCheckIn = {
         version: (before?.version ?? 0) + 1,
@@ -61,9 +78,19 @@ export function useCheckIn(date: string) {
       setStatus({ state: 'idle' });
       setLoaded(next);
     } catch (caught) {
-      setError(errorMessage(caught));
+      if (request === latestRequest.current) setError(errorMessage(caught));
     }
   }, [date]);
+
+  useEffect(() => {
+    const saver = current.current?.saver;
+    // A question may have been hidden or changed somewhere else, which the server refuses.
+    const conflict = status.state === 'error' && saver?.stale && caughtUp.current !== saver;
+    if (!conflict && !(status.state === 'saved' && waiting.current)) return;
+    if (conflict) caughtUp.current = saver;
+    waiting.current = false;
+    void load();
+  }, [status, load]);
 
   // Unsent answers get another try when the tab or the app is opened again.
   const refresh = useCallback(async () => {
@@ -73,5 +100,5 @@ export function useCheckIn(date: string) {
 
   useLoadOnShow(refresh);
 
-  return { loaded, error, status, load };
+  return { loaded, error, status, load, refresh };
 }
