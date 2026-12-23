@@ -106,6 +106,17 @@ To turn it on, set these in `.env.local`, or in Vercel's Production environment 
 
 A sync fills in blank totals and updates numbers it wrote itself. `synced_day_totals` remembers what it wrote, so it never changes another source's total, a day corrected by hand, or a day that was deleted. Heart readings follow the same rule per day. The code is in `src/lib/deviceSync/`. Garmin doesn't document its responses, so that reader follows other open-source clients.
 
+## Usage counts
+
+A few private counts show whether beta testers keep coming back. `usage_days` holds one row per person, UTC day and part of the app: opened the dashboard, Symptoms page or journal, saved a check-in, added data, or used the iPhone app. There are no times, amounts or anything someone entered. `error_counts` holds how often a route failed each day and the type of error, with no link to a person.
+
+- **Off by default.** Nothing is recorded until the owner presses **Start counting** in Settings > Beta usage (`usage_counting`), and stopping works the same way.
+- **People can opt out** in Settings > Data & privacy (`usage_choices`), which deletes their counts. The owner and demo accounts are never counted.
+- **Deleting and downloading.** Delete all data and Delete my account remove a person's counts, and Download my records includes them. The daily device sync job deletes anything older than 12 months.
+- **The report** (`readUsageReport` in `src/lib/usageCounts.ts`) returns totals only.
+
+The list of features is in `src/lib/usageFeatures.ts`. Adding one changes what the Privacy Policy promises, so update the policy, the privacy guide and the Settings text with it.
+
 ## Daily reminder
 
 People can turn on one check-in reminder a day in Settings > Daily check-in. It's a web push notification, so it needs no app store or paid service. iPhones only allow it once the site is on the Home Screen (iOS 16.4 or later), which is what `src/app/manifest.ts` and `public/sw.js` are for.

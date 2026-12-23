@@ -35,6 +35,7 @@ npm run db:migrate:check-in-reminder
 npm run db:migrate:about-you
 npm run db:migrate:analysis-results
 npm run db:migrate:beta-requests
+npm run db:migrate:usage-counts
 npm run db:seed
 ```
 

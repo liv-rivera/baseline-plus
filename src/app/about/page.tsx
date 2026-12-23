@@ -46,7 +46,7 @@ export default function About() {
               title: "Your data stays yours",
               body: (
                 <>
-                  No ads, no tracking, no selling. Export or delete it any time. Read our{" "}
+                  No ads, no outside trackers, no selling. Export or delete it any time. Read our{" "}
                   <Link href="/security">trust principles</Link>.
                 </>
               ),

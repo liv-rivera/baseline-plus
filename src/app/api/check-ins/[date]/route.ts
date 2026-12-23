@@ -6,6 +6,7 @@ import { clearCheckIn, listCheckInFields, readCheckIn, saveCheckIn } from "@/lib
 import { buildPrompts, isPromptDate } from "@/lib/checkInPrompts";
 import { validDay } from "@/lib/journal";
 import { readPromptHistory } from "@/lib/promptHistory";
+import { countUseSoon } from "@/lib/usageCounts";
 
 export const runtime = "nodejs";
 
@@ -72,6 +73,7 @@ export async function PUT(request: Request, context: Context) {
     if (!result.ok) return apiError(result.conflict ? 409 : 400, result.message);
     revalidatePath("/home", "layout");
     refreshAnalysesSoon(owner);
+    countUseSoon(owner, "check_in");
     return ok({ date, revision: result.revision }, revision ? 200 : 201);
   } catch {
     console.error("Unable to save a check-in.");

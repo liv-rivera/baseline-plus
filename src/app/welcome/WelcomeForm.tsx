@@ -127,7 +127,8 @@ export function WelcomeForm({ owner, answers, time }: { owner: string; answers: 
       </div>
       <p className={styles.privacy}>
         Your answers are saved to your account when you finish. They&apos;re never sold or used for ads, and you can
-        change or clear them in Settings &gt; About you. Read our{" "}
+        change or clear them in Settings &gt; About you. We count which parts of Baseline+ get used, never what you enter, and
+        you can turn that off in Settings &gt; Data &amp; privacy. Read our{" "}
         <a className="text-link" href="/privacy" target="_blank" rel="noreferrer">
           Privacy Policy
         </a>
