@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 /** New accounts land here once after signing up (see home/layout.tsx). */
 export default async function Welcome() {
   const session = await getRequestSession(await headers());
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const id = session.user.id;
   return (
     <div className={styles.page}>

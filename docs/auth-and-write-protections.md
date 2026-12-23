@@ -22,9 +22,18 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 - Better Auth reads the client address from `X-Forwarded-For`. Vercel replaces that header with the real address, so it can't be faked there ([Vercel request headers](https://vercel.com/docs/headers/request-headers)). If the app is ever run straight on the internet with `next start` and no proxy in front, the header can be faked and needs a proxy that sets it.
 - Sign-up is invite-only, and a blocked address gets the same "check your email" answer as an invited one, so the response doesn't reveal who's on the list. **Tested:** no account is created.
 
+## The public request form
+
+`requestAccess` (the homepage's beta access form) is the only write anyone can make without signing in. It saves an email address, whether the person has an iPhone and an optional note to `beta_requests`, and nothing else.
+
+- 3 tries a minute for each client address, counted in `auth_rate_limits`, and 30 new requests a day in total, because each one emails the owner.
+- The answer is the same for a new address, a repeat, an invited address and an existing account, so the form doesn't reveal who has one.
+- A request never lets anyone sign up. Only the owner approving it adds the invite.
+- The email to the owner leaves out the address and note, since a stranger typed them.
+
 ## Account-scoped writes
 
-Every write takes the account from the session, never from the request:
+Every other write takes the account from the session, never from the request:
 
 | Write | Where | How it's scoped |
 | --- | --- | --- |
@@ -36,7 +45,7 @@ Every write takes the account from the session, never from the request:
 | Daily reminder | `turnOnReminder`, `turnOffReminder` actions | same; only known push services are accepted as addresses |
 | Check-in settings | `manageCheckIn` action | same; every query filters on `user_id` |
 | Delete all data | `deleteAllData` action | same; also needs "DELETE" typed |
-| Beta invites | `manageInvite` action | verified owner email only |
+| Beta invites and answering access requests | `manageInvite` action | verified owner email only |
 | Check-in from the phone app | `PUT`/`DELETE /api/check-ins/[date]` | session user; JSON only; cross-site requests refused |
 | Export | `GET /api/export` | session user, `Cache-Control: private, no-store` |
 

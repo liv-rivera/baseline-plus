@@ -26,7 +26,7 @@ export default async function ConnectionSettings({
   searchParams: Promise<{ connected?: string; problem?: string }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const { connected, problem } = await searchParams;
   const connections = await listConnections(session.user.id);
   const find = (provider: string) => {

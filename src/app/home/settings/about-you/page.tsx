@@ -9,7 +9,7 @@ export const metadata = { title: "About you · Baseline+" };
 
 export default async function AboutYouSettings() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   return (
     <>
       <p className={styles.lede}>Your age, conditions and fitness goals. Every question is optional.</p>

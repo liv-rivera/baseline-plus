@@ -47,7 +47,7 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   }
   const password = randomUUID();
   const newPassword = randomUUID();
-  await page.goto("/");
+  await page.goto("/log-in");
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -173,7 +173,7 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   await expect(
     page.getByRole("link", { name: "Baseline+", exact: true }),
   ).toBeFocused();
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Request beta access" })).toHaveAttribute("href", "/#request-access");
   await expect(page.getByRole("heading", { name: "Training", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(

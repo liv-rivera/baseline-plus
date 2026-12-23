@@ -37,6 +37,7 @@ const migrationFiles = [
   "016_check_in_reminder.sql",
   "017_about_you.sql",
   "018_analysis_results.sql",
+  "019_beta_requests.sql",
 ];
 
 const makeMetric = (
@@ -981,6 +982,36 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("keeps one access request per address, caps the day and throttles each client", async () => {
+    const { addRequest, approveRequest, countIphonePeople, listRequests, removeRequest, withinRequestLimit, REQUEST_LIMITS } = await import("@/lib/betaRequests");
+    const { addInvite, removeInvite } = await import("@/lib/betaInvites");
+    const asked = `${randomUUID()}@example.test`;
+    expect(await addRequest(asked.toUpperCase(), "  Trail runs ", true)).toBe("new");
+    expect(await addRequest(asked, "Again", false)).toBe("existing");
+    await addInvite(asked, null, userId);
+    expect((await listRequests()).find((r) => r.email === asked)).toMatchObject({ message: "Trail runs", hasIphone: true, invited: true, joined: false });
+    for (let i = 1; i < REQUEST_LIMITS.perDay; i++) expect(await addRequest(`cap-${i}@example.test`, "", false)).toBe("new");
+    expect(await addRequest("one-too-many@example.test", "", false)).toBe("full");
+    expect(await addRequest(asked, "", false)).toBe("existing");
+    await removeRequest("cap-1@example.test");
+    expect((await listRequests()).some((r) => r.email === "cap-1@example.test")).toBe(false);
+    // Approving moves the request to the invites and still counts the person once.
+    expect(await countIphonePeople()).toBe(1);
+    expect(await approveRequest(asked, userId)).toBe(true);
+    expect(await approveRequest(asked, userId)).toBe(false);
+    expect(await countIphonePeople()).toBe(1);
+    expect((await listRequests()).some((r) => r.email === asked)).toBe(false);
+    await removeInvite(asked);
+    await pool.query("DELETE FROM beta_requests");
+
+    const client = randomUUID();
+    const now = Date.now();
+    for (let i = 0; i < REQUEST_LIMITS.perClient; i++) expect(await withinRequestLimit(client, now + i)).toBe(true);
+    expect(await withinRequestLimit(client, now + 10)).toBe(false);
+    expect(await withinRequestLimit(randomUUID(), now + 10)).toBe(true);
+    expect(await withinRequestLimit(client, now + REQUEST_LIMITS.windowMs)).toBe(true);
   });
 
   it("inserts and reads back daily metrics with their contributions", async () => {

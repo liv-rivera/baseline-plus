@@ -18,7 +18,7 @@ export default async function AccountSettings({
   searchParams: Promise<{ error?: string }>;
 }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const accounts = await auth.api.listUserAccounts({ headers: await headers() });
   const { user } = session;
   return (

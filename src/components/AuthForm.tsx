@@ -4,12 +4,13 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { REQUEST_ACCESS } from "./site/siteLinks";
 import { PasswordInput } from "./PasswordInput";
 import styles from "./AuthForm.module.css";
 
 type AuthMode = "sign-in" | "sign-up";
 
-/** Where the verification link lands. The landing page sends signed-in people on to /home and explains a bad link. */
+/** Where the verification link lands. The homepage sends signed-in people on to /home and bad links to /log-in, which explains them. */
 export const VERIFY_CALLBACK = "/";
 
 const recoverHref = (action: "verify" | "reset", email: string) => {
@@ -102,7 +103,7 @@ export function AuthForm({
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/home",
-        errorCallbackURL: "/?google=failed",
+        errorCallbackURL: "/log-in?google=failed",
       });
       if (result.error) setError("Google sign-in couldn't finish. Log in with your password, then check Settings.");
     } catch {
@@ -170,7 +171,12 @@ export function AuthForm({
           <p className={styles.inviteNote}>
             {invitedEmail
               ? "You've been invited to the beta. Create your account with the address your invite went to."
-              : "Baseline+ is invite-only for now. Use the email address you were invited with."}
+              : (
+                <>
+                  Baseline+ is invite-only for now. Use the email address you were invited with. No invite yet?{" "}
+                  <Link className={styles.link} href={REQUEST_ACCESS}>Request beta access</Link>.
+                </>
+              )}
           </p>
         )}
       </div>

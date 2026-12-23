@@ -7,7 +7,8 @@
 
 import { emailArt, type EmailArtName } from "./emailArt.ts";
 
-export type AccountEmailAction = "verify" | "reset" | "invite";
+/** "approved" is the invite someone gets after asking on the homepage. "request" goes to the owner when someone asks for beta access. The others go to the person using the address. */
+export type AccountEmailAction = "verify" | "reset" | "invite" | "approved" | "request";
 
 export interface InlineImage {
   /** Referenced from the HTML as cid:<contentId>. */
@@ -182,13 +183,16 @@ function highlightsHtml() {
 function content(action: AccountEmailAction, email: string, url: string): { subject: string; text: string; layout: Layout } {
   const address = `<strong style="color:${colors.ink};">${escapeHtml(email)}</strong>`;
 
-  if (action === "invite") {
+  if (action === "invite" || action === "approved") {
+    const asked = action === "approved";
+    const opening = asked ? "Your request for beta access is approved." : "You're invited to the Baseline+ beta.";
+    const about = "Baseline+ is a training and recovery dashboard for active people living with a chronic illness. It puts your activity, sleep and how you felt in one place, so you can see how training and symptoms line up over time.";
     return {
-      subject: "You're invited to try Baseline+",
+      subject: asked ? "You're approved to try Baseline+" : "You're invited to try Baseline+",
       text: [
-        "You're invited to the Baseline+ beta.",
+        opening,
         "",
-        "Baseline+ is a training and recovery dashboard for active people living with a chronic illness. It puts your activity, sleep and how you felt in one place, so you can see how training and symptoms line up over time.",
+        about,
         "",
         ...inviteHighlights.map((item) => `- ${item.title}: ${item.body}`),
         "",
@@ -202,15 +206,43 @@ function content(action: AccountEmailAction, email: string, url: string): { subj
         art: "invite",
         artAlt: "Two cyclists riding a tree-lined lane, the closer one smiling",
         preview: "Your spot in the Baseline+ beta is ready.",
-        heading: "You're invited to the Baseline+ beta",
+        heading: asked ? "You're in. Welcome to the beta" : "You're invited to the Baseline+ beta",
         intro: [
-          "Baseline+ is a training and recovery dashboard for active people living with a chronic illness. It puts your activity, sleep and how you felt in one place, so you can see how training and symptoms line up over time.",
+          asked ? `${opening} ${about}` : about,
           `The beta is invite-only, so create your account with ${address}, the address this email was sent to.`,
         ],
         button: "Create my account",
         url,
         extra: highlightsHtml(),
-        footnote: "You're getting this because you were invited to the Baseline+ beta. If you weren't expecting it, you can ignore this email.",
+        footnote: asked
+          ? "You're getting this because someone asked for Baseline+ beta access with this address. If it wasn't you, you can ignore this email."
+          : "You're getting this because you were invited to the Baseline+ beta. If you weren't expecting it, you can ignore this email.",
+      },
+    };
+  }
+
+  if (action === "request") {
+    // Leaves out who asked and what they wrote: both are typed by a stranger, and Settings shows them.
+    return {
+      subject: "Someone asked for Baseline+ access",
+      text: [
+        "Someone asked for beta access on the Baseline+ homepage.",
+        "",
+        "See who it is, then approve or dismiss the request:",
+        "",
+        url,
+        "",
+        `This went to ${email} because it's the owner address for Baseline+.`,
+      ].join("\n"),
+      layout: {
+        art: "verify",
+        artAlt: "An envelope with a green check mark",
+        preview: "Approve or dismiss the request in Settings.",
+        heading: "Someone wants to try Baseline+",
+        intro: ["Someone asked for beta access on the homepage. See who it is, then approve or dismiss the request in Settings."],
+        button: "Review the request",
+        url,
+        footnote: `This went to ${email} because it's the owner address for Baseline+.`,
       },
     };
   }
