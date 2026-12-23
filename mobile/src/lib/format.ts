@@ -17,6 +17,14 @@ export const METRIC_NAMES: Record<Metric, string> = {
   sleep_duration: 'sleep',
 };
 
+/** How a reading compares with the person's own usual range. */
+export const READING_STATUS = {
+  usual: 'Usual for you',
+  above: 'Higher than usual',
+  below: 'Lower than usual',
+  unknown: 'Not enough days to compare',
+} as const;
+
 export function formatMetric(metric: Metric, value: number): string {
   if (metric === 'hrv') return `${Math.round(value)} ms`;
   if (metric === 'resting_heart_rate') return `${Math.round(value)} bpm`;
