@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -24,6 +25,7 @@ export default function MoreScreen() {
   const version = Constants.expoConfig?.version ?? '';
   const host = API_URL.replace(/^https?:\/\//, '');
   const { data: session } = authClient.useSession();
+  const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   const logOut = async () => {
     setLeaving(true);
@@ -45,6 +47,18 @@ export default function MoreScreen() {
             onPress={logOut}
           />
         </View>
+      </Card>
+
+      <Card style={styles.list}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/check-in-questions')}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+          <AppText>Check-in questions</AppText>
+          <AppText tone="muted" aria-hidden>
+            ›
+          </AppText>
+        </Pressable>
       </Card>
 
       <HealthSettingsCard />

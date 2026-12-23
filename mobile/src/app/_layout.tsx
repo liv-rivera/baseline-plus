@@ -22,6 +22,16 @@ const theme: Theme = {
   },
 };
 
+/** A screen opened from a tab, with only a back button in its bar. */
+const underBar = {
+  headerShown: true,
+  title: '',
+  headerBackButtonDisplayMode: 'minimal',
+  headerShadowVisible: false,
+  headerTintColor: Colors.ink,
+  headerStyle: { backgroundColor: Colors.bg },
+} as const;
+
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
@@ -43,16 +53,12 @@ export default function RootLayout() {
               <Stack.Screen
                 name="details/[metric]"
                 options={{
-                  headerShown: true,
-                  title: '',
                   // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
                   fullScreenGestureEnabled: false,
-                  headerBackButtonDisplayMode: 'minimal',
-                  headerShadowVisible: false,
-                  headerTintColor: Colors.ink,
-                  headerStyle: { backgroundColor: Colors.bg },
+                  ...underBar,
                 }}
               />
+              <Stack.Screen name="check-in-questions" options={underBar} />
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
