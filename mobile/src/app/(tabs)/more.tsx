@@ -1,26 +1,17 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { openWebPage } from '@/components/external-link';
+import { LinkList } from '@/components/link-list';
 import { Screen } from '@/components/screen';
-import { TextLink } from '@/components/text-link';
-import { Colors, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { HealthSettingsCard } from '@/features/health/health-card';
 import { authClient } from '@/lib/auth';
-import { API_URL, webUrl } from '@/lib/config';
-
-const links = [
-  { label: 'Full dashboard', path: '/home' },
-  { label: 'Import health data', path: '/home/import' },
-  { label: 'Settings', path: '/home/settings' },
-  { label: 'Help', path: '/help' },
-  { label: 'Privacy', path: '/privacy' },
-] as const;
+import { API_URL } from '@/lib/config';
 
 export default function MoreScreen() {
   const version = Constants.expoConfig?.version ?? '';
@@ -52,42 +43,30 @@ export default function MoreScreen() {
 
       <HealthSettingsCard />
 
-      <Card style={styles.list}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/check-in-questions')}
-          style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-          <AppText>Check-in questions</AppText>
-          <AppText tone="muted" aria-hidden>
-            ›
-          </AppText>
-        </Pressable>
-      </Card>
+      <LinkList
+        rows={[
+          { label: 'Account', detail: 'Name, password, Google, other devices', onPress: () => router.push('/settings/account') },
+          { label: 'About you', detail: 'Age, conditions and goals', onPress: () => router.push('/settings/about-you') },
+          { label: 'Daily check-in', detail: 'Questions, time of day and units', onPress: () => router.push('/settings/check-in') },
+          { label: 'Connected devices', detail: 'Oura and Garmin', onPress: () => router.push('/settings/connections') },
+          { label: 'Data & privacy', detail: 'Download or delete your records', onPress: () => router.push('/settings/data') },
+          { label: 'Plan', onPress: () => router.push('/settings/plan') },
+        ]}
+      />
 
       <AppText variant="small" tone="muted">
         These open the website, where you log in once more.
       </AppText>
-      <Card style={styles.list}>
-        {links.map(({ label, path }, index) => (
-          <Pressable
-            key={path}
-            accessibilityRole="link"
-            onPress={() => openWebPage(webUrl(path))}
-            style={({ pressed }) => [
-              styles.row,
-              index > 0 && styles.divider,
-              pressed && styles.pressed,
-            ]}>
-            <AppText>{label}</AppText>
-            <AppText tone="muted" aria-hidden>
-              ›
-            </AppText>
-          </Pressable>
-        ))}
-      </Card>
+      <LinkList
+        rows={[
+          { label: 'Full dashboard', webPath: '/home' },
+          { label: 'Import health data', webPath: '/home/import' },
+          { label: 'Help', webPath: '/help' },
+          { label: 'Privacy', webPath: '/privacy' },
+        ]}
+      />
 
       <View style={styles.footer}>
-        <TextLink tone="warn" label="Delete account" onPress={() => router.push('/delete-account')} />
         <AppText variant="small" tone="muted">
           Baseline+ {version} · {host}
         </AppText>
@@ -97,29 +76,11 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: {
-    paddingVertical: 0,
-    gap: 0,
-  },
-  row: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  divider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: Colors.lineStrong,
-  },
-  pressed: {
-    opacity: 0.6,
-  },
   action: {
     marginTop: Spacing.two,
   },
   footer: {
     alignItems: 'center',
-    gap: Spacing.three,
     marginTop: Spacing.two,
   },
 });

@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getRequestSession } from "@/lib/auth-session";
-import { deleteAllRecords } from "@/lib/deleteAllData";
+import { deletedMessage, deleteAllRecords } from "@/lib/deleteAllData";
 
 export type DeleteAllDataState = { ok: boolean; message: string };
 
@@ -20,10 +20,7 @@ export async function deleteAllData(
     revalidatePath("/home", "layout");
     return {
       ok: true,
-      message:
-        days === 1
-          ? "Deleted 1 day of records and all check-ins. Your account is still here."
-          : `Deleted ${days} days of records and all check-ins. Your account is still here.`,
+      message: deletedMessage(days),
     };
   } catch {
     console.error("Unable to delete account records.");

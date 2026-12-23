@@ -17,7 +17,8 @@ Done:
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
-- Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More. Renaming a question, deleting one with its answers, and the check-in time and fluid unit stay on the website (`mobile/src/features/choose-questions/`)
+- Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More > Daily check-in. Questions can be renamed there, and deleted with their answers once they're hidden (`mobile/src/features/choose-questions/`)
+- Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
@@ -34,7 +35,7 @@ Before other people get it:
 - Symptoms logged in the Health app, and syncing in the background
 - Check-ins that work offline and send later
 
-Importing export files, downloading data and beta invites stay on the website.
+Importing export files, connecting Oura or Garmin, the profile photo, beta invites and usage counts stay on the website.
 
 ## How it's built
 
@@ -87,7 +88,7 @@ export const authClient = createAuthClient({
 
 Neither link opens the app directly. The app only has a `baselineplus://` address, and iOS lets any other app claim the same one, so a link like that could hand someone's session or reset key to the wrong app. Universal links fix that, but they need the paid Apple membership.
 
-**Delete account**, at the bottom of More, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes the phone kept for that account (`forget-account.ts`). Anything new the app stores per account needs adding there.
+**Delete account**, under More > Account, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes the phone kept for that account (`forget-account.ts`). Anything new the app stores per account needs adding there.
 
 ### Google
 

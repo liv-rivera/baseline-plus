@@ -59,7 +59,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 
 **Review notes**
 
-> Baseline+ is invite-only, and only invited addresses can create an account, so please use the sample account in the sign-in details. It has sample records in it. Accounts are deleted in the app under More > Delete account.
+> Baseline+ is invite-only, and only invited addresses can create an account, so please use the sample account in the sign-in details. It has sample records in it. Accounts are deleted in the app under More > Account > Delete account.
 >
 > Apple Health is optional and read-only. Tap Connect Apple Health on Today to see the permission sheet. The app reads sleep, steps, active energy, heart rate variability, resting heart rate, high heart rate notifications, mindful minutes and workouts, to show them beside the person's own check-ins. It works without them.
 >

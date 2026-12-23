@@ -48,3 +48,24 @@ export function explainDelete(error: AuthError): string {
   if (unreachable(error)) return "We couldn't delete your account just now. Check your connection and try again.";
   return "That password isn't right. Check it and try again.";
 }
+
+/** For the settings that save in one tap, such as the name. */
+export function explainSave(error: AuthError): string {
+  if (error.status === 429) return TOO_MANY;
+  if (error.status === 401) return 'You were logged out. Log in again to change this.';
+  if (error.status === 0) return OFFLINE_MESSAGE;
+  return "We couldn't save that just now. Please try again.";
+}
+
+/** For checking the password again before a change to the account. */
+export function explainConfirm(error: AuthError): string {
+  if (error.status === 429) return TOO_MANY;
+  if (unreachable(error)) return OFFLINE_MESSAGE;
+  return "That password isn't right. Check it and try again.";
+}
+
+export function explainPasswordChange(error: AuthError): string {
+  if (error.status === 401) return 'You were logged out. Log in again to change your password.';
+  if (error.status === 429 || unreachable(error) || error.code === 'INVALID_PASSWORD') return explainConfirm(error);
+  return "We couldn't change your password. Check your current one and try again.";
+}

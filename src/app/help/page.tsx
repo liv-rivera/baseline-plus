@@ -105,7 +105,7 @@ export default function Help() {
                 <p>
                   Use <strong>Settings &gt; Delete all data</strong> to start fresh, or <strong>Delete my account</strong> at
                   the bottom of Settings to remove everything. In the iPhone app it&apos;s{" "}
-                  <strong>More &gt; Delete account</strong>. See our <Link href="/privacy">Privacy Policy</Link> for
+                  <strong>More &gt; Account &gt; Delete account</strong>. See our <Link href="/privacy">Privacy Policy</Link> for
                   details.
                 </p>
               ),

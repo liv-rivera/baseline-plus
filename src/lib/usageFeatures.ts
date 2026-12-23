@@ -37,3 +37,9 @@ export function errorPlace(path: unknown): string {
   if (pageFeature(path) || path === "/home/import") return path;
   return path.startsWith("/home/settings") ? "/home/settings" : "/home";
 }
+
+/** What to tell the person once their choice is saved. */
+export const usageChoiceMessage = (on: boolean) =>
+  on
+    ? "Usage counts are on again, starting from today."
+    : "Usage counts are off, and the ones we had for you are deleted.";

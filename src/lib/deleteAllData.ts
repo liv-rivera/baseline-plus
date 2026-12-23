@@ -26,6 +26,10 @@ export const RECORD_TABLES = [
   "usage_days",
 ] as const;
 
+/** What to tell the person once it's done. */
+export const deletedMessage = (days: number) =>
+  `Deleted ${days} ${days === 1 ? "day" : "days"} of records and all check-ins. Your account is still here.`;
+
 export async function deleteAllRecords(owner: string) {
   const client = await getDatabasePool().connect();
   try {

@@ -32,9 +32,16 @@ export default function CheckInQuestionsScreen() {
     <View style={styles.page}>
       <Screen title="Check-in questions" underBar>
         <AppText tone="muted">
-          Pick what you want to be asked. Changes show on the website too, and hiding a question keeps its answers.
+          Pick what you want to be asked. Changes show on the website too, and hiding a question keeps its
+          answers. To delete one for good, hide it first.
         </AppText>
-        <ShownQuestions fields={questions.fields} busy={busy} editor={editor} />
+        <ShownQuestions
+          fields={questions.fields}
+          busy={busy}
+          editor={editor}
+          faces={questions.faces}
+          limits={questions.limits}
+        />
         <AddQuestion limits={questions.limits} busy={busy} onAdd={editor.add} />
         <StarterSets sets={questions.starterSets} busy={busy} onAdd={editor.addSet} />
         <HiddenQuestions fields={questions.hidden} busy={busy} editor={editor} />

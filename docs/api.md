@@ -53,7 +53,8 @@ What the app's Check-in questions screen shows.
   "fields": [{ "id": "…", "label": "Energy", "kind": "score", "…": "…" }],
   "hidden": [{ "id": "…", "label": "Soreness", "kind": "score", "…": "…" }],
   "starterSets": [{ "id": "migraine", "name": "Migraine and headache", "description": "For migraine and …", "adds": ["Headache", "Nausea"] }],
-  "limits": { "label": 40, "unit": 12 }
+  "faces": ["😞", "😐", "🙂", "😃"],
+  "limits": { "label": 40, "scoreLabel": 80, "unit": 12 }
 }
 ```
 
@@ -66,7 +67,29 @@ The changes below all answer with the same shape plus a `message` to show, such 
 | `POST /api/check-ins/fields` | `{ "label": "Water", "kind": "number", "unit": "cups" }` | Adds a question (201). `kind` is any except `notes`, and `unit` only counts for numbers |
 | `PUT /api/check-ins/fields` | `{ "order": ["<field id>", "…"] }` | Sets the order. It has to name every question on the check-in once, or it's a 409: read again |
 | `PUT /api/check-ins/fields/{id}` | `{ "hidden": true }` | Hides a question, or shows it again with `false`. 404 when it doesn't exist |
+| `PUT /api/check-ins/fields/{id}` | `{ "label": "Salt", "scoreLabels": ["…"] }` | Renames a question, changes what its scores or faces mean, or both |
+| `DELETE /api/check-ins/fields/{id}` | none | Deletes a question and all its answers. Energy, Soreness and Notes answer 400: they can only be hidden |
 | `POST /api/check-ins/starter-sets` | `{ "id": "migraine" }` | Adds the set's missing questions. One that was hidden comes back with its answers |
+
+`GET /api/check-ins/fields/{id}` answers `{ "answerDays": 38 }`, to show before deleting.
+
+## Settings
+
+The rest of the app's settings screens. Every change answers with a `message` to show.
+
+| Request | Body | What it does |
+| --- | --- | --- |
+| `PUT /api/check-ins/settings` | `{ "checkInTime": "morning" }` or `{ "fluidUnit": "oz" }` | Saves one setting. A new fluid unit converts saved amounts |
+| `GET /api/about-you` | | `answers`, the `choices` for each question and `limits` |
+| `PUT /api/about-you` | the whole `answers` object | Saves it. A missing answer is a 400, never taken as cleared |
+| `GET /api/connections` | | Connected services with `needsReconnect`, `lastSyncedAt` and `problem`, and whether Oura can be connected |
+| `POST /api/connections/{provider}` | | Syncs `oura` or `garmin` now. `ok` is false when the service refused, and `message` says why |
+| `DELETE /api/connections/{provider}` | | Disconnects it. Its days stay |
+| `GET`/`PUT /api/usage/choice` | `{ "on": false }` | Reads or changes whether usage is counted |
+| `DELETE /api/records` | `{ "confirm": "DELETE" }` | Deletes all records and keeps the account |
+| `GET /api/plan` | | The current plan |
+
+Name, password, Google and other devices go through Better Auth.
 
 ## GET /api/check-ins/{date}
 

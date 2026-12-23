@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { PROVIDER_NAMES, type SyncErrorCode, type SyncProvider } from "@/lib/deviceSync/providers";
 import { changeConnection, type ConnectionState } from "./actions";
-import { syncProblem } from "./messages";
+import { syncProblem } from "@/lib/deviceSync/syncProblem";
 import settings from "../settings.module.css";
 import styles from "./connections.module.css";
 
