@@ -33,11 +33,13 @@ test('rest that was typed in or came from a CSV does not count as sleep', () => 
       record('2026-12-02', 'import', 500),
       record('2026-12-04', 'manual', 60),
       record('2026-12-05', 'garmin', null),
+      record('2026-12-06', 'demo', 450),
     ],
   });
   assert.deepEqual(sleep, [
     { date: '2026-12-01', value: 410 },
     { date: '2026-12-03', value: 430 },
+    { date: '2026-12-06', value: 450 },
   ]);
 });
 
