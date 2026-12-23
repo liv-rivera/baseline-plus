@@ -2,7 +2,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 
 import { Colors } from '@/constants/theme';
 
-/** Bottom tabs on iPhone and Android: Today, Check-in, Symptoms, More. */
+/** Bottom tabs on iPhone and Android: Today, Check-in, Trends, Symptoms, More. */
 export default function AppTabs() {
   return (
     <NativeTabs
@@ -21,6 +21,11 @@ export default function AppTabs() {
           sf={{ default: 'checkmark.circle', selected: 'checkmark.circle.fill' }}
           md="check_circle"
         />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="trends">
+        <NativeTabs.Trigger.Label>Trends</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="chart.xyaxis.line" md="show_chart" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="symptoms">

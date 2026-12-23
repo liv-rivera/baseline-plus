@@ -13,6 +13,22 @@ export function scaleTicks(max: number, inMinutes = false): number[] {
   return Array.from({ length: Math.ceil(target / step) + 1 }, (_, i) => i * step);
 }
 
+/**
+ * Round numbers around the readings, for numbers that never come near 0. `steps` are the
+ * sizes to choose from: the smallest keeps ordinary wobble from looking like a big swing.
+ */
+export function fittedTicks(values: number[], steps: readonly number[]): number[] {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const span = (step: number) => {
+    const from = Math.floor(low / step);
+    return { from, count: Math.max(1, Math.ceil(high / step) - from) };
+  };
+  const step = steps.find((size) => span(size).count <= 4) ?? Math.ceil((high - low) / 3);
+  const { from, count } = span(step);
+  return Array.from({ length: count + 1 }, (_, i) => (from + i) * step);
+}
+
 export const minuteTick = (value: number) =>
   value === 0 ? '0' : value % 60 === 0 ? `${value / 60} h` : value > 60 ? `${Math.floor(value / 60)}h ${value % 60}` : `${value} m`;
 
