@@ -9,10 +9,11 @@ const base = { unit: null, position: 0, systemKey: null, preset: null, promptMet
 const labels = ["None", "Mild", "Some", "Strong", "Severe"];
 const fields: CheckInField[] = [
   { ...base, id: "e", label: "Energy", kind: "score", scoreLabels: labels },
-  { ...base, id: "w", label: "Fluids", kind: "number", unit: "L" },
+  { ...base, id: "c", label: "Caffeine", kind: "number", unit: "cups" },
   { ...base, id: "d", label: "Dizziness", kind: "score", scoreLabels: labels },
   { ...base, id: "f", label: "Flare today", kind: "yes_no" },
   { ...base, id: "b", label: "Brain fog", kind: "score", scoreLabels: labels },
+  { ...base, id: "w", label: "Fluids", kind: "number", unit: "L" },
   { ...base, id: "n", label: "Notes", kind: "notes" },
 ];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -35,7 +36,7 @@ it("asks the first three tappable questions and keeps the rest under More", asyn
   const more = screen.getByText(/More questions/).closest("details")!;
   expect(more).not.toContainElement(energy);
   expect(more).not.toContainElement(screen.getByRole("radiogroup", { name: "Flare today" }));
-  expect(more).toContainElement(screen.getByLabelText(/Fluids/));
+  expect(more).toContainElement(screen.getByLabelText(/Caffeine/));
   expect(within(more).getByText("Brain fog")).toBeInTheDocument();
   expect(screen.queryByText("Notes")).toBeNull();
   expect(screen.getByRole("link", { name: "Add a note or tags" })).toHaveAttribute("href", `/home/journal?date=${localToday()}#check-in`);
@@ -51,6 +52,21 @@ it("saves a tap for today straight away", async () => {
   expect(url).toBe(`/api/check-ins/${localToday()}`);
   expect(JSON.parse(init.body)).toEqual({ answers: { e: 4 } });
   expect(onSaved).toHaveBeenCalledOnce();
+});
+
+it("saves a tapped fluid range, then the exact number typed over it", async () => {
+  const load = fetchMock.getMockImplementation()!;
+  const water = { ...base, id: "w", label: "Water", kind: "number", unit: "oz" };
+  fetchMock.mockImplementation(async (url: string, init?: RequestInit) => (url.endsWith("/settings") ? json({ fields: [water] }) : load(url, init)));
+  render(<QuickCheckIn />);
+  const ranges = await screen.findByRole("radiogroup", { name: "Water" });
+  const lastSaved = () => JSON.parse(fetchMock.mock.calls.at(-1)![1].body).answers;
+  await userEvent.click(within(ranges).getByRole("radio", { name: "64 to 96 oz" }));
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Saved"));
+  expect(lastSaved()).toEqual({ w: { range: 3 } });
+  await userEvent.type(screen.getByLabelText("Water, exact amount in oz"), "40{Enter}");
+  expect(within(ranges).getByRole("radio", { name: "32 to 64 oz" })).toHaveAttribute("aria-checked", "true");
+  await waitFor(() => expect(lastSaved()).toEqual({ w: "40" }));
 });
 
 it("points to the journal when the questions can't load", async () => {
@@ -108,7 +124,8 @@ describe("coming back after the questions changed somewhere else", () => {
     serve();
     window.dispatchEvent(new Event("focus"));
     await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
-    expect(screen.getByLabelText(/Fluids/).closest("label")).toHaveTextContent("Fluidsoz");
+    expect(screen.getByLabelText("Fluids, exact amount in oz")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "32 to 64 oz" })).toBeInTheDocument();
   });
 
   it("recovers from a tap on a question that was already hidden", async () => {

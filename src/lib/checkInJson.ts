@@ -10,10 +10,10 @@ export const CHECK_IN_JSON = `json_build_object(
                       'symptoms', COALESCE((
                         SELECT json_agg(jsonb_build_object(
                                  'label', f.label,
-                                 'kind', f.kind,
+                                 'kind', CASE WHEN f.kind = 'number' AND a.number IS NULL THEN 'range' ELSE f.kind END,
                                  'value', CASE WHEN f.kind IN ('score', 'faces') THEN to_jsonb(a.score)
                                                WHEN f.kind = 'yes_no' THEN to_jsonb(a.yes_no)
-                                               ELSE to_jsonb(a.number) END,
+                                               ELSE to_jsonb(COALESCE(a.number, a.score)) END,
                                  'unit', f.unit)
                                || CASE WHEN f.kind = 'faces'
                                        THEN jsonb_build_object('description', f.score_labels[a.score])

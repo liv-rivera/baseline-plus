@@ -9,7 +9,7 @@ import {
   setCheckInTime,
   setFluidUnit,
 } from "@/lib/checkIns";
-import { CHECK_IN_TIME_SAVED, FACES, FLUID_UNIT_SAVED, LIMITS } from "@/lib/checkInValues";
+import { CHECK_IN_TIME_SAVED, FACES, FLUID_RANGES, FLUID_UNIT_SAVED, LIMITS } from "@/lib/checkInValues";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 
 export const runtime = "nodejs";
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       getFluidUnit(owner),
       recentCheckInTags(owner),
     ]);
-    return ok({ checkInTime, fluidUnit, fields, recentTags, faces: FACES, limits: LIMITS });
+    return ok({ checkInTime, fluidUnit, fields, recentTags, faces: FACES, fluidRanges: FLUID_RANGES, limits: LIMITS });
   } catch {
     console.error("Unable to read check-in settings.");
     return unavailable();

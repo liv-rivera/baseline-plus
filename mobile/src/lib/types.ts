@@ -19,6 +19,8 @@ export type SavedAnswer =
   | { kind: 'faces'; score: number }
   | { kind: 'yes_no'; yesNo: boolean }
   | { kind: 'number'; number: number }
+  /** A fluid amount given as a range (1 to 4) instead of an exact number. */
+  | { kind: 'range'; range: number }
   | { kind: 'notes'; tags: string[]; note: string };
 
 export type SavedCheckIn = {
@@ -37,12 +39,17 @@ export type Prompt = {
   daysUsed: number;
 };
 
+/** Runs from `from` up to the next range's start. */
+export type FluidRange = { from: number; label: string };
+
 export type CheckInSettings = {
   checkInTime: 'morning' | 'evening';
   fluidUnit: 'L' | 'oz';
   fields: CheckInField[];
   recentTags: string[];
   faces: string[];
+  /** The ranges for number fields in each fluid unit. Missing from settings saved by an older version. */
+  fluidRanges?: Record<string, FluidRange[]>;
   limits: { tags: number; tag: number; note: number; number: number };
 };
 
@@ -174,7 +181,7 @@ export type DayAnswers = {
   checkIn: {
     energy: number | null;
     soreness: number | null;
-    symptoms?: { label: string; kind: 'score' | 'faces' | 'yes_no' | 'number'; value: number | boolean }[];
+    symptoms?: { label: string; kind: 'score' | 'faces' | 'yes_no' | 'number' | 'range'; value: number | boolean }[];
   };
 };
 
