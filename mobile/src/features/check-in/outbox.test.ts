@@ -252,3 +252,42 @@ test('the form can be shown offline with the questions and answers last seen', a
   next.forgetCopy();
   assert.equal(w.reopen().settings, null);
 });
+
+test('after deleting all data nothing is sent back up, also from days not opened since', async () => {
+  const w = world();
+  w.go('off');
+  await w.outbox.open(DAY).save('energy', 3);
+  await w.outbox.open('2026-12-20').save('energy', 2);
+
+  const next = w.reopen();
+  const saver = next.open(DAY);
+  w.go('on');
+  await next.deleteAll(async () => {});
+  await next.sendAll();
+  assert.equal(w.server(DAY), undefined);
+  assert.equal(w.server('2026-12-20'), undefined);
+  assert.equal(w.stored, null);
+  assert.deepEqual(next.getState().waiting, []);
+  assert.deepEqual(saver.answers(), {});
+
+  // The day can be filled in again.
+  await saver.save('energy', 5);
+  assert.deepEqual(w.server(DAY), { energy: 5 });
+});
+
+test('when deleting fails, waiting answers are kept and sent', async () => {
+  const w = world();
+  w.go('off');
+  await w.outbox.open(DAY).save('energy', 3);
+  w.go('on');
+  await assert.rejects(
+    w.outbox.deleteAll(async () => {
+      // Given while deleting: it waits.
+      await w.outbox.open(DAY).save('dizzy', 2);
+      assert.equal(w.server(DAY), undefined);
+      throw new Error('No.');
+    })
+  );
+  await w.outbox.sendAll();
+  assert.deepEqual(w.server(DAY), { energy: 3, dizzy: 2 });
+});

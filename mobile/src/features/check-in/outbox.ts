@@ -47,6 +47,7 @@ export class CheckInOutbox {
   private readonly waited: Set<string>;
   private copied: Copy | null;
   private active = true;
+  private paused = false;
   private sending: Promise<void> | null = null;
   private readonly calls: CheckInApi;
   private readonly files: PhoneFiles;
@@ -134,11 +135,32 @@ export class CheckInOutbox {
     this.writeCopy();
   }
 
+  /**
+   * Runs `deleteOnServer` with nothing on its way, then forgets every answer on this phone, so
+   * none of them is sent back up. When it fails, the answers stay and sending goes on.
+   */
+  async deleteAll<T>(deleteOnServer: () => Promise<T>): Promise<T> {
+    this.paused = true;
+    try {
+      await Promise.all([...this.savers.values()].filter((saver) => saver.sending).map((saver) => saver.flush()));
+      const result = await deleteOnServer();
+      // Days no one opened since the app started have no saver yet.
+      for (const date of Object.keys(this.days)) this.open(date);
+      this.waited.clear();
+      this.savers.forEach((saver) => saver.forget());
+      if (this.copied) this.copied = { ...this.copied, days: [] };
+      this.writeCopy();
+      return result;
+    } finally {
+      this.paused = false;
+    }
+  }
+
   private async whileActive<T>(call: () => Promise<T>): Promise<T> {
-    const loggedOut = () => Object.assign(new Error('Logged out.'), { status: 401 });
-    if (!this.active) throw loggedOut();
+    const notNow = () => Object.assign(new Error('Not sending now.'), { status: 401 });
+    if (!this.active || this.paused) throw notNow();
     const result = await call();
-    if (!this.active) throw loggedOut();
+    if (!this.active) throw notNow();
     return result;
   }
 

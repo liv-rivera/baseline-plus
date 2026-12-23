@@ -177,6 +177,18 @@ export class CheckInSaver {
     this.store();
   }
 
+  /** Forgets the day, sent or not, after all data was deleted. Only call it while nothing is sending. */
+  forget() {
+    this.unsent.clear();
+    this.known = {};
+    this.revision = undefined;
+    this.fresh = false;
+    // The form still shows the old answers, so the next load starts it over.
+    this.stale = true;
+    this.store();
+    this.report({ state: 'idle' });
+  }
+
   /** Says there's nothing to report, once a screen shows this day anew. */
   settle() {
     if (!this.busy) this.report({ state: 'idle' });
