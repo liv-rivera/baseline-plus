@@ -70,6 +70,29 @@ What the app needs to draw the check-in form.
 
 Removes the day's check-in and all its answers. Needs the current revision; answers 409 if the day changed or was already cleared.
 
+## GET /api/check-ins/progress?date=YYYY-MM-DD
+
+What the app gives back after a check-in: a line about the day, and how close the first pattern is. Send the phone's local date. Read it again once a save has gone through.
+
+```json
+{
+  "date": "2026-12-21",
+  "checkIns": 19,
+  "note": { "kind": "steadier", "text": "Energy has been steadier over the past 7 days than the week before." },
+  "patterns": {
+    "status": "collecting", "days": 18, "needsDays": 28, "windowDays": 90, "dateCounts": true,
+    "readingDays": 16, "needsReadingDays": 12,
+    "found": [], "evidenceLink": "/research#morning-readings"
+  }
+}
+```
+
+- `checkIns` is every day with a check-in, ever. There's no streak, and gaps are never mentioned.
+- `note` is `null` when the date has no check-in. `kind` is `hard_day`, `steadier`, `easier`, `best`, `better`, `usual` or `count`. The rules are in `src/lib/checkInNote.ts`: it describes the person's own answers, never says to do more, and on a hard day it only says thanks. The text is written for today, so show the count instead for an earlier day.
+- `patterns` is about the comparison with sleep, HRV and resting heart rate, the same as `linesUp` in `/api/insights`. `days` counts days with a 1-to-5 score in the last `windowDays`, so it can go down after a long gap. `dateCounts` says whether the date is one of them.
+- `readingDays` counts the days that also have a sleep or heart reading. Below `needsReadingDays`, a pattern can't show up however many check-ins there are.
+- `found` has the patterns, clearest first. The app announces each one once per phone.
+
 ## GET /api/today?date=YYYY-MM-DD
 
 The summary for the app's today screen. Send the phone's local date; without it the server's UTC date is used, which can be a day off.

@@ -78,3 +78,27 @@ export type TodaySummary = {
   checkIn: (SavedCheckIn & { summary: string | null }) | null;
   prompts: Prompt[];
 };
+
+export type Patterns = {
+  /** `collecting` until there are enough days with a 1-to-5 score to compare. */
+  status: 'collecting' | 'ready';
+  days: number;
+  needsDays: number;
+  windowDays: number;
+  /** Whether the date asked about has a score, so it's one of those days. */
+  dateCounts: boolean;
+  /** Days that also have a sleep or heart reading. */
+  readingDays: number;
+  needsReadingDays: number;
+  found: { factor: string; field: string; text: string }[];
+  evidenceLink: string;
+};
+
+export type CheckInProgress = {
+  date: string;
+  /** Days with a check-in, ever. */
+  checkIns: number;
+  /** One line about the day, or null when it has no check-in. */
+  note: { kind: string; text: string } | null;
+  patterns: Patterns;
+};
