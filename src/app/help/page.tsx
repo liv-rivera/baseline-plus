@@ -92,6 +92,10 @@ export default function Help() {
         <Faq
           items={[
             {
+              q: "How do I report a problem or suggest something?",
+              a: <p>When you&apos;re logged in, choose <strong>Send feedback</strong> in the menu. On a phone, it&apos;s the speech bubble at the top.</p>,
+            },
+            {
               q: "How do I download my data?",
               a: <p>Go to <strong>Settings &gt; Your data &gt; Download my records</strong> for a file with every day, activity and check-in.</p>,
             },

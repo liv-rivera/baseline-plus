@@ -56,6 +56,10 @@ export default function PrivacyGuide() {
           have added (like &quot;from run club&quot;). Only the owner sees it. It stays on the invite list after you
           delete your account, until the owner removes it.
         </li>
+        <li>
+          Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to the owner with your email
+          address, the page you came from and your browser, so they can look into it and reply.
+        </li>
       </ul>
       <p>
         When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device.
