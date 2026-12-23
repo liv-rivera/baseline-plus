@@ -16,9 +16,11 @@ import { HealthSync, type HealthState } from './health-sync';
 
 const PATH = '/api/apple-health';
 
+/** One note per account, so a second person logging in on this phone starts with sync off. */
+export const healthNoteKey = (userId: string) => `apple-health.${userId.replace(/[^\w.-]/g, '_')}`;
+
 function createSync(userId: string) {
-  // One note per account, so a second person logging in on this phone starts with sync off.
-  const key = `apple-health.${userId.replace(/[^\w.-]/g, '_')}`;
+  const key = healthNoteKey(userId);
   return new HealthSync({
     ask: askForHealth,
     read: readHealth,

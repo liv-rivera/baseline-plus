@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,6 +8,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
+import { TextLink } from '@/components/text-link';
 import { Colors, Spacing } from '@/constants/theme';
 import { useOutbox, useOutboxState } from '@/features/check-in/outbox-provider';
 import { HealthSettingsCard } from '@/features/health/health-card';
@@ -27,6 +29,7 @@ export default function MoreScreen() {
   const { data: session } = authClient.useSession();
   const outbox = useOutbox();
   const unsent = useOutboxState().waiting.length;
+  const router = useRouter();
   const [leaving, setLeaving] = useState(false);
   const logOut = async () => {
     setLeaving(true);
@@ -59,6 +62,18 @@ export default function MoreScreen() {
 
       <HealthSettingsCard />
 
+      <Card style={styles.list}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/check-in-questions')}
+          style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+          <AppText>Check-in questions</AppText>
+          <AppText tone="muted" aria-hidden>
+            ›
+          </AppText>
+        </Pressable>
+      </Card>
+
       <AppText variant="small" tone="muted">
         These open the website, where you log in once more.
       </AppText>
@@ -82,6 +97,7 @@ export default function MoreScreen() {
       </Card>
 
       <View style={styles.footer}>
+        <TextLink tone="warn" label="Delete account" onPress={() => router.push('/delete-account')} />
         <AppText variant="small" tone="muted">
           Baseline+ {version} · {host}
         </AppText>
@@ -113,6 +129,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
+    gap: Spacing.three,
     marginTop: Spacing.two,
   },
 });

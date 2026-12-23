@@ -6,7 +6,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 type Props = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'onBrand';
+  variant?: 'primary' | 'secondary' | 'onBrand' | 'danger';
   accessibilityHint?: string;
   disabled?: boolean;
 };
@@ -37,6 +37,7 @@ const textColor = {
   primary: '#ffffff',
   secondary: Colors.ink,
   onBrand: Colors.brand,
+  danger: '#ffffff',
 } as const;
 
 const styles = StyleSheet.create({
@@ -59,6 +60,9 @@ const styles = StyleSheet.create({
   onBrand: {
     backgroundColor: Colors.brandInk,
   },
+  danger: {
+    backgroundColor: Colors.warn,
+  },
   disabled: {
     opacity: 0.6,
   },
@@ -68,4 +72,5 @@ const pressedStyles = StyleSheet.create({
   primary: { backgroundColor: Colors.actionPressed },
   secondary: { backgroundColor: Colors.surfaceMuted },
   onBrand: { opacity: 0.85 },
+  danger: { opacity: 0.85 },
 });

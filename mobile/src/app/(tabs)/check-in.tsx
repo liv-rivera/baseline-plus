@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -42,6 +43,7 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
     const timer = setTimeout(() => void loadProgress(), SETTLE_MS);
     return () => clearTimeout(timer);
   }, [status, loadProgress]);
+  const router = useRouter();
   return (
     <Screen
       title="Check-in"
@@ -68,7 +70,13 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
           ) : null}
           <Status state={status.state} offline={offline} />
           <Questions key={loaded.version} {...loaded} />
+          {loaded.settings.fields.length ? null : (
+            <Card>
+              <AppText>There are no questions on your check-in. Add the ones that matter to you.</AppText>
+            </Card>
+          )}
           {progress ? <Payoff progress={progress} isToday={date === today} /> : null}
+          <Button variant="secondary" label="Choose questions" onPress={() => router.push('/check-in-questions')} />
         </>
       ) : (
         <Loading error={error} onRetry={load} />

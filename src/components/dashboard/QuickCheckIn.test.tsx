@@ -13,6 +13,7 @@ const fields: CheckInField[] = [
   { ...base, id: "d", label: "Dizziness", kind: "score", scoreLabels: labels },
   { ...base, id: "f", label: "Flare today", kind: "yes_no" },
   { ...base, id: "b", label: "Brain fog", kind: "score", scoreLabels: labels },
+  { ...base, id: "w", label: "Fluids", kind: "number", unit: "L" },
   { ...base, id: "n", label: "Notes", kind: "notes" },
 ];
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -110,7 +111,7 @@ it("comes back if an answer tapped just before hiding didn't save", async () => 
 });
 
 describe("coming back after the questions changed somewhere else", () => {
-  const changed = fields.filter((f) => f.id !== "f").map((f) => (f.id === "c" ? { ...f, unit: "mg" } : f));
+  const changed = fields.filter((f) => f.id !== "f").map((f) => (f.id === "w" ? { ...f, unit: "oz" } : f));
   const serve = (saveStatus = 201) =>
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
       if (init?.method === "PUT") return json(saveStatus === 201 ? { revision: "r1" } : { error: "A field changed." }, saveStatus);
@@ -123,7 +124,8 @@ describe("coming back after the questions changed somewhere else", () => {
     serve();
     window.dispatchEvent(new Event("focus"));
     await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
-    expect(screen.getByLabelText(/Caffeine/).closest("label")).toHaveTextContent("Caffeinemg");
+    expect(screen.getByLabelText("Fluids, exact amount in oz")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "32 to 64 oz" })).toBeInTheDocument();
   });
 
   it("recovers from a tap on a question that was already hidden", async () => {

@@ -1442,6 +1442,13 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect((await listCheckInFields(userId))[0].label).toBe("Notes");
       expect(await reorderCheckInFields(userId, [active[0].id])).toBe(false);
 
+      // With Notes kept last, a question added after reordering still lands above it.
+      expect(await reorderCheckInFields(userId, active.map((f) => f.id))).toBe(true);
+      const nausea = await addCheckInField(userId, { label: "Nausea", kind: "score" });
+      if (!nausea.ok) throw new Error(nausea.message);
+      expect((await listCheckInFields(userId)).slice(-2).map((f) => f.label)).toEqual(["Nausea", "Notes"]);
+      expect(await deleteCheckInField(userId, nausea.field.id)).toBe(true);
+
       expect(await countFieldAnswers(userId, pain.field.id)).toBe(2);
       expect(await deleteCheckInField(userId, energy.id)).toBe(false);
       expect(await deleteCheckInField(legacyUser, pain.field.id)).toBe(false);

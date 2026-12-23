@@ -15,6 +15,7 @@ import {
   setFluidUnit,
   updateCheckInField,
 } from "@/lib/checkIns";
+import { describePresetResult } from "@/lib/checkInPresets";
 import { CHECK_IN_FIELD_KINDS, type CheckInFieldKind } from "@/lib/checkInValues";
 
 export interface ManageState {
@@ -93,7 +94,7 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
       case "preset": {
         const result = await applyCheckInPreset(owner, String(form.get("preset") ?? ""));
         if (!result.ok) return { ok: false, message: result.message };
-        return done(describePreset(result.added, result.restored, result.skipped));
+        return done(describePresetResult(result));
       }
       default:
         return { ok: false, message: "Unknown change." };
@@ -101,18 +102,4 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
   } catch {
     return { ok: false, message: "Could not save. Please try again." };
   }
-}
-
-function list(labels: string[]): string {
-  if (labels.length <= 1) return labels.join("");
-  return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
-}
-
-function describePreset(added: string[], restored: string[], skipped: string[]): string {
-  const parts: string[] = [];
-  if (added.length) parts.push(`Added ${list(added)}.`);
-  if (restored.length) parts.push(`Brought back ${list(restored)}.`);
-  if (!added.length && !restored.length) return "You already have every field in this set.";
-  if (skipped.length) parts.push(`You already had ${list(skipped)}.`);
-  return parts.join(" ");
 }
