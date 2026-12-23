@@ -12,11 +12,11 @@ The web app can only get Apple Health data from a full export: a zip you make on
 
 Done:
 
-- Log in and stay logged in
+- Log in with email and password or with Google, and stay logged in
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
-- Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
+- Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
 
@@ -77,7 +77,25 @@ export const authClient = createAuthClient({
 });
 ```
 
-`npm run test:app-sign-in` builds the site, signs in the way the app does and checks that the session holds, that other schemes are refused and that signing out works. It runs in CI. Sign-up and password reset open the website for now. Google sign-in isn't in the app: accounts that use it also have a password.
+`npm run test:app-sign-in` builds the site, signs in the way the app does and checks that the session holds, that other schemes are refused and that signing out works. It runs in CI. Sign-up and password reset open the website for now. It also starts a Google sign-in and checks that only this app can get the answer; the database tests cover the rest of that trip with a stand-in for Google.
+
+### Google
+
+**Continue with Google** opens Google in iOS's own log-in window and comes back to the app through `baselineplus://`. It uses the website's Google client and callback address, so there's nothing extra to set up. The rules are the website's too: Google never creates an account, and you link it first on the website under Settings > Account.
+
+The app can't tell "closed the window" from "this Google account isn't linked", because both come back without a session. One message covers both.
+
+### Apple
+
+Sign in with Apple isn't built. Apple's [capability list](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) only gives it to paid Apple Developer Program members (checked 22 December 2026), so with a free account Xcode won't sign an app that has it, and there's no way to try it.
+
+It has to be in place before the App Store, though. [Guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) says an app that offers Google must also offer a log-in service that collects only name and email, lets people hide their email address and doesn't track them for ads. The membership that TestFlight needs covers it, so it costs nothing extra. When the membership is active:
+
+1. Turn on Sign in with Apple for `app.baselineplus.mobile`, and make a key for it.
+2. In the app, add `expo-apple-authentication`, set `ios.usesAppleSignIn` and show Apple's own button.
+3. On the server, add the `apple` provider with `appBundleIdentifier`, and let `/sign-in/social` and `/link-social` take an Apple ID token. `src/lib/auth.ts` refuses every ID token today, and its linking and unlinking checks only know Google.
+4. Decide how an account gets linked when someone hides their email. Linking needs the same address on both sides today, and Apple's private addresses never match.
+5. When someone deletes their account, tell Apple to revoke its tokens.
 
 ## Keeping it free for as long as possible
 
@@ -92,7 +110,7 @@ Nothing beyond the domain gets paid for until it has to be.
 | Android development and the emulator | Free | After the iPhone app |
 | Google Play developer account | 25 USD once | Only when Android is ready for Play testing |
 
-Expo's cloud builds aren't needed: building locally on the Mac covers it, and cloud builds for iPhone need the paid Apple account anyway. Whether a free Apple account can sign an app that reads Apple Health isn't settled: sources disagree and Apple's own page doesn't say in text. `npm run ios:health:device` on the owner's Mac answers it. If Apple refuses, sync is tested in the Simulator until TestFlight.
+Expo's cloud builds aren't needed: building locally on the Mac covers it, and cloud builds for iPhone need the paid Apple account anyway. Apple's [capability list](https://developer.apple.com/help/account/reference/supported-capabilities-ios/) says a free account can sign an app that reads Apple Health, though some developers report Xcode refusing. `npm run ios:health:device` on the owner's Mac settles it. If Apple refuses, sync is tested in the Simulator until TestFlight.
 
 Google Play makes new personal accounts run a closed test with at least 12 testers opted in for 14 days in a row before an app can go public, so the Android release takes at least two weeks longer than the build itself.
 

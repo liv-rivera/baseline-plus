@@ -142,7 +142,7 @@ Saves what the app read from Apple Health on the phone. All three lists are requ
 
 ## GET /api/insights
 
-What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and always covers the 90 days up to the newest check-in.
+What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and covers the 90 days up to the newest check-in, or the last year for flares.
 
 ```json
 {
@@ -157,20 +157,28 @@ What the server found in the person's own records: the same results as the dashb
     "status": "ready", "days": 41,
     "insights": [{ "factor": "sleep", "field": "Energy", "text": "After shorter nights, Energy was …", "groups": [{ "label": "Under 7 h", "average": -0.4, "days": 18 }, { "label": "7 h or more", "average": 0.3, "days": 20 }], "strength": 3.6 }]
   },
+  "flares": {
+    "status": "ready", "days": 41,
+    "flares": [{ "start": "2026-12-02", "end": "2026-12-06", "days": 5, "ongoing": false, "marked": true, "fields": ["Dizziness"], "trainedDays": 2 }],
+    "usualLength": 5,
+    "earlySigns": { "status": "collecting", "flares": 1, "text": "Testing for early signs takes at least 5 past flares. …" }
+  },
   "tracksCrashes": false,
   "evidence": {
     "afterTraining": [{ "id": "delayed-symptoms", "finding": "In ME/CFS, symptoms typically get worse …", "strength": "Clinical guideline", "link": "/research#delayed-symptoms" }],
-    "linesUp": [{ "id": "morning-readings", "finding": "Lower morning HRV …", "strength": "Weak evidence", "link": "/research#morning-readings" }]
+    "linesUp": [{ "id": "morning-readings", "finding": "Lower morning HRV …", "strength": "Weak evidence", "link": "/research#morning-readings" }],
+    "flares": [{ "id": "warnings-are-often-wrong", "finding": "A model reading …", "strength": "Weak evidence", "link": "/research#warnings-are-often-wrong" }]
   },
-  "needs": { "checkInDays": 28, "biggerDays": 6, "sessionsPerGroup": 4 }
+  "needs": { "checkInDays": 28, "biggerDays": 6, "sessionsPerGroup": 4, "usualDays": 10, "pastFlares": 5 }
 }
 ```
 
 - `asOf` is the newest check-in, or `null` when there are none.
 - `curves` are average points above or below the 3 days before, for the training day and the 3 days after. `rise` is `null` when nothing stands out. `curves` and `groups` are empty until there are enough days.
 - `linesUp.status` is `collecting` until there are `needs.checkInDays` days of check-ins, and then has no `insights` list. An empty list means nothing stood out.
+- `flares.flares` is newest first. `marked` means the person marked it themselves, and otherwise it was found from their scores. `earlySigns.status` is `tested` once there are enough past flares, and then has `reliable`, `times`, `followed`, `caught` and `now`. Show `earlySigns.text` as it is: it says how often the signs were wrong. [flares.md](flares.md) has the method.
 - `evidence` is the published research each analysis rests on. `link` is a path on the website. The entries are in `src/lib/research/library.ts`.
-- Show these as what happened, never as a cause, a target or a prediction. When `tracksCrashes` is true, point to staying within energy limits, as the dashboard does.
+- Show these as what happened, never as a cause, a target or a promise about what comes next. When `tracksCrashes` is true, point to staying within energy limits, as the dashboard does.
 
 ## Why the writes are safe from other websites
 

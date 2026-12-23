@@ -780,6 +780,56 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
           })
         )?.user.id,
       ).toBe(userId);
+      // The phone app: opened through the server, sent back to the app with the session.
+      const fromApp = await call(
+        "sign-in/social",
+        {
+          provider: "google",
+          callbackURL: "baselineplus:///",
+          errorCallbackURL: "baselineplus:///",
+        },
+        { origin: "", "expo-origin": "baselineplus://" },
+      );
+      expect(fromApp.status).toBe(200);
+      const authorizationURL = (await fromApp.json()).url as string;
+      const opened = await auth.handler(
+        new Request(
+          origin +
+            "/api/auth/expo-authorization-proxy?" +
+            new URLSearchParams({ authorizationURL }),
+        ),
+      );
+      expect(opened.headers.get("location")).toBe(authorizationURL);
+      const returned = await auth.handler(
+        new Request(
+          origin +
+            "/api/auth/callback/google?" +
+            new URLSearchParams({
+              code: "synthetic-code",
+              state: new URL(authorizationURL).searchParams.get("state")!,
+            }),
+          {
+            headers: {
+              cookie: opened.headers
+                .getSetCookie()
+                .map((c) => c.split(";")[0])
+                .join("; "),
+            },
+          },
+        ),
+      );
+      const appUrl = new URL(returned.headers.get("location")!);
+      expect(appUrl.protocol).toBe("baselineplus:");
+      const { parseSetCookieHeader } = await import("better-auth/cookies");
+      const appCookie = [
+        ...parseSetCookieHeader(appUrl.searchParams.get("cookie")!),
+      ]
+        .map(([name, { value }]) => name + "=" + value)
+        .join("; ");
+      expect(
+        (await auth.api.getSession({ headers: new Headers({ cookie: appCookie }) }))
+          ?.user.id,
+      ).toBe(userId);
       expect(
         (
           await call(
@@ -1774,7 +1824,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(first.afterTraining.curves.length).toBeGreaterThan(0);
       expect(first).toEqual(JSON.parse(JSON.stringify(runAnalyses(await readAnalysisInput(userId)))));
       const rows = await saved();
-      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "linesUp"]);
+      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "flares", "linesUp"]);
       expect(rows[0].result).toEqual(first.afterTraining);
 
       expect(await current()).toEqual(first);
@@ -1802,7 +1852,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       const { current, readAnalyses, readAnalysisInput } = await records();
       const before = await readAnalysisInput(userId);
       await current();
-      expect(await saved()).toHaveLength(2);
+      expect(await saved()).toHaveLength(3);
       await deleteAllRecords(userId);
       expect(await saved()).toEqual([]);
       await readAnalyses(userId, before);

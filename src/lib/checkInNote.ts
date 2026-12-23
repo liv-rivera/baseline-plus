@@ -35,7 +35,7 @@ const RULES = {
  * Whether we know which end of a 1-to-5 field is the hard one. Someone's own field can run either
  * way (5 can be "Great"), so only built-in fields, starter sets and the standard descriptions count.
  */
-const knownDirection = (field: CheckInField) =>
+export const knownDirection = (field: CheckInField) =>
   field.kind === "score" &&
   (field.systemKey !== null || field.preset !== null || field.scoreLabels?.join("|") === SYMPTOM_SCORE_LABELS.join("|"));
 

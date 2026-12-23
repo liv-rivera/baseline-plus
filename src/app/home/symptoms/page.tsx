@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AfterTraining, SessionsHandled } from "@/components/dashboard/AfterTraining";
 import dashboard from "@/components/dashboard/Dashboard.module.css";
 import { LinesUp, SymptomDays } from "@/components/dashboard/SymptomPanel";
+import { Flares } from "@/components/dashboard/Flares";
 import { DashboardTabs } from "@/components/shell/DashboardTabs";
 import { useDailyMetrics } from "@/lib/useDailyMetrics";
 import styles from "../page.module.css";
@@ -35,6 +36,10 @@ export default function Symptoms() {
           <section className={dashboard.panel} aria-labelledby="days-title">
             <h2 id="days-title">Day by day</h2>
             <SymptomDays checkIns={checkIns} vitals={vitals} end={end} days={DAYS} />
+          </section>
+          <section className={dashboard.panel} aria-labelledby="flares-title">
+            <h2 id="flares-title">Flares</h2>
+            <Flares result={analyses.flares} checkIns={checkIns} />
           </section>
           <section className={dashboard.panel} aria-labelledby="after-title">
             <h2 id="after-title">After training</h2>

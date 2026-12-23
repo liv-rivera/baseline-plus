@@ -58,6 +58,7 @@ npm run dev
 ## More
 
 - [How it works in detail](docs/how-it-works.md): data model, imports, device sync and sign-in
+- [How flares are found](docs/flares.md), and why the app rarely predicts them
 - [Live site and staging](docs/live-site-and-staging.md)
 - [Auth and write protections](docs/auth-and-write-protections.md)
 - [iPhone app](mobile/README.md), its [plan](docs/mobile-app.md) and the [API it uses](docs/api.md)

@@ -176,12 +176,35 @@ export type LinesUp =
       }[];
     };
 
+export type Flare = {
+  start: string;
+  end: string;
+  days: number;
+  ongoing: boolean;
+  /** The person marked it, rather than it being found from their scores. */
+  marked: boolean;
+  fields: string[];
+  trainedDays: number;
+};
+
+export type Flares =
+  | { status: 'collecting'; days: number }
+  | {
+      status: 'ready';
+      days: number;
+      flares: Flare[];
+      usualLength: number | null;
+      earlySigns: ({ status: 'collecting' } | { status: 'tested'; reliable: boolean; now: boolean }) & { text: string };
+    };
+
 /** GET /api/insights */
 export type Insights = {
   asOf: string | null;
   afterTraining: AfterTraining;
   linesUp: LinesUp;
+  /** Missing from an answer the phone kept from before flares were added. */
+  flares?: Flares;
   tracksCrashes: boolean;
-  evidence: Record<'afterTraining' | 'linesUp', { link: string }[]>;
-  needs: { checkInDays: number; biggerDays: number; sessionsPerGroup: number };
+  evidence: Record<'afterTraining' | 'linesUp', { link: string }[]> & { flares?: { link: string }[] };
+  needs: { checkInDays: number; biggerDays: number; sessionsPerGroup: number; usualDays?: number };
 };

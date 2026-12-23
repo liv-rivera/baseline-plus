@@ -1,7 +1,7 @@
 import type { AnalysisName } from "../analysis/analyses";
 
 // The research behind what Baseline+ shows, and what each finding lets the app say.
-// Every entry comes from the evidence review of 21 December 2026. No clinician has reviewed it.
+// Most entries come from the evidence review of 21 December 2026, and the flare entries from 23 December. No clinician has reviewed it.
 //
 // Rules for adding one:
 // - Link to a page you have read, and say so in `limits` when it's only a summary of the study.
@@ -14,7 +14,7 @@ export type Strength = "guideline" | "moderate" | "weak";
 export type ResearchEntry = {
   /** Used in links, so don't change one after it ships. */
   id: string;
-  topic: "after training" | "sleep and heart readings" | "what the app leaves out" | "conditions";
+  topic: "after training" | "sleep and heart readings" | "flares" | "what the app leaves out" | "conditions";
   finding: string;
   /** Who was studied, or the condition it covers. */
   covers: string;
@@ -74,7 +74,7 @@ export const RESEARCH = [
     covers: "4,244 people using the Visible app",
     strength: "weak",
     limits: "The summary is by the company that sells the app, and we couldn't open the paper to check how big the difference was.",
-    appDoes: "Compares readings with the person's own usual range, and never uses them to predict a crash.",
+    appDoes: "Compares readings with the person's own usual range, and never treats one day's reading as a sign of a crash.",
     sources: [{ title: "Visible's summary of its study", url: "https://www.makevisible.com/blog/our-new-research-morning-biometrics-nature" }],
   },
   {
@@ -96,6 +96,36 @@ export const RESEARCH = [
     limits: "It didn't cover people with chronic illness, and only included studies up to 2014.",
     appDoes: "Lets a check-in outrank the readiness score.",
     sources: [{ title: "Review of 56 studies", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4789708" }],
+  },
+  {
+    id: "readings-before-flares",
+    topic: "flares",
+    finding: "Heart rate, resting heart rate and HRV differed between flares and remission, and started to change up to 7 weeks before.",
+    covers: "309 people with inflammatory bowel disease",
+    strength: "weak",
+    limits: "We could only read the summary. It shows a difference across the whole group, not how often a warning to one person would be right.",
+    appDoes: "Tests HRV and resting heart rate against your own past flares before showing them as an early sign.",
+    sources: [{ title: "Mount Sinai study of wearables and IBD", url: "https://scholars.mssm.edu/en/publications/physiological-data-collected-from-wearable-devices-identify-and-p/" }],
+  },
+  {
+    id: "warnings-are-often-wrong",
+    topic: "flares",
+    finding: "A model reading a week of daily scores was right about 53% of the time when it said that week was a flare.",
+    covers: "20 people with rheumatoid arthritis, over 3 months",
+    strength: "weak",
+    limits: "It recognized flares people were already in, which is easier than seeing one ahead. In our own test on 118 people’s public symptom diaries, warnings were right less than 1 time in 5.",
+    appDoes: "Keeps early signs hidden unless they held up in your own records, and always shows how often they were wrong.",
+    sources: [{ title: "Smartphone study of arthritis flares", url: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11134244/" }],
+  },
+  {
+    id: "differs-by-person",
+    topic: "flares",
+    finding: "Overnight wearable readings said something about the next day’s migraine for 5 of 10 people, and nothing for the rest.",
+    covers: "10 people with migraine",
+    strength: "weak",
+    limits: "It’s a very small preprint that hasn’t been peer reviewed.",
+    appDoes: "Never assumes that what came before one person’s flares comes before another’s.",
+    sources: [{ title: "Preprint on smartwatches and migraine", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12687821/" }],
   },
   {
     id: "no-cause",
@@ -225,6 +255,7 @@ export const NOT_REVIEWED = ["Gut conditions", "asthma", "lupus", "mast cell dis
 export const EVIDENCE: Record<AnalysisName, [ResearchId, ...ResearchId[]]> = {
   afterTraining: ["delayed-symptoms", "session-effort", "normal-soreness", "no-cause"],
   linesUp: ["morning-readings", "carry-over", "no-cause"],
+  flares: ["warnings-are-often-wrong", "readings-before-flares", "differs-by-person", "carry-over"],
 };
 
 /** Where an entry is on the research page. */

@@ -34,6 +34,8 @@ export type Person = {
   trainsOnGoodDays: boolean;
   /** Sleeps longer in a flare, with lower HRV and a higher resting heart rate. A shared cause, not an effect. */
   flareMovesReadings: boolean;
+  /** Heart readings start to move this many days before symptoms do, `strength` times as far as in a flare. */
+  warning: { days: number; strength: number };
   /** Points a planted cause adds to the first symptom. */
   planted: { cause: "none" | "training" | "short sleep" | "low HRV"; points: number; daysLater?: number };
 };
@@ -46,12 +48,16 @@ export const TYPICAL: Person = {
   skipped: 0.1,
   trainsOnGoodDays: true,
   flareMovesReadings: true,
+  warning: { days: 0, strength: 0 },
   planted: { cause: "none", points: 0 },
 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
-export function makePerson(seed: number, options: Partial<Person> = {}): AnalysisInput {
+export const makePerson = (seed: number, options: Partial<Person> = {}): AnalysisInput => makePersonWithFlares(seed, options).input;
+
+/** The same person, with the days that really were in a flare. */
+export function makePersonWithFlares(seed: number, options: Partial<Person> = {}): { input: AnalysisInput; flareDays: Set<string> } {
   const p = { ...TYPICAL, ...options };
   const { next, normal } = randomFrom(seed);
   const { cause, points, daysLater = 1 } = p.planted;
@@ -65,17 +71,26 @@ export function makePerson(seed: number, options: Partial<Person> = {}): Analysi
   let sleepDrift = normal();
   let hrvDrift = normal();
   let flareLeft = 0;
+  let warningLeft = 0;
+  const flareDays = new Set<string>();
 
   for (let i = 0; i < p.days; i++) {
     const date = addDays("2026-06-01", i);
     if (flareLeft > 0) flareLeft--;
-    else if (next() < p.flareChance) flareLeft = 4 + Math.floor(next() * 9);
+    else if (warningLeft > 0) {
+      if (--warningLeft === 0) flareLeft = 4 + Math.floor(next() * 9);
+    } else if (next() < p.flareChance) {
+      if (p.warning.days) warningLeft = p.warning.days;
+      else flareLeft = 4 + Math.floor(next() * 9);
+    }
     const flare = flareLeft > 0;
+    if (flare) flareDays.add(date);
+    const moved = !p.flareMovesReadings ? 0 : flare ? 1 : warningLeft > 0 ? p.warning.strength : 0;
     shared = p.carryOver * shared + spread * normal();
     sleepDrift = 0.4 * sleepDrift + 0.92 * normal();
     hrvDrift = 0.5 * hrvDrift + 0.87 * normal();
     const sleep = 440 + 45 * sleepDrift + (flare && p.flareMovesReadings ? 60 : 0);
-    const hrv = 45 + 8 * hrvDrift - (flare && p.flareMovesReadings ? 8 : 0);
+    const hrv = 45 + 8 * hrvDrift - 8 * moved;
     const push =
       cause === "training" ? ((minutes[i - daysLater] ?? 0) > 45 ? points : 0)
       : cause === "short sleep" ? (sleep < 440 ? points : 0)
@@ -103,7 +118,7 @@ export function makePerson(seed: number, options: Partial<Person> = {}): Analysi
       restPeriods: [],
       breathworkSessions: [],
     });
-    vitals.push({ date, hrv: Math.round(clamp(hrv, 10, 120)), restingHeartRate: Math.round(60 + 3 * normal() + (flare && p.flareMovesReadings ? 5 : 0)) });
+    vitals.push({ date, hrv: Math.round(clamp(hrv, 10, 120)), restingHeartRate: Math.round(60 + 3 * normal() + 5 * moved) });
     if (next() < p.skipped) continue;
     const score = (value: number) => Math.round(clamp(value, 1, 5));
     checkIns.push({
@@ -115,5 +130,5 @@ export function makePerson(seed: number, options: Partial<Person> = {}): Analysi
       },
     });
   }
-  return { metrics, checkIns, vitals };
+  return { input: { metrics, checkIns, vitals }, flareDays };
 }
