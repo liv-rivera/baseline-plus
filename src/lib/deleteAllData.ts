@@ -23,6 +23,7 @@ export const RECORD_TABLES = [
   "daily_check_ins",
   "daily_metrics", // metric_contributions go with it (ON DELETE CASCADE)
   "analysis_results",
+  "usage_days",
 ] as const;
 
 export async function deleteAllRecords(owner: string) {
@@ -43,6 +44,12 @@ export async function deleteAllRecords(owner: string) {
       `UPDATE about_you SET birth_year = NULL, conditions = '{}', other_conditions = '', goals = '{}',
          activities = '{}', exercise_frequency = NULL, updated_at = now()
        WHERE user_id = $1`,
+      [owner],
+    );
+    // Usage counts start again from today. Someone who turned them off stays off.
+    await client.query(
+      `INSERT INTO usage_choices (user_id, counted_from) VALUES ($1, (now() AT TIME ZONE 'utc')::date)
+       ON CONFLICT (user_id) DO UPDATE SET counted_from = EXCLUDED.counted_from`,
       [owner],
     );
     await client.query("COMMIT");

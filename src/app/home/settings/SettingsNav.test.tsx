@@ -8,9 +8,11 @@ it("marks the open page and hides beta invites from everyone but the owner", () 
   expect(screen.getByRole("link", { name: "Plan & billing" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/home/settings/account");
   expect(screen.queryByRole("link", { name: "Beta invites" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Beta usage" })).not.toBeInTheDocument();
 });
 
-it("shows beta invites to the owner", () => {
+it("shows beta invites and usage to the owner", () => {
   render(<SettingsNav owner />);
   expect(screen.getByRole("link", { name: "Beta invites" })).toHaveAttribute("href", "/home/settings/invites");
+  expect(screen.getByRole("link", { name: "Beta usage" })).toHaveAttribute("href", "/home/settings/usage");
 });

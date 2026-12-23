@@ -47,7 +47,7 @@ export default function HowItWorks() {
             { title: "Gentle prompts", body: "When HRV, resting heart rate or sleep moves outside your usual range, your check-in asks how you’re feeling." },
             { title: "Journal and comparisons", body: "Look back at any day, and compare this week with the last." },
             { title: "Export any time", body: "Download every record as a file whenever you want." },
-            { title: "Private by design", body: "No ads, no trackers, and nobody else’s data mixed with yours." },
+            { title: "Private by design", body: "No ads, no outside trackers, and nobody else’s data mixed with yours." },
           ]}
         />
       </Section>

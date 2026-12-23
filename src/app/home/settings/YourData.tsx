@@ -49,6 +49,7 @@ export function YourData() {
               Your check-ins, and your check-in setup: the fields, what each
               score means and the units you chose.
             </li>
+            <li>Which parts of Baseline+ you used on which days, unless you turn off usage counts below.</li>
           </ul>
           <p>
             An Apple Health export file stays on your device. Baseline+ reads it
@@ -58,7 +59,7 @@ export function YourData() {
           <p>
             Download my records gives you one JSON file with every saved day,
             activity, reading and check-in, including days older than the
-            dashboard shows, and your About you answers. It also lists your check-in fields, what their
+            dashboard shows, your About you answers and your usage counts. It also lists your check-in fields, what their
             scores mean and their units, so the file makes sense on its own. It
             holds your health data, so keep it somewhere private.
           </p>
@@ -71,7 +72,7 @@ export function YourData() {
             <li>
               <strong>Delete all data:</strong> removes every saved day,
               activity, import, reading and check-in, clears your About you
-              answers, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
+              answers and usage counts, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
               and check-in setup stay.
             </li>
             <li>

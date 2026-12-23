@@ -14,6 +14,7 @@ import { recentCheckIns } from "@/lib/journal";
 import { readImportedDetails } from "@/lib/importedDetails";
 import { readAnalyses } from "@/lib/analysis/analysisResults";
 import { mergeSymptoms, mergeWorkouts } from "@/lib/mergeImported";
+import { countUseSoon } from "@/lib/usageCounts";
 import { readVitals } from "@/lib/vitalsRepository";
 import { EXPORT_SOURCES, type DailyMetrics, type ExportSource } from "@/types/metrics";
 
@@ -249,13 +250,16 @@ export async function POST(request: Request) {
     const existing = new URL(request.url).searchParams.get("existing");
     if (existing === "fill") {
       const { inserted, filledDates, skippedDates } = await fillDailyMetrics(session.user.id, metrics);
+      countUseSoon(session.user.id, "import");
       return NextResponse.json({ inserted, filled: filledDates, skipped: skippedDates }, { status: 201 });
     }
     if (existing === "skip") {
       const { inserted, skippedDates } = await insertNewDailyMetrics(session.user.id, metrics);
+      countUseSoon(session.user.id, "import");
       return NextResponse.json({ inserted, skipped: skippedDates }, { status: 201 });
     }
     const inserted = await insertDailyMetrics(session.user.id, metrics);
+    countUseSoon(session.user.id, "import");
     return NextResponse.json({ inserted }, { status: 201 });
   } catch (error) {
     if (error instanceof DuplicateMetricDateError) {
