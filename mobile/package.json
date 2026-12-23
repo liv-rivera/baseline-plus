@@ -47,6 +47,7 @@
     "ios:device": "expo prebuild -p ios && expo run:ios --device",
     "ios:health": "BASELINE_HEALTH=1 npm run ios",
     "ios:health:device": "BASELINE_HEALTH=1 npm run ios:device",
+    "ios:beta": "if [ -f .env.local ]; then echo 'Move mobile/.env.local away first: it can point the app at a local server.'; exit 1; fi; BASELINE_HEALTH=1 expo prebuild -p ios && open ios/*.xcworkspace",
     "android": "expo run:android",
     "web": "expo start --web",
     "lint": "expo lint",
