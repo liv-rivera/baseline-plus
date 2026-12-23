@@ -13,7 +13,8 @@ export const TRENDS: { metric: Metric; name: string; steps: readonly number[] }[
 
 // Only these know when someone was asleep. Rest typed in by hand or from a CSV file isn't
 // sleep. A Strava day can only have sleep that one of the others filled in.
-const SLEEP_SOURCES = ['apple_health', 'garmin', 'oura', 'strava'];
+// 'demo' is the sample account, whose made-up rest is sleep.
+const SLEEP_SOURCES = ['apple_health', 'garmin', 'oura', 'strava', 'demo'];
 
 // The server's rule for "usual" on Today and in check-in questions (PROMPT_RULES in
 // src/lib/checkInPrompts.ts). trends.test.ts checks that the two agree.
