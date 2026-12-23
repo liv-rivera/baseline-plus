@@ -4,7 +4,7 @@ Connect a service once and new days arrive by themselves. Go to **Settings > Con
 
 **Oura.** Choose **Connect Oura**, sign in at Oura and approve. You need an active Oura Membership, because Oura doesn't share data without one.
 
-**Garmin.** During the beta only the owner of this Baseline+ site can connect Garmin, because Garmin limits personal keys to their owner's own tools. Everyone else can [import a Garmin export](importing-garmin-strava-oura.md).
+**Garmin.** Automatic Garmin sync isn't open to beta testers yet, because of limits Garmin sets on the kind of access we have. You can [import a Garmin export](importing-garmin-strava-oura.md).
 
 The first sync brings in the last 90 days. For anything older, import an export file.
 
