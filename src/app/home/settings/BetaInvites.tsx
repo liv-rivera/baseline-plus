@@ -30,9 +30,12 @@ function status(invite: InviteRow) {
   return `Added ${day(invite.createdAt)}, not emailed`;
 }
 
-export function BetaInvites({ requests, iphones, invites, canEmail }: { requests: RequestRow[]; iphones: { people: number; goal: number }; invites: InviteRow[]; canEmail: boolean }) {
+export function BetaInvites({ spots, requests, iphones, invites, canEmail }: { spots: { testers: number; limit: number }; requests: RequestRow[]; iphones: { people: number; goal: number }; invites: InviteRow[]; canEmail: boolean }) {
   const [state, act, pending] = useActionState(manageInvite, initial);
   const [copied, setCopied] = useState("");
+
+  const full = spots.testers >= spots.limit;
+  const unused = invites.filter((invite) => !invite.joined).length;
 
   async function copy(invite: InviteRow) {
     try {
@@ -47,7 +50,14 @@ export function BetaInvites({ requests, iphones, invites, canEmail }: { requests
   return (
     <>
     <section id="access-requests" className={styles.section}>
-      <h2>Requests for access</h2>
+      <h2>{full ? "Waitlist" : "Requests for access"}</h2>
+      <p>
+        <strong>{spots.testers} of {spots.limit}</strong> testers have signed up
+        {unused > 0 && `, and ${unused} more ${unused === 1 ? "has an invite they haven't" : "have invites they haven't"} used`}.{" "}
+        {full
+          ? "The homepage now offers the waitlist. People are listed in the order they asked, and you can still approve anyone."
+          : `At ${spots.limit}, the homepage form becomes a waitlist.`}
+      </p>
       <p>
         <strong>{iphones.people} of {iphones.goal}</strong> people with iPhones have asked to test the app, counting everyone waiting or approved.
         {iphones.people >= iphones.goal && " That's enough to start TestFlight."}

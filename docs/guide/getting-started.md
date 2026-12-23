@@ -2,7 +2,7 @@
 
 ## Creating your account
 
-Baseline+ is invite-only during the beta. Your invite tells you which email address to sign up with, and the account has to use that exact address. Don't have one? Choose **Request beta access** on the homepage and leave your email. If you're approved, your invite arrives by email.
+Baseline+ is invite-only during the beta. Your invite tells you which email address to sign up with, and the account has to use that exact address. Don't have one? Choose **Request beta access** on the homepage and leave your email. If you're approved, your invite arrives by email. When the beta is full, the same form adds you to the waitlist.
 
 1. Open the sign-up link in your invite. It takes you straight to the create-account form with your address filled in. (No link? Open Baseline+, choose **Log in**, then **Create account**.)
 2. Enter your name and a password of at least 12 characters. Leave the email address as it is.

@@ -12,7 +12,7 @@ const nav = [
 ];
 
 /** Header, page body and full footer for the public site pages. */
-export function PublicPage({ children }: { children: ReactNode }) {
+export function PublicPage({ children, requestLabel = "Request beta access" }: { children: ReactNode; requestLabel?: string }) {
   return (
     <div className={styles.page}>
       <a className="skip-link" href="#main-content">
@@ -34,7 +34,7 @@ export function PublicPage({ children }: { children: ReactNode }) {
               Log in
             </Link>
             <Link className={styles.request} href={REQUEST_ACCESS}>
-              Request beta access
+              {requestLabel}
             </Link>
           </nav>
         </div>
@@ -42,7 +42,7 @@ export function PublicPage({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1} className={styles.main}>
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter requestLabel={requestLabel} />
     </div>
   );
 }
