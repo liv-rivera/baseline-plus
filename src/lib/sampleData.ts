@@ -154,7 +154,7 @@ export function generateSampleMetrics(endDate: string, days = SAMPLE_DAYS): Dail
 
 /**
  * Made-up overnight HRV and resting heart rate for the sample days. HRV is planted to follow the
- * day's energy, so /demo has a pattern for "What lines up" to find. Resting heart rate only
+ * day's energy, so /demo and the demo account have a pattern for "What lines up" to find. Resting heart rate only
  * changes in the flare. Like potsAnswers, it has its own random sequence.
  */
 export function sampleVitals(rows: DailyMetrics[]): DayVitals[] {

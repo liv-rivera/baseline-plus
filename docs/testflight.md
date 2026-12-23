@@ -26,7 +26,7 @@ People ask for access with the form on the homepage. **Settings > Beta invites**
 Beta builds have to follow the App Review Guidelines too, so these come before the external group, not before your own phone:
 
 1. **Sign in with Apple, or no Google button.** [Guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) wants a private log-in option beside Google. The steps are in [mobile-app.md](mobile-app.md#apple). Leaving the Google button out of the beta is the quick way.
-2. **A sample account with recent days** for Apple's reviewer. The sample data is dated from the day it was loaded, so load it again on the live site just before you submit, or Today looks empty.
+2. **A sample account with recent days** for Apple's reviewer. The sample data is dated from the day it was loaded, so load it again on the live site just before you submit, or Today looks empty. To do that, paste all of `database/seed.sql` into Neon's SQL Editor with the production branch selected and run it. It only touches the sample account's records.
 3. **A run on a real iPhone**, Apple Health included.
 
 ## When the membership starts

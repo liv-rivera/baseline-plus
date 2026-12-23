@@ -56,7 +56,7 @@ Next.js reads `.env.local` only when it starts, so restart `npm run dev` after c
 
 ### The demo account and sample dashboard
 
-The seed gives the demo account (`demo@baseline.example`) six weeks of made-up records ending on the day you run it: runs, rides, swims, yoga and some light strength work, daily check-ins with a starter set of symptoms filled in (dizziness, brain fog, fluids, salt and so on), and one rough week in the middle. Running the seed again resets the demo account's records.
+The seed gives the demo account (`demo@baseline.example`) six weeks of made-up records ending on the day you run it: runs, rides, swims, yoga and some light strength work, daily check-ins with a starter set of symptoms filled in (dizziness, brain fog, fluids, salt and so on), sleep, overnight HRV and resting heart rate, and one rough week in the middle. Running the seed again resets the demo account's records.
 
 To sign in as the demo account, set `BASELINE_DEMO_PASSWORD` to a password of at least 12 characters and run `NODE_ENV=development npm run auth:bootstrap-demo`. That marks only the demo user as verified and creates or updates its password. The script refuses to run outside development.
 
