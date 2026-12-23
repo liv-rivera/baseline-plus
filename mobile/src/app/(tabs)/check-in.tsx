@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -29,7 +29,13 @@ export default function CheckInScreen() {
 }
 
 function Day({ date, today, onMove }: { date: string; today: string; onMove: (days: number) => void }) {
-  const { loaded, error, status, load } = useCheckIn(date);
+  const { loaded, error, status, load, refresh } = useCheckIn(date);
+  const [refreshing, setRefreshing] = useState(false);
+  const pull = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  };
   const { progress, load: loadProgress } = useProgress(date);
   useEffect(() => {
     if (status.state !== 'saved') return;
@@ -47,7 +53,8 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
         stuck ? (
           <Problem message={status.message} onRetry={() => void loaded?.saver.flush()} />
         ) : null
-      }>
+      }
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={Colors.accent} />}>
       <View style={styles.days}>
         <Arrow label="Previous day" symbol="‹" disabled={stuck} onPress={() => onMove(-1)} />
         <AppText variant="label" style={styles.day}>
@@ -57,6 +64,11 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
       </View>
       {loaded ? (
         <>
+          {error ? (
+            <AppText tone="warn" accessibilityRole="alert">
+              {error}
+            </AppText>
+          ) : null}
           <Status state={status.state} />
           <Questions key={loaded.version} {...loaded} />
           {loaded.settings.fields.length ? null : (

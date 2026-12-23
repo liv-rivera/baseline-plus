@@ -1,7 +1,9 @@
 "use client";
-import { Fragment, useActionState, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import { Fragment, useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
 import { OUT_OF_TEN, type CheckInAnswer, type CheckInField } from "@/lib/checkInValues";
+import { useOnReturn } from "@/lib/useOnReturn";
 import { type CheckInFormState, submitCheckIn } from "./checkInActions";
 import { CheckInPrompt } from "./CheckInPrompt";
 import { FacesField, ScoreField, TenField, YesNoField } from "./AnswerFields";
@@ -53,6 +55,24 @@ export function CheckInForm({
   prompts?: Prompt[];
 }) {
   const [state, submit, pending] = useActionState(submitCheckIn, initial);
+  const router = useRouter();
+  // Answers given but not saved yet, which a fresh form would throw away.
+  const unsaved = useRef(false);
+  useEffect(() => {
+    if (state.ok) unsaved.current = false;
+  }, [state]);
+  const touch = () => {
+    unsaved.current = true;
+  };
+  // Questions and units can change in Settings, another tab or the phone app. The page gives
+  // the form a new key when they do, so it starts over with the saved answers.
+  useOnReturn(async () => {
+    if (unsaved.current) return;
+    const response = await fetch("/api/check-ins/settings", { cache: "no-store" }).catch(() => null);
+    if (!response?.ok) return;
+    const latest = (await response.json()) as { fields: CheckInField[] };
+    if (!unsaved.current && JSON.stringify(latest.fields) !== JSON.stringify(fields)) router.refresh();
+  });
   // A question goes away once its field has an answer, or when it's dismissed for the day.
   const [answered, setAnswered] = useState(() => new Set(Object.keys(answers)));
   const dismissKey = `check-in-prompts-dismissed:${owner}:${date}`;
@@ -79,7 +99,16 @@ export function CheckInForm({
     prompts.filter((p) => p.fieldId === fieldId && !dismissed.has(p.metric) && !answered.has(fieldId));
   const currentRevision = state.cleared ? "" : (state.revision ?? revision ?? "");
   return (
-    <form action={submit} className={`${styles.form} ${styles.journal}`} aria-label="Daily check-in">
+    <form
+      action={submit}
+      className={`${styles.form} ${styles.journal}`}
+      aria-label="Daily check-in"
+      onChange={touch}
+      onClick={(event) => {
+        // The tap-to-answer buttons. They don't fire a change event.
+        if ((event.target as Element).closest('button[type="button"]')) touch();
+      }}
+    >
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="owner" value={owner} />
       <input type="hidden" name="revision" value={currentRevision} />
