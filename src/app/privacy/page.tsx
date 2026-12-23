@@ -164,7 +164,8 @@ const sections = [
         <ul>
           <li>
             <strong>Service providers</strong> that process data on our behalf and under our instructions: Neon
-            (database hosting), Resend (email delivery), Google (optional sign-in) and our website hosting provider.
+            (database hosting), GitHub (storage of encrypted backups), Resend (email delivery), Google (optional sign-in) and
+            our website hosting provider.
             If you turn on reminders, they are delivered by your browser&apos;s notification service (Apple, Google,
             Mozilla or Microsoft). The message is encrypted and contains no health information.
           </li>
@@ -240,9 +241,10 @@ const sections = [
     title: "Data retention",
     body: (
       <p>
-        We keep your information for as long as your account is active. We do not maintain separate backups of your
-        data. Our database provider retains a restore history of up to 6 hours for recovery purposes, after which
-        deleted data is permanently removed. Invitation records remain on the sending account owner&apos;s invitation
+        We keep your information for as long as your account is active. We make an encrypted backup of our
+        database once a day and delete each backup after 14 days. Our database provider also retains a restore history of
+        up to 6 hours. Data you delete is removed from the Service right away, and can remain in backups for up to 14 days
+        before it is permanently removed. We use backups only to recover from a fault or mistake. Invitation records remain on the sending account owner&apos;s invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
         or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation. Usage
         counts and error counts are deleted after 12 months. Your usage counts are deleted sooner if you turn them off, delete
