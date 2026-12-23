@@ -1,6 +1,6 @@
 import type { SavedCheckIn } from '../../lib/types.ts';
 
-export type Answer = number | boolean | string | { tags: string[]; note: string } | null;
+export type Answer = number | boolean | string | { tags: string[]; note: string } | { range: number } | null;
 export type SaveStatus = { state: 'idle' | 'saving' | 'saved' } | { state: 'error'; message: string };
 
 /** The three calls the saver makes. A failed call throws, with `status` when the server answered. */
@@ -15,7 +15,7 @@ const isConflict = (error: unknown) => (error as { status?: number } | null)?.st
 export const isEmptyAnswer = (value: Answer) =>
   value === null ||
   value === '' ||
-  (typeof value === 'object' && !value.tags.length && !value.note.trim());
+  (typeof value === 'object' && 'tags' in value && !value.tags.length && !value.note.trim());
 
 /**
  * Saves check-in answers one request at a time, the same way the web app's

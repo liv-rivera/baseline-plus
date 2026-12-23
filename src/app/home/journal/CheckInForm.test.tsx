@@ -58,6 +58,35 @@ it("shows four faces with the approximate amount under each", async () => {
   expect(hidden("field_s")).toEqual([""]);
 });
 
+it("takes a fluid amount as a range or an exact number, and the number wins", async () => {
+  const water: CheckInField = { ...base, id: "w", label: "Water", kind: "number", scoreLabels: null, unit: "oz" };
+  render(<CheckInForm date="2026-11-26" owner="o" fields={[water]} answers={{ w: { kind: "range", range: 1 } }} recentTags={[]} />);
+  const user = userEvent.setup();
+  const box = screen.getByLabelText("Water, exact amount in oz");
+  const lit = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true").map((r) => r.getAttribute("aria-label"));
+  expect(lit()).toEqual(["Under 32 oz"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], ["1"]]);
+
+  await user.type(box, "40");
+  expect(lit()).toEqual(["32 to 64 oz"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([["40"], [""]]);
+
+  // Tapping the lit range keeps the number; a different one replaces it.
+  await user.click(screen.getByRole("radio", { name: "32 to 64 oz" }));
+  expect(hidden("field_w")).toEqual(["40"]);
+  await user.click(screen.getByRole("radio", { name: "96 oz or more" }));
+  expect(lit()).toEqual(["96 oz or more"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], ["4"]]);
+  await user.click(screen.getByRole("radio", { name: "96 oz or more" }));
+  expect(lit()).toEqual([]);
+
+  // Emptying the box leaves the question unanswered.
+  await user.type(box, "70");
+  await user.clear(box);
+  expect(lit()).toEqual([]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], [""]]);
+});
+
 it("adds, reuses and removes tags", async () => {
   render(<CheckInForm date="2026-11-26" owner="o" fields={fields} answers={{}} recentTags={["heat"]} />);
   const user = userEvent.setup();

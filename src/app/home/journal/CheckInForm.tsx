@@ -1,10 +1,10 @@
 "use client";
 import { Fragment, useActionState, useState, useSyncExternalStore } from "react";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
-import { OUT_OF_TEN, type CheckInAnswer, type CheckInField } from "@/lib/checkInValues";
+import { OUT_OF_TEN, type CheckInAnswer, type CheckInField, fluidRanges } from "@/lib/checkInValues";
 import { type CheckInFormState, submitCheckIn } from "./checkInActions";
 import { CheckInPrompt } from "./CheckInPrompt";
-import { FacesField, ScoreField, TenField, YesNoField } from "./AnswerFields";
+import { FacesField, FluidField, ScoreField, TenField, YesNoField } from "./AnswerFields";
 import styles from "./checkIn.module.css";
 
 const initial: CheckInFormState = { ok: false, message: "" };
@@ -109,7 +109,9 @@ export function CheckInForm({
             );
           case "yes_no":
             return <YesNoField key={field.id + (state.cleared ? "-cleared" : "")} field={field} initial={answer?.kind === "yes_no" ? answer.yesNo : null} />;
-          case "number":
+          case "number": {
+            const ranges = fluidRanges(field);
+            if (ranges) return <FluidField key={field.id + (state.cleared ? "-cleared" : "")} field={field} ranges={ranges} saved={answer} />;
             if (field.unit === OUT_OF_TEN)
               return <TenField key={field.id + (state.cleared ? "-cleared" : "")} field={field} initial={answer?.kind === "number" ? answer.number : null} />;
             return (
@@ -128,6 +130,7 @@ export function CheckInForm({
                 </span>
               </label>
             );
+          }
           case "notes":
             return (
               <NotesField

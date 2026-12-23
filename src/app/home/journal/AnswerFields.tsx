@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { type CheckInField, FACES } from "@/lib/checkInValues";
+import { type CheckInAnswer, type CheckInField, FACES, type FluidRange, matchingRange } from "@/lib/checkInValues";
 import styles from "./checkIn.module.css";
 
 // The tap-to-answer controls, shared by the journal form (which reads the hidden inputs)
@@ -67,24 +67,98 @@ export function FacesField({
     <fieldset className={styles.field}>
       <legend className={styles.label}>{field.label}</legend>
       <input type="hidden" name={`field_${field.id}`} value={value ?? ""} />
-      <div className={styles.faces} role="radiogroup" aria-label={field.label}>
-        {FACES.map((face, i) => (
-          <button
-            key={face}
-            type="button"
-            role="radio"
-            aria-checked={value === i + 1}
-            aria-label={labels[i] ?? face}
-            className={value === i + 1 ? styles.selected : undefined}
-            onClick={() => setValue(value === i + 1 ? null : i + 1)}
-          >
-            <span className={styles.face} aria-hidden="true">
-              {face}
-            </span>
-            <span className={styles.faceLabel}>{labels[i]}</span>
-          </button>
-        ))}
-      </div>
+      <FaceButtons name={field.label} labels={labels} value={value} onPick={(step) => setValue(value === step ? null : step)} />
+    </fieldset>
+  );
+}
+
+function FaceButtons({ name, labels, value, onPick }: { name: string; labels: string[]; value: number | null; onPick: (step: number) => void }) {
+  return (
+    <div className={styles.faces} role="radiogroup" aria-label={name}>
+      {FACES.map((face, i) => (
+        <button
+          key={face}
+          type="button"
+          role="radio"
+          aria-checked={value === i + 1}
+          aria-label={labels[i] ?? face}
+          className={value === i + 1 ? styles.selected : undefined}
+          onClick={() => onPick(i + 1)}
+        >
+          <span className={styles.face} aria-hidden="true">
+            {face}
+          </span>
+          <span className={styles.faceLabel}>{labels[i]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A fluid amount: tap a range or type the exact number. Typing selects the range it falls in, and
+ * the number is what counts. Tapping a different range replaces the number.
+ */
+export function FluidField({
+  field,
+  ranges,
+  saved,
+  onChange,
+}: {
+  field: CheckInField;
+  ranges: readonly FluidRange[];
+  saved?: CheckInAnswer;
+  onChange?: (value: string | { range: number } | null) => void;
+}) {
+  const [number, setNumber] = useState(saved?.kind === "number" ? String(saved.number) : "");
+  const [range, setRange] = useState<number | null>(saved?.kind === "range" ? saved.range : null);
+  // What was last passed on, so leaving the box without a change doesn't save again.
+  const [sent, setSent] = useState(number);
+  const selected = number ? matchingRange(ranges, number) : range;
+
+  const pick = (step: number) => {
+    // The lit button already says what the number says, so tapping it keeps the exact amount.
+    if (number && step === selected) return;
+    const next = step === selected ? null : step;
+    setNumber("");
+    setSent("");
+    setRange(next);
+    onChange?.(next === null ? null : { range: next });
+  };
+  const commit = (input: HTMLInputElement) => {
+    if (input.value === sent || !input.validity.valid) return;
+    setSent(input.value);
+    onChange?.(input.value);
+  };
+  return (
+    <fieldset className={styles.field}>
+      <legend className={styles.label}>{field.label}</legend>
+      <input type="hidden" name={`range_${field.id}`} value={number ? "" : (range ?? "")} />
+      <FaceButtons name={field.label} labels={ranges.map((r) => r.label)} value={selected} onPick={pick} />
+      <label className={styles.exact}>
+        <span>Or the exact amount</span>
+        <span className={styles.numberInput}>
+          <input
+            name={`field_${field.id}`}
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="0.01"
+            aria-label={`${field.label}, exact amount in ${field.unit}`}
+            value={number}
+            onChange={(event) => {
+              setNumber(event.target.value);
+              // An emptied box means nothing recorded, not the range tapped before the number.
+              setRange(null);
+            }}
+            onBlur={(event) => commit(event.currentTarget)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") commit(event.currentTarget);
+            }}
+          />
+          <span>{field.unit}</span>
+        </span>
+      </label>
     </fieldset>
   );
 }

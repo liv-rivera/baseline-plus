@@ -98,12 +98,12 @@
   text-align: center;
 }
 
-.form .faces button:hover,
 .form .ten button {
   padding: 0;
   font-size: 15px;
 }
 
+.form .faces button:hover,
 .form .scale button:hover,
 .form .yesNo button:hover,
 .form .tags button:hover,
@@ -161,6 +161,20 @@
   gap: 8px;
   color: var(--muted);
   font-size: 15px;
+}
+
+.form .exact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.exact .numberInput {
+  grid-template-columns: 110px auto;
 }
 
 .actions {
@@ -395,6 +409,10 @@
 .journal .numberInput {
   grid-template-columns: 120px auto;
   justify-content: start;
+}
+
+.journal .exact {
+  margin-top: 10px;
 }
 
 /* Notes: tags as soft chips, then the free text. */
