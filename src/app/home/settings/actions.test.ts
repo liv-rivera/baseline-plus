@@ -6,7 +6,8 @@ const { session, deleteAllRecords } = vi.hoisted(() => ({
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth-session", () => ({ getRequestSession: session }));
-vi.mock("@/lib/deleteAllData", () => ({ deleteAllRecords }));
+vi.mock("@/lib/database", () => ({ getDatabasePool: vi.fn() }));
+vi.mock("@/lib/deleteAllData", async (original) => ({ ...(await original<object>()), deleteAllRecords }));
 import { deleteAllData } from "./actions";
 
 const form = (fields: Record<string, string>) => {

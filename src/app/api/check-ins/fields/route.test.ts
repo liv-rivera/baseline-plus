@@ -7,6 +7,9 @@ const m = vi.hoisted(() => ({
   reorderCheckInFields: vi.fn(),
   setCheckInFieldRetired: vi.fn(),
   applyCheckInPreset: vi.fn(),
+  updateCheckInField: vi.fn(),
+  deleteCheckInField: vi.fn(),
+  countFieldAnswers: vi.fn(),
   revalidatePath: vi.fn(),
   refreshAnalysesSoon: vi.fn(),
 }));
@@ -17,11 +20,14 @@ vi.mock("@/lib/checkIns", () => ({
   reorderCheckInFields: m.reorderCheckInFields,
   setCheckInFieldRetired: m.setCheckInFieldRetired,
   applyCheckInPreset: m.applyCheckInPreset,
+  updateCheckInField: m.updateCheckInField,
+  deleteCheckInField: m.deleteCheckInField,
+  countFieldAnswers: m.countFieldAnswers,
 }));
 vi.mock("@/lib/analysis/analysisResults", () => ({ refreshAnalysesSoon: m.refreshAnalysesSoon }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 import { POST as addSet } from "../starter-sets/route";
-import { PUT as setHidden } from "./[id]/route";
+import { DELETE as deleteField, GET as countAnswers, PUT as setHidden } from "./[id]/route";
 import { GET, POST, PUT } from "./route";
 
 const request = (method: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -33,26 +39,33 @@ const request = (method: string, body?: unknown, headers: Record<string, string>
 const hide = (id: string, body: unknown, headers = {}) =>
   setHidden(request("PUT", body, headers), { params: Promise.resolve({ id }) });
 
+const remove = (id: string, headers = {}) =>
+  deleteField(request("DELETE", undefined, headers), { params: Promise.resolve({ id }) });
+
 /** Every write, with a body it accepts. */
 const writes = [
   ["add", (headers = {}) => POST(request("POST", { label: "Nausea", kind: "score" }, headers))],
   ["order", (headers = {}) => PUT(request("PUT", { order: ["f1", "f2"] }, headers))],
   ["hide", (headers = {}) => hide("f1", { hidden: true }, headers)],
+  ["rename", (headers = {}) => hide("f1", { label: "Pep" }, headers)],
   ["starter set", (headers = {}) => addSet(request("POST", { id: "pots" }, headers))],
 ] as const;
-const changes = [m.addCheckInField, m.reorderCheckInFields, m.setCheckInFieldRetired, m.applyCheckInPreset];
+const changes = [m.addCheckInField, m.reorderCheckInFields, m.setCheckInFieldRetired, m.applyCheckInPreset, m.updateCheckInField];
 
 beforeEach(() => {
   for (const fn of Object.values(m)) fn.mockReset();
   m.session.mockResolvedValue({ user: { id: "owner-1" } });
   m.listCheckInFields.mockResolvedValue([
-    { id: "f1", label: "Energy", kind: "score", retired: false },
+    { id: "f1", label: "Energy", kind: "score", scoreLabels: ["1", "2", "3", "4", "5"], retired: false },
     { id: "f2", label: "dizziness", kind: "score", retired: false },
     { id: "f3", label: "Brain fog", kind: "score", retired: true },
   ]);
   m.addCheckInField.mockResolvedValue({ ok: true, field: { id: "f4", label: "Nausea" } });
   m.reorderCheckInFields.mockResolvedValue(true);
   m.setCheckInFieldRetired.mockResolvedValue({ ok: true, field: { id: "f1", label: "Energy" } });
+  m.updateCheckInField.mockResolvedValue({ ok: true, field: { id: "f1", label: "Pep" } });
+  m.deleteCheckInField.mockResolvedValue(true);
+  m.countFieldAnswers.mockResolvedValue(12);
   m.applyCheckInPreset.mockResolvedValue({ ok: true, added: ["Salt"], restored: ["Brain fog"], skipped: ["Dizziness"] });
 });
 
@@ -116,6 +129,50 @@ it("hides a question and shows it again", async () => {
 it("answers 404 for a question that isn't this owner's", async () => {
   expect((await hide("someone-elses", { hidden: true })).status).toBe(404);
   expect(m.setCheckInFieldRetired).not.toHaveBeenCalled();
+});
+
+it("renames a question, and passes on why it can't", async () => {
+  expect((await (await hide("f1", { label: "Pep" })).json()).message).toBe("Renamed to Pep.");
+  expect(m.updateCheckInField).toHaveBeenLastCalledWith("owner-1", "f1", { label: "Pep", scoreLabels: undefined });
+  m.updateCheckInField.mockResolvedValueOnce({ ok: false, message: "That name is taken." });
+  const refused = await hide("f1", { label: "dizziness" });
+  expect(refused.status).toBe(400);
+  expect((await refused.json()).error).toBe("That name is taken.");
+});
+
+it("saves descriptions, only for a question that has them", async () => {
+  const scoreLabels = ["a", "b", "c", "d", "e"];
+  expect((await (await hide("f1", { scoreLabels })).json()).message).toBe("Saved the descriptions for Pep.");
+  expect(m.updateCheckInField).toHaveBeenLastCalledWith("owner-1", "f1", { label: undefined, scoreLabels });
+  expect((await (await hide("f1", { label: "Pep", scoreLabels })).json()).message).toBe("Saved Pep.");
+  expect((await hide("f2", { scoreLabels })).status).toBe(400);
+  expect((await hide("f1", { scoreLabels: "a" })).status).toBe(400);
+  expect((await hide("f1", { scoreLabels: [1, 2] })).status).toBe(400);
+});
+
+it("hides or edits, never both at once", async () => {
+  expect((await hide("f1", {})).status).toBe(400);
+  expect((await hide("f1", { hidden: true, label: "Pep" })).status).toBe(400);
+  expect((await hide("f1", { label: 5 })).status).toBe(400);
+  expect(m.setCheckInFieldRetired).not.toHaveBeenCalled();
+  expect(m.updateCheckInField).not.toHaveBeenCalled();
+});
+
+it("counts a question's answers, then deletes it with them", async () => {
+  const counted = await countAnswers(request("GET"), { params: Promise.resolve({ id: "f3" }) });
+  expect(await counted.json()).toEqual({ answerDays: 12 });
+  expect((await (await remove("f3")).json()).message).toBe("Brain fog and its answers are deleted.");
+  expect(m.deleteCheckInField).toHaveBeenCalledWith("owner-1", "f3");
+  m.deleteCheckInField.mockResolvedValueOnce(false);
+  expect((await remove("f1")).status).toBe(400);
+});
+
+it("deletes nothing for a stranger, another site or a question that isn't theirs", async () => {
+  expect((await remove("f3", { "Sec-Fetch-Site": "cross-site" })).status).toBe(403);
+  expect((await remove("someone-elses")).status).toBe(404);
+  m.session.mockResolvedValueOnce(null);
+  expect((await remove("f3")).status).toBe(401);
+  expect(m.deleteCheckInField).not.toHaveBeenCalled();
 });
 
 it("adds a starter set and says what happened", async () => {

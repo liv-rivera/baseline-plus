@@ -10,6 +10,8 @@ export type CheckInField = {
   scoreLabels: string[] | null;
   unit: string | null;
   position: number;
+  /** Set for Energy, Soreness and Notes, which can be hidden but not deleted. */
+  systemKey: 'energy' | 'soreness' | 'notes' | null;
 };
 
 export type SavedAnswer =
@@ -42,6 +44,7 @@ export type FluidRange = { from: number; label: string };
 
 export type CheckInSettings = {
   checkInTime: 'morning' | 'evening';
+  fluidUnit: 'L' | 'oz';
   fields: CheckInField[];
   recentTags: string[];
   faces: string[];
@@ -58,7 +61,42 @@ export type CheckInQuestions = {
   hidden: CheckInField[];
   /** Sets with something left to add, and the names of what each would add. */
   starterSets: { id: string; name: string; description: string; adds: string[] }[];
-  limits: { label: number; unit: number };
+  faces: string[];
+  limits: { label: number; scoreLabel: number; unit: number };
+};
+
+type Option = { id: string; label: string };
+
+export type AboutYouAnswers = {
+  birthYear: number | null;
+  conditions: string[];
+  otherConditions: string;
+  goals: string[];
+  activities: string[];
+  exerciseFrequency: string | null;
+};
+
+/** GET /api/about-you */
+export type AboutYou = {
+  answers: AboutYouAnswers;
+  choices: Record<'conditions' | 'goals' | 'activities' | 'exerciseFrequency', Option[]>;
+  limits: { otherConditions: number };
+};
+
+/** GET /api/connections */
+export type Connections = {
+  connections: {
+    provider: 'oura' | 'garmin';
+    needsReconnect: boolean;
+    lastSyncedAt: string | null;
+    problem: string | null;
+  }[];
+  ouraAvailable: boolean;
+};
+
+/** GET /api/plan */
+export type Plan = {
+  plan: { name: string; price: string; status: string; summary: string; includes: string[] };
 };
 
 export type CheckInDay = { date: string; checkIn: SavedCheckIn | null; prompts: Prompt[] };

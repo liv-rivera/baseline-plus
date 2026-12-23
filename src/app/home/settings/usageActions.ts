@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getRequestSession } from "@/lib/auth-session";
 import { isOwnerEmail } from "@/lib/betaInvites";
 import { saveUsageChoice, setCounting } from "@/lib/usageCounts";
+import { usageChoiceMessage } from "@/lib/usageFeatures";
 
 export type UsageState = { ok: boolean; message: string };
 
@@ -20,9 +21,7 @@ export async function changeUsageChoice(_: UsageState, form: FormData): Promise<
     return { ok: false, message: "Could not save. Please try again." };
   }
   revalidatePath("/home", "layout");
-  return choice === "on"
-    ? { ok: true, message: "Usage counts are on again, starting from today." }
-    : { ok: true, message: "Usage counts are off, and the ones we had for you are deleted." };
+  return { ok: true, message: usageChoiceMessage(choice === "on") };
 }
 
 /** Settings > Beta usage: start or stop counting for everyone. Owner only. */
