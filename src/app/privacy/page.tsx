@@ -55,7 +55,8 @@ const sections = [
             have an iPhone and anything else you choose to tell us in the form, and the date you asked.
           </li>
           <li>
-            <strong>Communications:</strong> the content of emails you send us.
+            <strong>Communications:</strong> the content of emails and feedback you send us. Feedback sent from
+            the app also includes the page and browser you sent it from.
           </li>
         </ul>
         <h3>Information from other sources</h3>

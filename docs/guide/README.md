@@ -20,4 +20,4 @@ Baseline+ shows you your own records. It isn't a medical device, and nothing in 
 
 ## Something not working?
 
-During the beta, reply to your invite email or message the person who invited you. It helps to say what you were trying to do, what you expected, and what happened instead. Please don't send screenshots that show health data you'd rather keep private.
+Choose **Send feedback** in the menu (the speech bubble at the top on a phone). Ideas are welcome too. It helps to say what you were trying to do, what you expected, and what happened instead. Your message goes out by email, so leave out health details you'd rather keep private. Can't log in? Message the person who invited you.

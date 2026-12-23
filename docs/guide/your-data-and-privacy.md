@@ -19,6 +19,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Usage counts: the days you opened the dashboard, Symptoms page or journal, saved a check-in, imported data or connected a device, or used the iPhone app. Only that you did, never what you entered or saw. They're deleted after 12 months.
 - If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only the owner sees it, and it's deleted once the owner approves or dismisses it.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
+- Feedback you send from the app isn't saved with your account. It's emailed to the owner with your email address, the page you came from and your browser, so they can look into it and reply.
 
 When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily summaries listed above.
 
