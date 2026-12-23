@@ -1,4 +1,4 @@
--- Requests for beta access from the form on the homepage (T350).
+-- Requests for beta access from the form on the homepage (T349).
 -- The owner reads these in Settings > Beta invites. Approving one adds the address to
 -- beta_invites and deletes the row here; dismissing one just deletes it.
 BEGIN;
