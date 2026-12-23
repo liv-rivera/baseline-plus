@@ -119,6 +119,7 @@ export default function PrivacyGuide() {
         <strong>Your whole account.</strong> At the bottom of <strong>Settings &gt; Account</strong>,{" "}
         <strong>Delete my account</strong> removes your account, profile photo, sign-in methods, records and check-ins,
         and signs you out everywhere. You&apos;ll need your current password and to type DELETE.
+        In the iPhone app it&apos;s <strong>More &gt; Account &gt; Delete account</strong>.
       </p>
       <p>
         A few things deletion can&apos;t reach. Files you&apos;ve already downloaded are yours to delete. And if Google

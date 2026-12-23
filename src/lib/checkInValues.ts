@@ -28,6 +28,8 @@ export type CheckInAnswer =
   | { kind: "faces"; score: number }
   | { kind: "yes_no"; yesNo: boolean }
   | { kind: "number"; number: number }
+  /** A rough fluid amount: 1 to 4, a step of FLUID_RANGES. Only when no exact number was given. */
+  | { kind: "range"; range: number }
   | { kind: "notes"; tags: string[]; note: string };
 
 /** Default descriptions for a new score field that measures a symptom (1 = none, 5 = severe). */
@@ -54,6 +56,16 @@ export const OUT_OF_TEN = "out of 10";
 export const FLUID_UNITS = ["L", "oz"] as const;
 export type FluidUnit = (typeof FLUID_UNITS)[number];
 
+/** What the website and the phone app say once a setting is saved. */
+export const CHECK_IN_TIME_SAVED: Record<CheckInTime, string> = {
+  morning: "Check-ins now describe last night and today.",
+  evening: "Check-ins now describe the day just finished.",
+};
+export const FLUID_UNIT_SAVED: Record<FluidUnit, string> = {
+  L: "Fluids are now in litres. Saved amounts were converted.",
+  oz: "Fluids are now in US fluid ounces. Saved amounts were converted.",
+};
+
 /** Litres in one US fluid ounce. */
 export const LITRES_PER_FL_OZ = 0.0295735;
 
@@ -62,6 +74,45 @@ export function convertFluid(value: number, from: FluidUnit, to: FluidUnit): num
   if (from === to) return value;
   const converted = from === "L" ? value / LITRES_PER_FL_OZ : value * LITRES_PER_FL_OZ;
   return Math.round(converted * 100) / 100;
+}
+
+export interface FluidRange {
+  /** The smallest amount in this range. The range runs up to the next one's start. */
+  from: number;
+  label: string;
+}
+
+/**
+ * The four ranges a fluid amount can be answered with, in the field's unit. Answers are saved as
+ * the step (1 to 4), so the starts can't change without changing what saved answers mean. The two
+ * units use round numbers that nearly match (32 oz is 0.95 L), so a step reads the same in both.
+ */
+export const FLUID_RANGES: Record<FluidUnit, readonly FluidRange[]> = {
+  L: [
+    { from: 0, label: "Under 1 L" },
+    { from: 1, label: "1 to 2 L" },
+    { from: 2, label: "2 to 3 L" },
+    { from: 3, label: "3 L or more" },
+  ],
+  oz: [
+    { from: 0, label: "Under 32 oz" },
+    { from: 32, label: "32 to 64 oz" },
+    { from: 64, label: "64 to 96 oz" },
+    { from: 96, label: "96 oz or more" },
+  ],
+};
+
+/** The ranges for a number field measured in a fluid unit, or null for any other field. */
+export function fluidRanges(field: { kind: CheckInFieldKind; unit?: string | null }): readonly FluidRange[] | null {
+  return field.kind === "number" && FLUID_UNITS.includes(field.unit as FluidUnit) ? FLUID_RANGES[field.unit as FluidUnit] : null;
+}
+
+/** The step (1 to 4) an exact amount falls in, or null when there's no usable amount. */
+export function matchingRange(ranges: readonly FluidRange[], amount: string | number | null): number | null {
+  if (amount === null || amount === "") return null;
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value < 0) return null;
+  return ranges.filter((range) => value >= range.from).length;
 }
 
 export const LIMITS = {
@@ -78,6 +129,8 @@ export const LIMITS = {
  * Parse one submitted value for a field. Returns null when the field was left empty,
  * an answer when it is valid, or an error message.
  * Empty always means "not recorded": never the lowest score, "no" or zero.
+ * Fluid amounts also take `{ number, range }`: an exact number always wins, and the range counts
+ * only when there isn't one.
  */
 export function parseCheckInAnswer(
   field: Pick<CheckInField, "kind" | "label"> & { unit?: string | null },
@@ -106,6 +159,15 @@ export function parseCheckInAnswer(
       return { error: `${field.label}: choose yes or no.` };
     }
     case "number": {
+      if (typeof text === "object" && text !== null) {
+        const { number, range } = text as { number?: unknown; range?: unknown };
+        const exact = typeof number === "object" && number !== null ? { error: `${field.label}: enter a number.` } : parseCheckInAnswer(field, number);
+        if (exact || range === "" || range === null || range === undefined) return exact;
+        const step = Number(range);
+        if (!fluidRanges(field) || !Number.isInteger(step) || step < 1 || step > 4)
+          return { error: `${field.label}: enter a number or choose one of the ranges.` };
+        return { kind: "range", range: step };
+      }
       if (text === "" || text === null || text === undefined) return null;
       if (typeof text !== "number" && !/^\d+(\.\d{1,2})?$/.test(String(text)))
         return { error: `${field.label}: enter a number with up to two decimals.` };

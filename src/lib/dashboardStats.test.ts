@@ -58,6 +58,8 @@ describe("dashboard stats", () => {
     expect(checkInLine(undefined)).toBeNull();
     expect(symptomText({ label: "Meds taken", kind: "yes_no", value: false })).toBe("Meds taken: no");
     expect(symptomText({ label: "Salt", kind: "faces", value: 3, description: "About 3 to 6 g" })).toBe("Salt 🙂 (about 3 to 6 g)");
+    expect(symptomText({ label: "Fluids", kind: "range", value: 2, unit: "oz" })).toBe("Fluids 32 to 64 oz");
+    expect(symptomText({ label: "Fluids", kind: "range", value: 1, unit: "L" })).toBe("Fluids under 1 L");
     expect(symptomText({ label: "Mood", kind: "faces", value: 1 })).toBe("Mood 😞");
   });
 

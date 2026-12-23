@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertFluid, fieldDraftError, parseCheckInAnswer } from "./checkInValues";
+import { convertFluid, fieldDraftError, FLUID_RANGES, fluidRanges, matchingRange, parseCheckInAnswer } from "./checkInValues";
 
 describe("parseCheckInAnswer", () => {
   const score = { kind: "score" as const, label: "Energy" };
@@ -69,6 +69,33 @@ describe("fieldDraftError", () => {
     expect(fieldDraftError({ label: "Fluids", kind: "number", unit: "L" })).toBeNull();
     expect(fieldDraftError({ label: "Flare", kind: "yes_no", unit: "L" })).toMatch(/unit/);
     expect(fieldDraftError({ label: "Flare", kind: "yes_no", scoreLabels: ["a", "b", "c", "d", "e"] })).toMatch(/score/);
+  });
+});
+
+describe("fluid ranges", () => {
+  const water = { kind: "number" as const, label: "Water", unit: "oz" };
+  it("matches an exact amount to its range, with a boundary going up", () => {
+    expect(["0", "31.99", "32", "40", "64", "96", "500"].map((n) => matchingRange(FLUID_RANGES.oz, n))).toEqual([1, 1, 2, 2, 3, 4, 4]);
+    expect([0.5, 1, 2.5, 3].map((n) => matchingRange(FLUID_RANGES.L, n))).toEqual([1, 2, 3, 4]);
+    for (const empty of ["", null, "abc", -1]) expect(matchingRange(FLUID_RANGES.oz, empty)).toBeNull();
+  });
+  it("only applies to number fields in litres or ounces", () => {
+    expect(fluidRanges(water)).toBe(FLUID_RANGES.oz);
+    expect(fluidRanges({ ...water, unit: "cups" })).toBeNull();
+    expect(fluidRanges({ kind: "score", unit: null })).toBeNull();
+  });
+  it("always keeps the exact number over a range, and takes a range on its own", () => {
+    expect(parseCheckInAnswer(water, { number: "40", range: "4" })).toEqual({ kind: "number", number: 40 });
+    expect(parseCheckInAnswer(water, { number: 0, range: 3 })).toEqual({ kind: "number", number: 0 });
+    expect(parseCheckInAnswer(water, { number: "", range: "2" })).toEqual({ kind: "range", range: 2 });
+    expect(parseCheckInAnswer(water, { range: 2 })).toEqual({ kind: "range", range: 2 });
+    expect(parseCheckInAnswer(water, { number: "", range: "" })).toBeNull();
+    expect(parseCheckInAnswer(water, "40")).toEqual({ kind: "number", number: 40 });
+  });
+  it("refuses a bad number or range instead of guessing", () => {
+    for (const raw of [{ number: "lots", range: 2 }, { number: {}, range: 2 }, { range: 0 }, { range: 5 }, { range: 1.5 }])
+      expect(parseCheckInAnswer(water, raw)).toHaveProperty("error");
+    expect(parseCheckInAnswer({ ...water, unit: "cups" }, { range: 2 })).toHaveProperty("error");
   });
 });
 
