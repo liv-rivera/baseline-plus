@@ -51,6 +51,7 @@ describe("check-in presets", () => {
       "thyroid",
       "asthma",
       "type-1-diabetes",
+      "type-2-diabetes",
       "cycle",
       "session-effort",
       "everyday",
@@ -95,6 +96,17 @@ describe("check-in presets", () => {
       for (const field of preset.fields)
         for (const word of BANNED_PROMPT_WORDS)
           expect(new RegExp(`\\b${word}`, "i").test(field.label), `${field.label} contains ${word}`).toBe(false);
+  });
+
+  it("shares fields between the two diabetes sets, so adding both never asks twice", () => {
+    const typeOne = findPreset("type-1-diabetes")!;
+    const typeTwo = findPreset("type-2-diabetes")!;
+    expect(missingPresetFields(typeTwo, typeOne.fields.map((field) => field.label)).map((field) => field.label)).toEqual([
+      "Thirst",
+      "Numbness or tingling",
+      "Feet checked",
+      "Meds taken",
+    ]);
   });
 
   it("lists only the fields an owner doesn't have yet", () => {
