@@ -12,7 +12,7 @@ How the iPhone app gets to beta testers. Everything up to "When the membership s
 
 A build stops working 90 days after it's uploaded, so send a new one before then. Apple asks for an internal group before it lets you make an external one. TestFlight access can't be sold ([guideline 2.2](https://developer.apple.com/app-store/review/guidelines/#beta-testing)).
 
-Testers still need a Baseline+ account. Invite them under **Settings > Beta invites** on the website, and have them create the account there before they open the app.
+People ask for access with the form on the homepage. **Settings > Beta invites** on the website counts the ones with iPhones toward the 10. **Approve** there emails them a link to create their Baseline+ account, which they need before they open the app. It doesn't add them to TestFlight, so add the same address there too.
 
 ## Already done
 
