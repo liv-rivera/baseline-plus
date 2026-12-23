@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import styles from "./page.module.css";
 import { AuthForm } from "@/components/AuthForm";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { buttonStyles } from "@/components/site/PublicPage";
 import { SitePhoto } from "@/components/site/SitePhoto";
 import { getRequestSession } from "@/lib/auth-session";
 
@@ -36,9 +37,15 @@ export default async function Landing({
     <div className={styles.page}>
       <main className={styles.main}>
         <section className={styles.intro} aria-labelledby="page-title">
-          <p className={styles.kicker}>PERSONAL PERFORMANCE</p>
+          <p className={styles.kicker}>Personal project</p>
           <h1 id="page-title">Baseline+</h1>
-          <p className={styles.description}>Your performance, in context.</p>
+          <p className={styles.description}>See how your training, sleep and symptoms line up over weeks, not just day to day.</p>
+          <p className={styles.demo}>
+            <Link className={buttonStyles.primary} href="/demo">
+              Explore the sample dashboard
+            </Link>
+            <span>No account needed. The data is made up.</span>
+          </p>
           <figure className={styles.photoFrame}>
             <SitePhoto
               photoKey="ride-together"
@@ -58,7 +65,11 @@ export default async function Landing({
               </span>
             </figcaption>
           </figure>
-          <p className={styles.caption}>A clearer view of the work and recovery behind every day.</p>
+          <p className={styles.caption}>
+            New accounts are by invitation. The code is{" "}
+            <a className="text-link" href="https://github.com/liv-rivera/baseline-plus">on GitHub</a>, and{" "}
+            <Link className="text-link" href="/how-it-works">here&apos;s how it works</Link>.
+          </p>
         </section>
         <div>
           <AuthForm
@@ -66,11 +77,6 @@ export default async function Landing({
             invitedEmail={invitedEmail}
             initialError={initialError}
           />
-          <p className={styles.demoLink}>
-            <Link className="text-link" href="/demo">
-              Explore a sample dashboard
-            </Link>
-          </p>
         </div>
       </main>
       <SiteFooter variant="compact" className={styles.footer} />

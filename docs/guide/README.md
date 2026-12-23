@@ -12,7 +12,7 @@ These guides are for people using the app, including beta testers. Each one is s
 6. [Reading your dashboard](reading-your-dashboard.md): what each part of the dashboard shows and where the numbers come from.
 7. [Your data and privacy](your-data-and-privacy.md): what's stored, how to download it, and how to delete it.
 
-Want a look before signing up? The sample dashboard (the **Explore a sample dashboard** link on the sign-in page) shows six weeks of made-up data.
+Want a look before signing up? The sample dashboard (the **Explore the sample dashboard** button on the front page) shows six weeks of made-up data.
 
 ## A note on health
 

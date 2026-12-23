@@ -1,7 +1,7 @@
 // Fictional sample records shared by the /demo page and the demo account seed
 // (scripts/generate-demo-seed.ts writes database/seed.sql from this file).
 // Keep this file free of "@/" imports so Node can run the seed script directly.
-import type { Averages, CheckInSymptom, DailyMetrics } from "../types/metrics";
+import type { Averages, CheckInSymptom, DailyMetrics, DayVitals } from "../types/metrics";
 import { OUT_OF_TEN, SALT_FACE_LABELS } from "./checkInValues.ts";
 
 export const SAMPLE_DAYS = 42;
@@ -149,6 +149,22 @@ export function generateSampleMetrics(endDate: string, days = SAMPLE_DAYS): Dail
       restPeriods,
       breathworkSessions,
     };
+  });
+}
+
+/**
+ * Made-up overnight HRV and resting heart rate for the sample days. HRV is planted to follow the
+ * day's energy, so /demo has a pattern for "What lines up" to find. Resting heart rate only
+ * changes in the flare. Like potsAnswers, it has its own random sequence.
+ */
+export function sampleVitals(rows: DailyMetrics[]): DayVitals[] {
+  let seed = 7_100_003;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const around = (middle: number, spread: number) => Math.round(middle + (random() * 2 - 1) * spread);
+  return rows.map(({ date, checkIn }, index) => {
+    const flare = isSampleFlareDay(index);
+    const energy = checkIn?.energy ?? 4;
+    return { date, hrv: around(50 + (energy - 4) * 5, 3), restingHeartRate: around(flare ? 66 : 59, 2) };
   });
 }
 

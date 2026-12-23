@@ -48,6 +48,16 @@
   line-height: 1.5;
 }
 
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 24px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .photoFrame {
   position: relative;
   margin: 32px 0 0;
@@ -171,12 +181,6 @@
   .photo {
     aspect-ratio: 16 / 10;
   }
-}
-
-.demoLink {
-  margin-top: 16px;
-  text-align: center;
-  font-size: 14px;
 }
 
 .recoverPage {

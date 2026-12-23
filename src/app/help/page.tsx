@@ -17,7 +17,7 @@ export default function Help() {
           items={[
             {
               q: "How do I get an account?",
-              a: <p>Baseline+ is invite-only during the beta. Use the link in your invitation email to create an account with that address.</p>,
+              a: <p>Baseline+ is a personal project, so new accounts are by invitation. Use the link in your invitation email to create an account with that address.</p>,
             },
             {
               q: "I didn’t get my verification email.",
