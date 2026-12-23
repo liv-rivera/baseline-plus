@@ -51,7 +51,7 @@ const sections = [
             notification address your browser gives us for that device.
           </li>
           <li>
-            <strong>Beta access requests:</strong> if you ask for access on our homepage, your email address, whether you
+            <strong>Beta access requests:</strong> if you ask for access or join the waitlist on our homepage, your email address, whether you
             have an iPhone and anything else you choose to tell us in the form, and the date you asked.
           </li>
           <li>
