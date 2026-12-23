@@ -1,0 +1,47 @@
+.now {
+  margin-top: 12px;
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 2px 14px;
+}
+
+.list span {
+  color: var(--muted);
+}
+
+.signs {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+  font-size: 14px;
+}
+
+.note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .list li {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,7 +1,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { METHODS, type AnalysisInput } from "../analyses";
 import { percent } from "./measure";
-import type { Person } from "./people";
+import { makePersonWithFlares, type Person } from "./people";
+import { addDays } from "../../trainingResponse";
 
 // The test bench: how often each analysis reports a pattern that isn't there, and how often it
 // finds one that is. A new or changed method has to stay inside these limits to ship.
@@ -62,6 +63,63 @@ describe("finds a pattern that is there", () => {
   check("After training", [
     { people: "1.5 points two days later", options: { planted: { cause: "training", points: 1.5, daysLater: 2 } }, min: 60 },
   ], (input) => rises(input).some((c) => c.field === "Dizziness" && c.rise!.day === 2));
+});
+
+// Flares need a year of days to test, so these use fewer people.
+describe("flares", () => {
+  const YEAR_PEOPLE = Math.ceil(PEOPLE / 2);
+  const flaresOf = (input: AnalysisInput) => {
+    const result = METHODS.flares.run(input);
+    return result.status === "ready" ? result : null;
+  };
+  const limit = (people: string, found: number, unit: string, { min = 0, max = Infinity }) => {
+    table.push({ analysis: "Flares", people, found: `${Math.round(found * 10) / 10}${unit}`, limit: min ? `at least ${min}${unit}` : `at most ${max}${unit}` });
+    expect(found).toBeGreaterThanOrEqual(min);
+    expect(found).toBeLessThanOrEqual(max);
+  };
+
+  it("finds most real ones, and few that aren't there", () => {
+    let real = 0;
+    let found = 0;
+    let reported = 0;
+    let wrong = 0;
+    for (let seed = 1; seed <= YEAR_PEOPLE; seed++) {
+      const { input, flareDays } = makePersonWithFlares(seed, { days: 365 });
+      const covered = new Set<string>();
+      for (const { start, days } of flaresOf(input)!.flares) {
+        const dates = Array.from({ length: days }, (_, i) => addDays(start, i));
+        for (const date of dates) covered.add(date);
+        reported++;
+        if (!dates.some((date) => flareDays.has(date))) wrong++;
+      }
+      // Leave out the first month, when there's no usual to compare with yet.
+      const settled = addDays("2026-06-01", 30);
+      for (const date of flareDays) {
+        if (date < settled || flareDays.has(addDays(date, -1))) continue;
+        real++;
+        for (let day = date; flareDays.has(day); day = addDays(day, 1))
+          if (covered.has(day)) {
+            found++;
+            break;
+          }
+      }
+    }
+    limit("real flares found", (100 * found) / real, "%", { min: 50 });
+    limit("found, but not a planted flare", (100 * wrong) / reported, "%", { max: 25 });
+  }, 120_000);
+
+  const shown = (options: Partial<Person>) =>
+    percent(YEAR_PEOPLE, { days: 365, ...options }, (input) => {
+      const signs = flaresOf(input)!.earlySigns;
+      return signs.status === "tested" && signs.reliable;
+    });
+  it("doesn't show early signs when nothing comes before a flare", () => {
+    limit("early signs, nothing comes before", shown({ flareMovesReadings: false }), "%", { max: 3 });
+    limit("early signs, nothing before, frequent flares", shown({ flareMovesReadings: false, flareChance: 0.06 }), "%", { max: 3 });
+  }, 120_000);
+  it("shows them when heart readings clearly move first", () => {
+    limit("early signs, readings move 3 days before", shown({ warning: { days: 3, strength: 2 } }), "%", { min: 40 });
+  }, 120_000);
 });
 
 // Not a false alarm, because the readings and symptoms do move together. But the flare moves both,

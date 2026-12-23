@@ -307,7 +307,7 @@ try {
     const results = async () =>
       (await db.query("SELECT analysis FROM analysis_results WHERE user_id=$1 ORDER BY analysis", [fixture.id])).rows;
     for (let i = 0; i < 50 && !(await results()).length; i++) await new Promise((done) => setTimeout(done, 100));
-    assert.deepEqual((await results()).map((row) => row.analysis), ["afterTraining", "linesUp"]);
+    assert.deepEqual((await results()).map((row) => row.analysis), ["afterTraining", "flares", "linesUp"]);
     const insights = await (await api("/api/insights")).json();
     assert.deepEqual([insights.asOf, insights.linesUp], ["2026-11-01", { status: "collecting", days: 1 }]);
     const { revision } = await saved.json();

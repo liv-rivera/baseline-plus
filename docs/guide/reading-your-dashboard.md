@@ -46,6 +46,10 @@ Days you checked in but haven't imported yet are included, so the chart runs up 
 
 **Day by day.** Each symptom you score from 1 to 5 gets a row, with one square per day. Lighter is 1 and darker is 5, and a gap is a day you didn't answer. The number on the right is your average over the last 7 days, next to the 7 days before.
 
+**Flares.** This lists the times your symptoms were clearly worse than your own usual, and says whether one is going on now. If you mark **Flare today** in your check-in, that always counts. Otherwise it takes at least three harder days close together, with two or more symptoms up. Scores miss a lot of what people call a flare, so mark one when you feel it.
+
+Once you've had five flares, the app also tests whether rising symptoms, lower HRV and a higher resting heart rate tended to come before them. For most people they won't, and the app says so. If they did, you'll see when the last few days look like the days before your past flares, along with how often that was wrong. It's a pattern in your records, not a forecast.
+
 **After training.** Symptoms often show up a day or two after a session, not straight away. Each chart follows one symptom from the training day to three days later, in points above or below your average for the three days before. The solid line is your bigger training days (above your own middle session). The dashed line is lighter or rest days that started out at a similar level, so a good or bad week doesn't skew it. If bigger days were clearly followed by worse symptoms, the text says by how much and when. It needs at least 6 bigger days with check-ins around them.
 
 **What lines up.** Once you have 28 days of check-ins, this looks for symptoms that move with your sleep, HRV or resting heart rate:

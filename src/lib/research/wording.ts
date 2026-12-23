@@ -7,7 +7,8 @@ const SYMPTOM = "(?:symptoms?|flares?|crash(?:es)?|pain|fatigue|dizziness|energy
 const RULES: Array<{ rule: string; pattern: RegExp }> = [
   { rule: "Never suggest training more.", pattern: new RegExp(`\\b(?:${ACTIVITY} (?:more(?! \\w+ly)|harder|longer)|(?:increase|add|build up|step up|push) (?:your |more |up )*${ACTIVITY}(?! effort)|push through|do more|ready for more|safe to (?:train|exercise|do|increase))\\b`, "i") },
   { rule: "Never set a target or a safe amount.", pattern: /(?<!isn't a safe amount to )\b(?:aim for|your (?:target|limit|safe amount) is|stay (?:under|below) \d|you should|you need to|try to)\b/i },
-  { rule: "Never predict a flare.", pattern: new RegExp(`\\b(?:${SYMPTOM} (?:is|are) (?:likely|coming|due|expected)|(?:will|going to|likely to|about to) (?:cause |have |get |trigger )?(?:a |an |your |more )?${SYMPTOM}|(?:flare|crash) (?:risk|warning|forecast)|at risk of)\\b`, "i") },
+  // Early signs can say that days look like the ones before past flares. They can't say one is coming.
+  { rule: "Never say a flare is coming.", pattern: new RegExp(`\\b(?:${SYMPTOM} (?:is|are) (?:likely|coming|due|expected)|(?:will|going to|likely to|about to) (?:cause |have |get |trigger )?(?:a |an |your |more )?${SYMPTOM}|(?:flare|crash) (?:risk|warning|forecast)|at risk of)\\b`, "i") },
   { rule: "Never show an injury risk.", pattern: /\b(?:injury[- ]risk (?:is|of|:)|risk of injury|likely to (?:get )?injur)/i },
   // "Not what caused it" is the app keeping to the rule.
   { rule: "Never say what caused a symptom.", pattern: /(?<!not what )(?<!never says what )\b(?:caused|causes|triggered|triggers|led to|leads to|because of your|due to your|made your)\b/i },

@@ -9,13 +9,14 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors } from '@/constants/theme';
 import { AfterTraining } from '@/features/symptoms/after-training';
+import { Flares } from '@/features/symptoms/flares';
 import { LinesUp } from '@/features/symptoms/lines-up';
 import { Sessions } from '@/features/symptoms/sessions';
 import { SymptomDays } from '@/features/symptoms/symptom-days';
 import type { Insights, Records } from '@/lib/types';
 import { useCached } from '@/lib/use-cached';
 
-/** The website's Symptoms page: day by day, after training, by session, and what lines up. */
+/** The website's Symptoms page: day by day, flares, after training, by session, and what lines up. */
 export default function SymptomsScreen() {
   const records = useCached<Records>('/api/metrics');
   const insights = useCached<Insights>('/api/insights');
@@ -67,6 +68,11 @@ function Sections({ records: { checkIns, vitals }, insights }: { records: Record
       <Section title="Day by day">
         <SymptomDays checkIns={checkIns} vitals={vitals} end={end} />
       </Section>
+      {insights.flares ? (
+        <Section title="Flares">
+          <Flares result={insights.flares} insights={insights} />
+        </Section>
+      ) : null}
       <Section title="After training">
         <AfterTraining insights={insights} hasEffort={hasEffort} />
       </Section>
