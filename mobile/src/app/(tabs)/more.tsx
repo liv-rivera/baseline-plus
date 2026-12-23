@@ -49,6 +49,8 @@ export default function MoreScreen() {
         </View>
       </Card>
 
+      <HealthSettingsCard />
+
       <Card style={styles.list}>
         <Pressable
           accessibilityRole="button"
@@ -60,8 +62,6 @@ export default function MoreScreen() {
           </AppText>
         </Pressable>
       </Card>
-
-      <HealthSettingsCard />
 
       <AppText variant="small" tone="muted">
         These open the website, where you log in once more.
