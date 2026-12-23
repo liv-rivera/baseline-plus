@@ -54,16 +54,16 @@ export default function PrivacyGuide() {
         </li>
         <li>
           If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only
-          the owner sees it, and it&apos;s deleted once the owner approves or dismisses it.
+          we see it, and it&apos;s deleted once we approve or dismiss it.
         </li>
         <li>
-          Your invite: the email address you were invited with, when it was sent, and a short private note the owner may
-          have added (like &quot;from run club&quot;). Only the owner sees it. It stays on the invite list after you
-          delete your account, until the owner removes it.
+          Your invite: the email address you were invited with, when it was sent, and a short private note we may
+          have added (like &quot;from run club&quot;). Only we see it. It stays on the invite list after you
+          delete your account, until we remove it.
         </li>
         <li>
-          Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to the owner with your email
-          address, the page you came from and your browser, so they can look into it and reply.
+          Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to us with your email
+          address, the page you came from and your browser, so we can look into it and reply.
         </li>
         <li>
           If you ask for product updates: your email address, on an update list kept with Resend, which sends our

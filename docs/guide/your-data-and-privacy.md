@@ -17,9 +17,9 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training. They're worked out again when your records change, and **Delete all data** removes them.
 - If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.
 - Usage counts: the days you opened the dashboard, Symptoms page or journal, saved a check-in, imported data or connected a device, or used the iPhone app. Only that you did, never what you entered or saw. They're deleted after 12 months.
-- If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only the owner sees it, and it's deleted once the owner approves or dismisses it.
-- Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
-- Feedback you send from the app isn't saved with your account. It's emailed to the owner with your email address, the page you came from and your browser, so they can look into it and reply.
+- If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only we see it, and it's deleted once we approve or dismiss it.
+- Your invite: the email address you were invited with, when it was sent, and a short private note we may have added (like "from run club"). Only we see it. It stays on the invite list after you delete your account, until we remove it.
+- Feedback you send from the app isn't saved with your account. It's emailed to us with your email address, the page you came from and your browser, so we can look into it and reply.
 - If you ask for product updates: your email address, on an update list kept with Resend, which sends our emails. You can unsubscribe with the link in any update. Your address then stays on the list, marked as unsubscribed, until you ask us to remove it. Deleting your account doesn't take you off this list.
 
 When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily summaries listed above.
