@@ -12,13 +12,15 @@ type Props = {
   refreshControl?: ScrollViewProps['refreshControl'];
   /** Stays in view above the scrolling content, for problems that need attention. */
   banner?: ReactNode;
+  /** The screen sits under a navigation bar, which already clears the top of the phone. */
+  underBar?: boolean;
   children: ReactNode;
 };
 
-/** A tab's page: safe-area padding, a large title and scrolling content. */
-export function Screen({ title, subtitle, refreshControl, banner, children }: Props) {
+/** A page: safe-area padding, a large title and scrolling content. */
+export function Screen({ title, subtitle, refreshControl, banner, underBar, children }: Props) {
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+    <SafeAreaView style={styles.safeArea} edges={underBar ? ['left', 'right'] : ['top', 'left', 'right']}>
       {banner}
       <ScrollView
         refreshControl={refreshControl}

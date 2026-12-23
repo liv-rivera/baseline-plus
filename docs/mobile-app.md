@@ -2,7 +2,7 @@
 
 The phone app is the main Baseline+ product, iPhone first and Android after. It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
 
-Where things stand: you can log in, see Today, fill in the check-in and sync Apple Health. Sync hasn't run on a real iPhone yet. Trends and training are next.
+Where things stand: you can log in, see Today, fill in the check-in, look back at your symptoms and daily totals, and sync Apple Health. Sync hasn't run on a real iPhone yet.
 
 ## Why an app
 
@@ -16,14 +16,15 @@ Done:
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
+- Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
+- Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
 
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.
 
 Before the first TestFlight build:
 
-- Trends: each reading and symptom over time
-- Training: recent sessions, and how symptoms went in the days after
+- HRV, resting heart rate and sleep over time
 
 Before other people get it:
 
@@ -100,7 +101,7 @@ Google Play makes new personal accounts run a closed test with at least 12 teste
 1. Put the web app online (done)
 2. Privacy policy page, which App Store and Play review both ask for (done)
 3. JSON API and app sign-in on the server (done)
-4. App shell, log-in, Today, the check-in and Apple Health sync (done), then trends and training
+4. App shell, log-in, Today, the check-in, Apple Health sync, Symptoms and the daily totals (done), then heart and sleep readings over time
 5. TestFlight build on the owner's iPhone, which is also how beta testers will get the app
 6. Android
 
