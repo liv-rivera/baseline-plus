@@ -1,0 +1,4 @@
+appId: app.baselineplus.mobile
+---
+- tapOn: "4: Good"
+- extendedWaitUntil: {visible: "Saved on this phone.*", timeout: 30000}

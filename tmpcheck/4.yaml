@@ -1,0 +1,4 @@
+appId: app.baselineplus.mobile
+---
+- extendedWaitUntil: {notVisible: "Saved on this phone.*", timeout: 100000}
+- assertVisible: "Good"

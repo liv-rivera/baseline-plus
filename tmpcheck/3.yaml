@@ -1,0 +1,7 @@
+appId: app.baselineplus.mobile
+---
+- launchApp: {stopApp: true}
+- extendedWaitUntil: {visible: "Saved on this phone.*", timeout: 40000}
+- waitForAnimationToEnd
+- tapOn: "Check-in"
+- extendedWaitUntil: {visible: "Good", timeout: 30000}

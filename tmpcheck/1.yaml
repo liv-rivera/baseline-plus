@@ -1,0 +1,18 @@
+appId: app.baselineplus.mobile
+---
+- launchApp
+- extendedWaitUntil: {visible: "Log in with your Baseline+ account.", timeout: 60000}
+- waitForAnimationToEnd
+- tapOn: {point: "50%,42%"}
+- inputText: "sample@example.com"
+- pressKey: Enter
+- waitForAnimationToEnd
+- inputText: "password123"
+- pressKey: Enter
+- tapOn: {text: "Not Now", optional: true}
+- extendedWaitUntil: {visible: "Check-in", timeout: 30000}
+- waitForAnimationToEnd
+- tapOn: "Check-in"
+- extendedWaitUntil: {visible: "Energy", timeout: 15000}
+- tapOn: "2: Low"
+- extendedWaitUntil: {visible: "Saved", timeout: 15000}

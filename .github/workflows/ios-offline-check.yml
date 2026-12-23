@@ -1,0 +1,41 @@
+name: iOS offline check (temporary)
+on:
+  push:
+    branches: [tmp/ios-offline-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci && npx expo prebuild -p ios
+        working-directory: mobile
+      - name: Build for the simulator
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          W=$(ls -d *.xcworkspace); S=$(basename "$W" .xcworkspace)
+          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > /tmp/build.log 2>&1 || { grep -E "error:|FAILED" /tmp/build.log | head -10 | while read -r l; do echo "::error::$l"; done; exit 1; }
+          cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app /tmp/app.app
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: /tmp/app.app }
+      - name: Try it
+        run: |
+          curl -Ls https://get.maestro.mobile.dev | bash; export PATH="$PATH:$HOME/.maestro/bin"
+          export JAVA_HOME=${JAVA_HOME_17_arm64:-$JAVA_HOME_21_arm64}
+          U=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U /tmp/app.app
+          up() { node tmpcheck/server.mjs >> /tmp/server.log 2>&1 & P=$!; sleep 2; }
+          files() { D=$(xcrun simctl get_app_container $U app.baselineplus.mobile data); echo "::notice title=files $1::$(cd "$D"; find Documents Library/Caches -name 'check-ins*' -exec sh -c 'echo "$1 = $(head -c 400 "$1")"' _ {} \; | tr '\n' ' ')"; }
+          run() { if maestro test tmpcheck/$1.yaml > /tmp/m$1.log 2>&1; then echo "::notice title=flow $1::passed"; else echo "::error title=flow $1::$(sed 's/\x1b\[[0-9;]*m//g' /tmp/m$1.log | tail -25 | tr '\n' '|' | cut -c1-1500)"; maestro hierarchy 2>/dev/null | grep -oE '"(accessibilityText|text)" : "[^"]+"' | sort -u | head -30 | tr '\n' ' ' | sed 's/^/::error title=on screen::/'; echo; exit 1; fi; }
+          up; run 1; files online
+          kill $P; run 2; files offline
+          run 3; files reopened
+          up; run 4; files back
+          echo "::notice title=puts::$(grep PUT /tmp/server.log | cut -c1-260 | tr '\n' ' ')"
