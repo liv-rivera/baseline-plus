@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
+import { deleteWithCheckIns } from '@/features/check-in/outbox-provider';
 import { NoticeText } from '@/features/settings/notice-text';
 import { useChange } from '@/features/settings/use-change';
 import { api } from '@/lib/api';
@@ -22,11 +23,13 @@ export default function DeleteDataScreen() {
     Keyboard.dismiss();
     const deleted = await run(async () => {
       if (confirmation.trim() !== 'DELETE') return { ok: false, text: 'Type DELETE in capitals to confirm.' };
-      const { message } = await api<{ message: string }>('/api/records', {
-        method: 'DELETE',
-        body: { confirm: 'DELETE' },
-        timeoutMs: DELETE_TIMEOUT_MS,
-      });
+      const { message } = await deleteWithCheckIns(() =>
+        api<{ message: string }>('/api/records', {
+          method: 'DELETE',
+          body: { confirm: 'DELETE' },
+          timeoutMs: DELETE_TIMEOUT_MS,
+        })
+      );
       return message;
     });
     if (!deleted) return;

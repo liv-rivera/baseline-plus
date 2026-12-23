@@ -16,6 +16,7 @@ Done:
 - Create an account with an invited address, reset a forgotten password, and delete the account (`mobile/src/features/account/`)
 - Today: the day's headline, the check-in, and HRV, resting heart rate and sleep against your own usual range
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
+- Check-ins without a connection. Answers are kept on the phone and sent later (`mobile/src/features/check-in/outbox.ts`)
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
 - Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More > Daily check-in. Questions can be renamed there, and deleted with their answers once they're hidden (`mobile/src/features/choose-questions/`)
 - Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
@@ -30,7 +31,6 @@ Before other people get it:
 
 - A daily check-in reminder, sent by the phone itself
 - Symptoms logged in the Health app, and syncing in the background
-- Check-ins that work offline and send later
 
 Importing export files, connecting Oura or Garmin, the profile photo, beta invites and usage counts stay on the website.
 
@@ -51,6 +51,16 @@ The app reads Health on the phone (`mobile/src/features/health/`), turns it into
 - "Sync is on" is noted on the phone for each account, and on the server. Turning it off in the app or deleting all data on the website clears the server's, and the next sync notices.
 
 Access to Health needs an entitlement that Apple may not give a free account, so it's a separate build: `npm run ios:health` or `npm run ios:health:device`. `app.config.ts` adds the entitlement. In the normal build everything else works, and connecting says that the build can't read Apple Health.
+
+## How offline check-ins work
+
+Every answer is written to the phone before it's sent. If the server can't be reached, it waits there, also when the app is closed. The app tries again when it opens, when the connection comes back, when a day loads, and once a minute while something is waiting. It can't send while it's closed.
+
+- There's one saver per day (`saver.ts`), used by the open form and by the sending in the background (`outbox.ts`), so the two never send the same day at once.
+- Before waiting answers go out, the app reads the day and the questions again. Answers to questions hidden since are dropped, amounts follow a change between litres and ounces, and for a question answered in both places the newer answer stays. That compares the phone's clock with the server's.
+- A save whose reply got lost isn't mistaken for a change made on the website, because the phone remembers what it tried to send.
+- Unsent answers live in the app's documents folder, one file per account. It's part of the phone's own backups, if those are on. The questions and the last 14 days opened are copied to the cache, to show the form with, and that copy goes when you log out.
+- After logging out nothing is sent. Unsent answers wait for the same person to log in on that phone again.
 
 ## How the app signs in
 
@@ -85,7 +95,7 @@ export const authClient = createAuthClient({
 
 Neither link opens the app directly. The app only has a `baselineplus://` address, and iOS lets any other app claim the same one, so a link like that could hand someone's session or reset key to the wrong app. Universal links fix that, but they need the paid Apple membership.
 
-**Delete account**, under More > Account, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes the phone kept for that account (`forget-account.ts`). Anything new the app stores per account needs adding there.
+**Delete account**, under More > Account, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes and check-ins the phone kept for that account, sent or not (`forget-account.ts`). Anything new the app stores per account needs adding there.
 
 ### Google
 

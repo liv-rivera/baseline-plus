@@ -1,4 +1,5 @@
 import AppTabs from '@/components/app-tabs';
+import { OutboxProvider } from '@/features/check-in/outbox-provider';
 import { HealthProvider } from '@/features/health/health-provider';
 import { authClient } from '@/lib/auth';
 
@@ -9,7 +10,9 @@ export default function TabsLayout() {
   if (!userId) return null;
   return (
     <HealthProvider key={userId} userId={userId}>
-      <AppTabs />
+      <OutboxProvider userId={userId}>
+        <AppTabs />
+      </OutboxProvider>
     </HealthProvider>
   );
 }
