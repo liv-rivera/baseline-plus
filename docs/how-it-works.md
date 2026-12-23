@@ -110,7 +110,7 @@ A sync fills in blank totals and updates numbers it wrote itself. `synced_day_to
 
 A few private counts show whether beta testers keep coming back. `usage_days` holds one row per person, UTC day and part of the app: opened the dashboard, Symptoms page or journal, saved a check-in, added data, or used the iPhone app. There are no times, amounts or anything someone entered. `error_counts` holds how often a route failed each day and the type of error, with no link to a person.
 
-- **Off by default.** Nothing is recorded until the owner presses **Start counting** in Settings > Beta usage (`usage_counting`), and stopping works the same way.
+- **Off by default.** Nothing is recorded until the owner turns on the switch in Settings > Beta usage (`usage_counting`).
 - **People can opt out** in Settings > Data & privacy (`usage_choices`), which deletes their counts. The owner and demo accounts are never counted.
 - **Deleting and downloading.** Delete all data and Delete my account remove a person's counts, and Download my records includes them. The daily device sync job deletes anything older than 12 months.
 - **The report** (`readUsageReport` in `src/lib/usageCounts.ts`) returns totals only.

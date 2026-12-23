@@ -3,12 +3,12 @@
  * list these in words, so change them together (and the CHECK in database/migrations/020_usage_counts.sql).
  */
 export const USAGE_FEATURES = {
-  dashboard: "Opened the dashboard",
-  symptoms: "Opened the Symptoms page",
-  journal: "Opened the journal",
-  check_in: "Saved a check-in",
-  import: "Imported data or connected a device",
-  iphone_app: "Used the iPhone app",
+  dashboard: "Dashboard",
+  symptoms: "Symptoms page",
+  journal: "Journal",
+  check_in: "Check-ins",
+  import: "Imports and devices",
+  iphone_app: "iPhone app",
 } as const;
 
 export type UsageFeature = keyof typeof USAGE_FEATURES;

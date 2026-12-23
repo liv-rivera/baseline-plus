@@ -39,5 +39,5 @@ export async function changeCounting(_: UsageState, form: FormData): Promise<Usa
     return { ok: false, message: "Could not save. Please try again." };
   }
   revalidatePath("/home/settings/usage");
-  return op === "start" ? { ok: true, message: "Counting has started." } : { ok: true, message: "Counting has stopped." };
+  return { ok: true, message: "" };
 }

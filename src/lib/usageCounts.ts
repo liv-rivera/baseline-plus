@@ -122,21 +122,20 @@ export interface UsageReport {
   since: string | null;
   /** Everyone with an account except the owner and the demo account. */
   accounts: number;
-  confirmed: number;
   optedOut: number;
   /** Confirmed people whose use may be counted. Every figure below is out of these. */
-  counted: number;
-  started: number;
-  active7: number;
-  active28: number;
-  /** `of` is how many people have been around long enough for that week to be over. */
-  weeks: { week: number; returned: number; of: number }[];
+  testers: number;
+  /** Active in days 8 to 14 after joining (or after counting started, if later), of the people that week is over for. */
+  week2: { returned: number; of: number };
+  /** People active in each 7 days, oldest first, back to when counting started. The last one ends today. */
+  weeks: { from: string; active: number }[];
+  /** People who used each part of the app in the last 28 days. */
   features: Partial<Record<UsageFeature, number>>;
-  errors: { place: string; kind: string; times: number; lastDay: string }[];
+  /** The last 28 days. */
+  errors: { place: string; kind: string; times: number }[];
 }
 
-// Day 0 is the day someone joined (or counting started, if later). Week 1 is days 1 to 7.
-const WEEKS = [1, 2, 4];
+const WEEKS_SHOWN = 8;
 
 /** Totals only: this never returns who did what. */
 export async function readUsageReport(): Promise<UsageReport> {
@@ -147,28 +146,25 @@ export async function readUsageReport(): Promise<UsageReport> {
      WHERE u.email_verified AND COALESCE(c.enabled, true) AND lower(u.email) <> ALL($1::text[]))`;
   const [totals, weeks, features, errors] = await Promise.all([
     db.query(
-      `WITH ${people},
-       used AS (SELECT d.* FROM usage_days d JOIN people p ON p.id = d.user_id)
+      `WITH ${people}, over AS (SELECT * FROM people WHERE start + 14 < ${TODAY})
        SELECT s.enabled, s.since::text AS since,
          (SELECT count(*)::int FROM users WHERE lower(email) <> ALL($1::text[])) AS accounts,
-         (SELECT count(*)::int FROM users WHERE email_verified AND lower(email) <> ALL($1::text[])) AS confirmed,
          (SELECT count(*)::int FROM usage_choices c JOIN users u ON u.id = c.user_id
            WHERE NOT c.enabled AND lower(u.email) <> ALL($1::text[])) AS "optedOut",
-         (SELECT count(*)::int FROM people) AS counted,
-         (SELECT count(DISTINCT user_id)::int FROM used WHERE feature IN ('check_in', 'import')) AS started,
-         (SELECT count(DISTINCT user_id)::int FROM used WHERE day > ${TODAY} - 7) AS active7,
-         (SELECT count(DISTINCT user_id)::int FROM used WHERE day > ${TODAY} - 28) AS active28
+         (SELECT count(*)::int FROM people) AS testers,
+         json_build_object('of', (SELECT count(*) FROM over), 'returned', (SELECT count(*) FROM over o WHERE EXISTS (
+           SELECT 1 FROM usage_days d WHERE d.user_id = o.id AND d.day BETWEEN o.start + 8 AND o.start + 14))) AS week2
        FROM usage_counting s`,
       [notTesters()],
     ),
-    db.query<{ week: number; returned: number; of: number }>(
+    db.query<{ from: string; active: number }>(
       `WITH ${people}
-       SELECT w AS week, count(p.id)::int AS of,
-         count(p.id) FILTER (WHERE EXISTS (SELECT 1 FROM usage_days d WHERE d.user_id = p.id
-           AND d.day BETWEEN p.start + (w * 7 - 6) AND p.start + w * 7))::int AS returned
-       FROM unnest($2::int[]) AS w LEFT JOIN people p ON p.start + w * 7 < ${TODAY}
-       GROUP BY w ORDER BY w`,
-      [notTesters(), WEEKS],
+       SELECT GREATEST(${TODAY} - w * 7 - 6, s.since)::text AS from,
+         (SELECT count(DISTINCT d.user_id)::int FROM usage_days d JOIN people p ON p.id = d.user_id
+           WHERE d.day BETWEEN ${TODAY} - w * 7 - 6 AND ${TODAY} - w * 7) AS active
+       FROM usage_counting s, generate_series(0, $2::int - 1) AS w
+       WHERE ${TODAY} - w * 7 >= s.since ORDER BY w DESC`,
+      [notTesters(), WEEKS_SHOWN],
     ),
     db.query<{ feature: UsageFeature; people: number }>(
       `WITH ${people}
@@ -177,9 +173,9 @@ export async function readUsageReport(): Promise<UsageReport> {
         WHERE d.day > ${TODAY} - 28 GROUP BY d.feature`,
       [notTesters()],
     ),
-    db.query<{ place: string; kind: string; times: number; lastDay: string }>(
-      `SELECT place, kind, sum(times)::int AS times, max(day)::text AS "lastDay"
-         FROM error_counts WHERE day > ${TODAY} - 28 GROUP BY place, kind ORDER BY times DESC, place, kind LIMIT 50`,
+    db.query<{ place: string; kind: string; times: number }>(
+      `SELECT place, kind, sum(times)::int AS times
+         FROM error_counts WHERE day > ${TODAY} - 28 GROUP BY place, kind ORDER BY times DESC, place, kind LIMIT 20`,
     ),
   ]);
   return {

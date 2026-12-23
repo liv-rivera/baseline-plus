@@ -1,123 +1,121 @@
 "use client";
-import Link from "next/link";
-import { useActionState } from "react";
+import { type FormEvent, startTransition, useActionState } from "react";
 import type { UsageReport } from "@/lib/usageCounts";
 import { USAGE_FEATURES, type UsageFeature } from "@/lib/usageFeatures";
 import { changeCounting, type UsageState } from "./usageActions";
-import styles from "./settings.module.css";
-import table from "./betaUsage.module.css";
+import styles from "./betaUsage.module.css";
 
 const initial: UsageState = { ok: true, message: "" };
 const day = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", timeZone: "UTC" });
+const percent = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)}%` : "–");
 
 export function BetaUsage({ report }: { report: UsageReport }) {
   const [state, act, pending] = useActionState(changeCounting, initial);
-  const { enabled, since } = report;
+  const { enabled, since, accounts, testers, optedOut, week2, weeks, errors } = report;
+  const active = weeks.at(-1)?.active ?? 0;
+  const busiest = Math.max(1, ...weeks.map((week) => week.active));
+  const features = (Object.keys(USAGE_FEATURES) as UsageFeature[])
+    .map((feature) => ({ feature, people: report.features[feature] ?? 0 }))
+    .filter(({ people }) => people > 0)
+    .sort((a, b) => b.people - a.people);
+  const errorTotal = errors.reduce((sum, error) => sum + error.times, 0);
+
+  function toggle(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (enabled && !window.confirm("Stop counting? If you start again later, week 2 is measured from that day.")) return;
+    const data = new FormData(event.currentTarget);
+    startTransition(() => act(data));
+  }
+
   return (
-    <>
-      <section aria-labelledby="counting">
-        <h2 id="counting">{enabled && since ? `Counting since ${day(since)}` : "Counting is off"}</h2>
-        {enabled ? (
-          <p>You and the demo account are never counted. Testers can turn it off for themselves in Data &amp; privacy.</p>
-        ) : (
-          <>
-            <p>Nothing is being recorded. Start once you&apos;re happy with the <Link href="/privacy">Privacy Policy</Link>.</p>
-            {report.accounts > 0 && (
-              <p>
-                {people(report.accounts)} besides you already {report.accounts === 1 ? "has" : "have"} an account. The policy
-                promises an email before a change like this takes effect, so email them first.
-              </p>
-            )}
-          </>
-        )}
-        <form action={act}>
+    <section className={styles.card} aria-labelledby="beta-usage">
+      <header className={styles.header}>
+        <div>
+          <h2 id="beta-usage">Beta usage</h2>
+          <p>{enabled && since ? `Totals since ${day(since)}` : "Nothing is being counted"}</p>
+        </div>
+        <form onSubmit={toggle}>
           <input type="hidden" name="op" value={enabled ? "stop" : "start"} />
-          <button className={enabled ? styles.secondary : undefined} style={{ justifySelf: "start" }} disabled={pending}>
-            {pending ? "Saving…" : enabled ? "Stop counting" : "Start counting"}
+          <button className={styles.switch} role="switch" aria-checked={enabled} aria-label="Counting" disabled={pending}>
+            <span aria-hidden="true" />
           </button>
         </form>
-        <p role={state.ok ? "status" : "alert"} className={styles.status}>{state.message}</p>
-      </section>
+      </header>
+
+      {!enabled && accounts > 0 && (
+        <p className={styles.note}>
+          {accounts === 1 ? "1 person already has an account" : `${accounts} people already have an account`}. Email them about
+          the privacy change before you turn this on.
+        </p>
+      )}
+      {state.message && <p role="alert">{state.message}</p>}
 
       {since && (
         <>
-          <section aria-labelledby="starting">
-            <h2 id="starting">Getting started</h2>
-            <table className={table.table}>
-              <tbody>
-                <tr><th scope="row">Created an account</th><td>{report.accounts}</td></tr>
-                <tr><th scope="row">Confirmed their email</th><td>{report.confirmed}</td></tr>
-                <tr><th scope="row">Turned counting off</th><td>{report.optedOut}</td></tr>
-                <tr>
-                  <th scope="row">Saved a check-in or added data</th>
-                  <td>{report.started} of {report.counted}</td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
+          <dl className={styles.stats}>
+            <div>
+              <dt>Testers</dt>
+              <dd>{testers}</dd>
+              {optedOut > 0 && <dd className={styles.sub}>{optedOut} more opted out</dd>}
+            </div>
+            <div>
+              <dt>Active this week</dt>
+              <dd>{active}</dd>
+              <dd className={styles.sub}>{testers ? `${percent(active, testers)} of testers` : "No testers yet"}</dd>
+            </div>
+            <div>
+              <dt>Back in week 2</dt>
+              <dd>{percent(week2.returned, week2.of)}</dd>
+              <dd className={styles.sub}>{week2.of ? `${week2.returned} of ${week2.of}` : "Too early to tell"}</dd>
+            </div>
+          </dl>
 
-          <section aria-labelledby="returning">
-            <h2 id="returning">Coming back</h2>
-            <table className={table.table}>
-              <tbody>
-                {report.weeks.map(({ week, returned, of }) => (
-                  <tr key={week}>
-                    <th scope="row">Active in week {week}</th>
-                    <td>{of ? `${returned} of ${of}` : "Too early"}</td>
-                  </tr>
+          {features.length === 0 && <p className={styles.sub}>No activity yet. Charts appear once testers start using Baseline+.</p>}
+          {features.length > 0 && (
+            <>
+              <h3 id="by-week">Active testers by week</h3>
+              <ol className={styles.weeks} aria-labelledby="by-week">
+                {weeks.map((week) => (
+                  <li key={week.from}>
+                    <span className={styles.value}>{week.active}</span>
+                    <span className={styles.column} style={{ height: `${(week.active / busiest) * 120}px` }} aria-hidden="true" />
+                    <span className={styles.date}>{day(week.from)}</span>
+                  </li>
                 ))}
-                <tr><th scope="row">Active in the last 7 days</th><td>{report.active7} of {report.counted}</td></tr>
-                <tr><th scope="row">Active in the last 28 days</th><td>{report.active28} of {report.counted}</td></tr>
-              </tbody>
-            </table>
-            <p className={styles.hint}>
-              Weeks start the day after someone joins, or after counting started if that was later. A week only includes
-              people for whom it&apos;s over.
-            </p>
-          </section>
+              </ol>
 
-          <section aria-labelledby="used">
-            <h2 id="used">What gets used</h2>
-            <p>People who did each of these in the last 28 days.</p>
-            <table className={table.table}>
-              <tbody>
-                {(Object.keys(USAGE_FEATURES) as UsageFeature[]).map((feature) => (
-                  <tr key={feature}>
-                    <th scope="row">{USAGE_FEATURES[feature]}</th>
-                    <td>{report.features[feature] ?? 0} of {report.counted}</td>
-                  </tr>
+              <h3 id="most-used">Most used, last 28 days</h3>
+              <ul className={styles.features} aria-labelledby="most-used">
+                {features.map(({ feature, people }) => (
+                  <li key={feature}>
+                    <span>{USAGE_FEATURES[feature]}</span>
+                    <span className={styles.track} aria-hidden="true">
+                      <span style={{ width: `${testers ? (people / testers) * 100 : 0}%` }} />
+                    </span>
+                    <span className={styles.value}>{people}</span>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </section>
+              </ul>
+            </>
+          )}
 
-          <section aria-labelledby="errors">
-            <h2 id="errors">Errors</h2>
-            {report.errors.length === 0 ? (
-              <p>None in the last 28 days.</p>
-            ) : (
-              <table className={table.table}>
-                <thead>
-                  <tr><th scope="col">Where</th><th scope="col">What</th><th scope="col">Last seen</th><th scope="col">Times</th></tr>
-                </thead>
-                <tbody>
-                  {report.errors.map(({ place, kind, times, lastDay }) => (
-                    <tr key={`${place} ${kind}`}>
-                      <th scope="row">{place}</th><td>{kind}</td><td>{day(lastDay)}</td><td>{times}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            <p className={styles.hint}>
-              Website errors only, from everyone together. If the database itself is down, nothing can be counted. iPhone app
-              crashes show up in TestFlight.
-            </p>
-          </section>
+          {errorTotal > 0 && (
+            <details className={styles.errors}>
+              <summary>{errorTotal === 1 ? "1 error" : `${errorTotal} errors`} in the last 28 days</summary>
+              <ul>
+                {errors.map(({ place, kind, times }) => (
+                  <li key={`${place} ${kind}`}>
+                    <span>{place}</span>
+                    <span>{kind}</span>
+                    <span className={styles.value}>{times}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </>
       )}
-    </>
+    </section>
   );
 }

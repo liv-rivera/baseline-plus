@@ -4,7 +4,6 @@ import { auth } from "@/lib/auth";
 import { isOwnerEmail } from "@/lib/betaInvites";
 import { readUsageReport, tidyUsage } from "@/lib/usageCounts";
 import { BetaUsage } from "../BetaUsage";
-import styles from "../settings.module.css";
 
 export const metadata = { title: "Beta usage · Baseline+" };
 
@@ -14,12 +13,5 @@ export default async function UsageSettings() {
   if (!session) redirect("/log-in");
   if (!(session.user.emailVerified && isOwnerEmail(session.user.email))) notFound();
   await tidyUsage();
-  return (
-    <>
-      <p className={styles.lede}>
-        Whether testers keep coming back. Totals only, never who did what or anything they entered. Only you see this page.
-      </p>
-      <BetaUsage report={await readUsageReport()} />
-    </>
-  );
+  return <BetaUsage report={await readUsageReport()} />;
 }
