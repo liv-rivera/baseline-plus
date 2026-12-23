@@ -9,7 +9,7 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { MetricCards } from '@/features/details/metric-cards';
-import { ConnectHealthCard } from '@/features/health/health-card';
+import { AndroidDataCard, ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
 import { OpeningCard, OpeningRise } from '@/features/opening/opening';
 import { PatternsCard } from '@/features/progress/patterns-card';
@@ -69,6 +69,7 @@ export default function TodayScreen() {
               <PatternsCard progress={progress} />
             ) : null}
             <ConnectHealthCard />
+            {summary.latestMetricsDate ? null : <AndroidDataCard />}
             <VitalsCard vitals={summary.vitals} />
           </OpeningRise>
         </>

@@ -1,9 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { openWebPage } from '@/components/external-link';
 import { Spacing } from '@/constants/theme';
+import { webUrl } from '@/lib/config';
 
 import { useHealth } from './health-provider';
 
@@ -37,6 +39,26 @@ export function ConnectHealthCard() {
           disabled={state.busy}
           onPress={() => void sync.connect()}
         />
+      </View>
+    </Card>
+  );
+}
+
+/** Android has no Apple Health, so sleep, steps and heart readings come in through the website. */
+export function AndroidDataCard() {
+  if (Platform.OS !== 'android') return null;
+  return (
+    <Card>
+      <AppText variant="heading" accessibilityRole="header">
+        Sleep, steps and heart readings
+      </AppText>
+      <AppText tone="muted">
+        The Android app can’t read these from your phone yet. On the website you can connect Oura, or import a file from
+        Garmin, Strava or Oura, and the numbers show up here. The check-in works without them.
+      </AppText>
+      <View style={styles.buttons}>
+        <Button variant="secondary" label="Connect Oura" onPress={() => openWebPage(webUrl('/home/settings/connections'))} />
+        <Button variant="secondary" label="Import a file" onPress={() => openWebPage(webUrl('/home/import'))} />
       </View>
     </Card>
   );
