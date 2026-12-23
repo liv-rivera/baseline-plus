@@ -101,3 +101,17 @@ test('a failed save says so and keeps the answer for the next try', async () => 
   assert.deepEqual(api.answers, { energy: 3 });
   assert.equal(last().state, 'saved');
 });
+
+test('an answer waiting for a question that was hidden no longer holds up the rest', async () => {
+  const { api, saver, last } = setup();
+  api.fail = true;
+  await saver.save('energy', 3);
+  await saver.save('pain', 2);
+  assert.equal(last().state, 'error');
+  saver.dropHidden(['energy']);
+  assert.equal(saver.busy, true);
+  api.fail = false;
+  await saver.flush();
+  assert.deepEqual(api.answers, { energy: 3 });
+  assert.equal(last().state, 'saved');
+});
