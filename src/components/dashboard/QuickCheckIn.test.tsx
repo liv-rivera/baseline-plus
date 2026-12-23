@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CheckInField } from "@/lib/checkInValues";
 import { localToday } from "@/lib/localDate";
 import { QuickCheckIn } from "./QuickCheckIn";
@@ -92,4 +92,33 @@ it("comes back if an answer tapped just before hiding didn't save", async () => 
   await userEvent.click(screen.getByRole("button", { name: "Hide for today" }));
   fail();
   expect(await screen.findByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+describe("coming back after the questions changed somewhere else", () => {
+  const changed = fields.filter((f) => f.id !== "f").map((f) => (f.id === "w" ? { ...f, unit: "oz" } : f));
+  const serve = (saveStatus = 201) =>
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") return json(saveStatus === 201 ? { revision: "r1" } : { error: "A field changed." }, saveStatus);
+      return url.endsWith("/settings") ? json({ fields: changed }) : json({ checkIn: null, prompts: [] });
+    });
+
+  it("shows the new unit and drops the hidden question", async () => {
+    render(<QuickCheckIn />);
+    await screen.findByRole("radiogroup", { name: "Flare today" });
+    serve();
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
+    expect(screen.getByLabelText(/Fluids/).closest("label")).toHaveTextContent("Fluidsoz");
+  });
+
+  it("recovers from a tap on a question that was already hidden", async () => {
+    render(<QuickCheckIn />);
+    const flare = await screen.findByRole("radiogroup", { name: "Flare today" });
+    serve(409);
+    await userEvent.click(within(flare).getByRole("radio", { name: "Yes" }));
+    await screen.findByRole("button", { name: "Try again" });
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
 });
