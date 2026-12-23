@@ -3,6 +3,7 @@ import { getRequestSession } from "@/lib/auth-session";
 import { exchangeCode } from "@/lib/deviceSync/oura";
 import { FLOW_COOKIE, FLOW_COOKIE_PATH, finishFlow, redirectUri, settingsUrl } from "@/lib/deviceSync/ouraFlow";
 import { connectOura } from "@/lib/deviceSync/sync";
+import { countUseSoon } from "@/lib/usageCounts";
 
 /** Where Oura sends people back. The settings page then runs the first sync. */
 export async function GET(request: NextRequest) {
@@ -21,6 +22,7 @@ export async function GET(request: NextRequest) {
     const code = query.get("code");
     if (!code) return done({ problem: query.get("error") === "access_denied" ? "cancelled" : "failed" });
     await connectOura(session.user.id, await exchangeCode(code, redirectUri(), verifier));
+    countUseSoon(session.user.id, "import");
     return done({ connected: "oura" });
   } catch {
     console.error("Unable to finish connecting Oura.");

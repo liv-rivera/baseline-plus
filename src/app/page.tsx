@@ -110,7 +110,7 @@ export default async function Home({
             <div>
               <dt>Your records stay yours</dt>
               <dd>
-                No ads or trackers. Download or delete everything whenever you like. <Link href="/security">How we handle data</Link>
+                No ads or outside trackers. Download or delete everything whenever you like. <Link href="/security">How we handle data</Link>
               </dd>
             </div>
           </dl>

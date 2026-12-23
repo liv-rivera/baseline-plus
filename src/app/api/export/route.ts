@@ -32,7 +32,11 @@ export async function GET(request: Request) {
       ORDER BY analysis) FROM analysis_results WHERE user_id=$1),'[]') AS analysis_results,
     (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
       'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
-      FROM about_you WHERE user_id=$1) AS about_you`,
+      FROM about_you WHERE user_id=$1) AS about_you,
+    jsonb_build_object(
+      'turned_on',COALESCE((SELECT enabled FROM usage_choices WHERE user_id=$1),true),
+      'days',COALESCE((SELECT jsonb_agg(jsonb_build_object('date',day::text,'used',used) ORDER BY day) FROM (
+        SELECT day,jsonb_agg(feature ORDER BY feature) AS used FROM usage_days WHERE user_id=$1 GROUP BY day) u),'[]')) AS usage_counts`,
       [session.user.id],
     );
     return Response.json(
@@ -50,6 +54,7 @@ export async function GET(request: Request) {
             "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz)",
           daily_readings:
             "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import; high_heart_rate_alerts is a count",
+          usage_counts: "which parts of Baseline+ you used on each UTC date; nothing you entered",
           imported_symptoms: "severity 1 (none) to 5 (severe), or null when it was logged without one",
         },
         date_convention: "Source local calendar date (YYYY-MM-DD)",

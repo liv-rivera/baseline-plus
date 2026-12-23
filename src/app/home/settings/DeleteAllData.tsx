@@ -47,7 +47,7 @@ export function DeleteAllData({ owner }: { owner: string }) {
           <h2 id="delete-data-title">Delete all your data?</h2>
           <p id="delete-data-body">
             This permanently removes every day of metrics, activities, Apple
-            Health and CSV imports, check-ins, and your About you answers. Connected devices are
+            Health and CSV imports, check-ins, and your About you answers and usage counts. Connected devices are
             disconnected so they don&apos;t bring days back. It can&apos;t be undone.{" "}
             <a href="/api/export" download>
               Download your records

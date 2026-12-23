@@ -1,11 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import styles from "./page.module.css";
 
 /** Shown inside the app shell when a signed-in page fails, so the menu still works. */
 export default function HomeError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : "";
+  // A digest means the server failed and has counted it already.
+  useEffect(() => {
+    if (digest) return;
+    fetch("/api/usage/error", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: location.pathname }),
+    }).catch(() => {});
+  }, [digest]);
   return (
     <div className={styles.page}>
       <title>Something went wrong · Baseline+</title>

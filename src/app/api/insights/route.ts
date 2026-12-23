@@ -6,6 +6,7 @@ import { EARLY_SIGN_RULES, FLARE_RULES } from "@/lib/flares";
 import { INSIGHT_RULES } from "@/lib/symptomInsights";
 import { tracksCrashes } from "@/lib/symptomStatus";
 import { RESPONSE_RULES } from "@/lib/trainingResponse";
+import { countUseSoon } from "@/lib/usageCounts";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,8 @@ export async function GET(request: Request) {
   try {
     const input = await readAnalysisInput(owner);
     const asOf = newestCheckIn(input);
+    // Only the phone app asks for this, on its Symptoms screen.
+    countUseSoon(owner, "iphone_app", "symptoms");
     return ok({
       asOf,
       ...(await readAnalyses(owner, input)),

@@ -39,6 +39,7 @@
     "db:migrate:about-you": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/017_about_you.sql",
     "db:migrate:analysis-results": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/018_analysis_results.sql",
     "db:migrate:beta-requests": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/019_beta_requests.sql",
+    "db:migrate:usage-counts": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/020_usage_counts.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",
