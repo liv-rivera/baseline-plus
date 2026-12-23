@@ -65,6 +65,11 @@ export default function PrivacyGuide() {
           Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to the owner with your email
           address, the page you came from and your browser, so they can look into it and reply.
         </li>
+        <li>
+          If you ask for product updates: your email address, on an update list kept with Resend, which sends our
+          emails. You can unsubscribe with the link in any update. Your address then stays on the list, marked as
+          unsubscribed, until you ask us to remove it. Deleting your account doesn&apos;t take you off this list.
+        </li>
       </ul>
       <p>
         When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device.

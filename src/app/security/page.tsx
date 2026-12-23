@@ -36,7 +36,7 @@ export default function Security() {
             { title: "Account isolation", body: "Every page and download checks who you’re signed in as, so nobody else’s data is ever mixed with yours." },
             { title: "Minimal logging", body: "Your health numbers and notes are not written to application logs." },
             { title: "Encrypted backups", body: "We back up the database daily, encrypt each copy and delete it after 14 days. Data you delete is gone from backups by then too." },
-            { title: "Trusted providers", body: "Data is hosted with Neon, encrypted backups are stored with GitHub, and account emails are sent through Resend." },
+            { title: "Trusted providers", body: "Data is hosted with Neon, encrypted backups are stored with GitHub, and emails are sent through Resend." },
           ]}
         />
       </Section>
