@@ -13,9 +13,20 @@ jobs:
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: app, path: /tmp/app.app, run-id: 51281436146, github-token: '${{ github.token }}' }
-      - run: chmod +x /tmp/app.app/Baseline* ; ls -la /tmp/app.app | head -20
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version
+      - run: npm ci && npx expo prebuild -p ios && cat ios/*/*.entitlements
+        working-directory: mobile
+      - name: Build for the simulator
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          W=$(ls -d *.xcworkspace); S=$(basename "$W" .xcworkspace)
+          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > /tmp/build.log 2>&1 || { grep -E "error:|FAILED" /tmp/build.log | head -40; tail -30 /tmp/build.log; exit 1; }
+          cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app /tmp/app.app
+      - uses: actions/upload-artifact@v4
+        with: { name: "app-${{ matrix.os }}", path: /tmp/app.app }
       - name: Try it
         run: |
           mkdir -p /tmp/shots; exec > >(tee /tmp/shots/log.txt) 2>&1
