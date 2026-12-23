@@ -1628,6 +1628,41 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(rows[0].c.symptoms).toContainEqual({ label: "Salt", kind: "faces", value: 3, unit: null, description: "About 3 to 6 g" });
     });
 
+    it("keeps an exact fluid amount over a range, and a range when that's all there is", async () => {
+      const { addCheckInField, readCheckIn, saveCheckIn, setFluidUnit } = await import("./checkIns");
+      const { CHECK_IN_JSON } = await import("./checkInJson");
+      const owner = randomUUID();
+      await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Water')", [owner, `${owner}@example.test`]);
+      await setFluidUnit(owner, "oz");
+      const water = await addCheckInField(owner, { label: "Water", kind: "number", unit: "oz" });
+      if (!water.ok) throw new Error("field setup failed");
+      const id = water.field.id;
+      const day = "2026-11-20";
+      const symptoms = async () =>
+        (await pool.query(`SELECT ${CHECK_IN_JSON} AS c FROM daily_check_ins c WHERE user_id = $1`, [owner])).rows[0].c.symptoms;
+
+      let saved = await saveCheckIn(owner, day, { [id]: { number: "", range: "2" } });
+      if (!saved.ok) throw new Error(saved.message);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "range", range: 2 });
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "range", value: 2, unit: "oz" }]);
+
+      // A range has no number to convert, so it stays on the same step.
+      await setFluidUnit(owner, "L");
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "range", value: 2, unit: "L" }]);
+      await setFluidUnit(owner, "oz");
+
+      saved = await saveCheckIn(owner, day, { [id]: { number: "40", range: "4" } }, saved.revision);
+      if (!saved.ok) throw new Error(saved.message);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "number", number: 40 });
+      expect((await pool.query("SELECT number::text, score FROM check_in_answers WHERE field_id = $1", [id])).rows).toEqual([{ number: "40.00", score: null }]);
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "number", value: 40, unit: "oz" }]);
+
+      saved = await saveCheckIn(owner, day, { [id]: { range: 3 } }, saved.revision);
+      expect(saved.ok).toBe(true);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "range", range: 3 });
+      await pool.query("DELETE FROM users WHERE id = $1", [owner]);
+    });
+
     it("switches fluids between litres and ounces, converting saved answers", async () => {
       const { addCheckInField, applyCheckInPreset, getFluidUnit, listCheckInFields, readCheckIn, saveCheckIn, setFluidUnit } =
         await import("./checkIns");

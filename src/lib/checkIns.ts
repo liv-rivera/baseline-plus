@@ -49,7 +49,8 @@ function toAnswer(row: AnswerRow): CheckInAnswer {
     case "yes_no":
       return { kind: "yes_no", yesNo: row.yes_no! };
     case "number":
-      return { kind: "number", number: Number(row.number) };
+      // A number field's score is the fluid range chosen instead of an exact amount.
+      return row.number === null ? { kind: "range", range: row.score! } : { kind: "number", number: Number(row.number) };
     case "notes":
       return { kind: "notes", tags: row.tags ?? [], note: row.note ?? "" };
   }
@@ -179,7 +180,7 @@ export async function saveCheckIn(
             owner,
             day,
             field.id,
-            answer.kind === "score" || answer.kind === "faces" ? answer.score : null,
+            answer.kind === "score" || answer.kind === "faces" ? answer.score : answer.kind === "range" ? answer.range : null,
             answer.kind === "yes_no" ? answer.yesNo : null,
             answer.kind === "number" ? answer.number : null,
             answer.kind === "notes" && answer.tags.length ? answer.tags : null,
@@ -389,7 +390,8 @@ export async function getFluidUnit(owner: string): Promise<FluidUnit> {
 /**
  * Switch fluid amounts between litres and US fluid ounces. Every number field measured in the
  * other unit changes its unit, and its saved answers are converted (to two decimals), so the
- * history, charts and export all read in one unit.
+ * history, charts and export all read in one unit. Range answers stay on the same step, which
+ * covers about the same amount in either unit.
  */
 export async function setFluidUnit(owner: string, unit: FluidUnit): Promise<void> {
   if (!FLUID_UNITS.includes(unit)) throw new Error("Unknown fluid unit.");

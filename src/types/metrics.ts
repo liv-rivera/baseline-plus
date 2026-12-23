@@ -43,7 +43,9 @@ export type CheckInSymptom =
   /** Faces 1 to 4 (😞 😐 🙂 😃), with the face's description when it has one. */
   | { label: string; kind: "faces"; value: number; unit?: null; description?: string | null }
   | { label: string; kind: "yes_no"; value: boolean; unit?: null }
-  | { label: string; kind: "number"; value: number; unit?: string | null };
+  | { label: string; kind: "number"; value: number; unit?: string | null }
+  /** A fluid amount given as a range: step 1 to 4 of FLUID_RANGES for its unit. */
+  | { label: string; kind: "range"; value: number; unit?: string | null };
 
 /** The check-in saved for the same local date as the day's metrics. */
 export type DayCheckIn = {

@@ -13,8 +13,8 @@ export async function GET(request: Request) {
       FROM daily_metrics m WHERE user_id=$1) d),'[]') AS metrics,
     COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.date) FROM (
       SELECT local_date::text AS date,energy,soreness,note,updated_at,
-      COALESCE((SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('field_id',a.field_id,'field',f.label,'score',a.score,'yes_no',a.yes_no,
-        'number',a.number,'tags',a.tags,'note',a.note)) ORDER BY f.position,f.label)
+      COALESCE((SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('field_id',a.field_id,'field',f.label,'score',CASE WHEN f.kind<>'number' THEN a.score END,'yes_no',a.yes_no,
+        'number',a.number,'range',CASE WHEN f.kind='number' THEN a.score END,'tags',a.tags,'note',a.note)) ORDER BY f.position,f.label)
        FROM check_in_answers a JOIN check_in_fields f ON f.id=a.field_id AND f.user_id=a.user_id
        WHERE a.user_id=ci.user_id AND a.local_date=ci.local_date),'[]') AS answers
       FROM daily_check_ins ci WHERE user_id=$1) c),'[]') AS check_ins,
@@ -51,7 +51,7 @@ export async function GET(request: Request) {
           energy: "rating 1–5",
           soreness: "rating 1–5",
           check_in_answers:
-            "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz)",
+            "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz); range 1–4 when a fluid amount was given as a range instead of a number (under 1, 1 to 2, 2 to 3, 3 or more L; under 32, 32 to 64, 64 to 96, 96 or more oz)",
           daily_readings:
             "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import; high_heart_rate_alerts is a count",
           usage_counts: "which parts of Baseline+ you used on each UTC date; nothing you entered",

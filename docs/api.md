@@ -29,6 +29,7 @@ What the app needs to draw the check-in form.
   ],
   "recentTags": ["travel"],
   "faces": ["😞", "😐", "🙂", "😃"],
+  "fluidRanges": { "L": [{ "from": 0, "label": "Under 1 L" }, "…4 in all"], "oz": [{ "from": 0, "label": "Under 32 oz" }, "…4 in all"] },
   "limits": { "label": 40, "scoreLabel": 80, "unit": 12, "tags": 20, "tag": 30, "note": 240, "number": 999999.99 }
 }
 ```
@@ -40,8 +41,10 @@ What the app needs to draw the check-in form.
 | `score` | 1 to 5 |
 | `faces` | 1 to 4 (the four faces, in order) |
 | `yes_no` | `true` or `false` |
-| `number` | 0 to 999999.99, up to two decimals, in the field's `unit` |
+| `number` | 0 to 999999.99, up to two decimals, in the field's `unit`. Fields in `L` or `oz` also take a range, below |
 | `notes` | `{ "tags": ["…"], "note": "…" }` |
+
+A number field measured in `L` or `oz` can be answered with an exact number or with one of the four `fluidRanges` for its unit, sent as `{ "range": 2 }` (1 to 4, in order). If both are sent, as `{ "number": 40, "range": 1 }`, the number is kept and the range is ignored. A saved range comes back as `{ "kind": "range", "range": 2 }`, and a saved number as `{ "kind": "number", "number": 40 }`. A range is never turned into a number.
 
 ## GET /api/check-ins/{date}
 
