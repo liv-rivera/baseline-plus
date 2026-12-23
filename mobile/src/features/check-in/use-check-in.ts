@@ -43,6 +43,7 @@ export function useCheckIn(date: string) {
       ]);
       setError(null);
       const before = current.current;
+      before?.saver.dropHidden(settings.fields.map((field) => field.id));
       // Answers on their way out, or nothing new: leave the form as it is.
       const unchanged =
         before &&

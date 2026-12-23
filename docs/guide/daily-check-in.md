@@ -46,6 +46,8 @@ HRV and resting heart rate come from your Apple Health, Garmin or Oura import. S
 
 Go to **Settings > Daily check-in**.
 
+In the phone app, tap **Choose questions** at the bottom of the Check-in tab, or **Check-in questions** under More. You can add your own questions or a starter set, hide ones you don't use and change the order there. The website has the rest: names, descriptions, units, and deleting a question with its answers.
+
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 
 **Daily reminder.** Turn this on to get one notification a day on that device, at a time you pick. It only comes if you haven't checked in yet, and tapping it opens today's card. It arrives within the hour after your time, so 8 PM means some time between 8 and 9.

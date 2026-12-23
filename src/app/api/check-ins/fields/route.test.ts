@@ -1,0 +1,143 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  session: vi.fn(),
+  listCheckInFields: vi.fn(),
+  addCheckInField: vi.fn(),
+  reorderCheckInFields: vi.fn(),
+  setCheckInFieldRetired: vi.fn(),
+  applyCheckInPreset: vi.fn(),
+  revalidatePath: vi.fn(),
+  refreshAnalysesSoon: vi.fn(),
+}));
+vi.mock("@/lib/auth-session", () => ({ getRequestSession: m.session }));
+vi.mock("@/lib/checkIns", () => ({
+  listCheckInFields: m.listCheckInFields,
+  addCheckInField: m.addCheckInField,
+  reorderCheckInFields: m.reorderCheckInFields,
+  setCheckInFieldRetired: m.setCheckInFieldRetired,
+  applyCheckInPreset: m.applyCheckInPreset,
+}));
+vi.mock("@/lib/analysis/analysisResults", () => ({ refreshAnalysesSoon: m.refreshAnalysesSoon }));
+vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
+import { POST as addSet } from "../starter-sets/route";
+import { PUT as setHidden } from "./[id]/route";
+import { GET, POST, PUT } from "./route";
+
+const request = (method: string, body?: unknown, headers: Record<string, string> = {}) =>
+  new Request("http://localhost/api/check-ins/fields", {
+    method,
+    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+const hide = (id: string, body: unknown, headers = {}) =>
+  setHidden(request("PUT", body, headers), { params: Promise.resolve({ id }) });
+
+/** Every write, with a body it accepts. */
+const writes = [
+  ["add", (headers = {}) => POST(request("POST", { label: "Nausea", kind: "score" }, headers))],
+  ["order", (headers = {}) => PUT(request("PUT", { order: ["f1", "f2"] }, headers))],
+  ["hide", (headers = {}) => hide("f1", { hidden: true }, headers)],
+  ["starter set", (headers = {}) => addSet(request("POST", { id: "pots" }, headers))],
+] as const;
+const changes = [m.addCheckInField, m.reorderCheckInFields, m.setCheckInFieldRetired, m.applyCheckInPreset];
+
+beforeEach(() => {
+  for (const fn of Object.values(m)) fn.mockReset();
+  m.session.mockResolvedValue({ user: { id: "owner-1" } });
+  m.listCheckInFields.mockResolvedValue([
+    { id: "f1", label: "Energy", kind: "score", retired: false },
+    { id: "f2", label: "dizziness", kind: "score", retired: false },
+    { id: "f3", label: "Brain fog", kind: "score", retired: true },
+  ]);
+  m.addCheckInField.mockResolvedValue({ ok: true, field: { id: "f4", label: "Nausea" } });
+  m.reorderCheckInFields.mockResolvedValue(true);
+  m.setCheckInFieldRetired.mockResolvedValue({ ok: true, field: { id: "f1", label: "Energy" } });
+  m.applyCheckInPreset.mockResolvedValue({ ok: true, added: ["Salt"], restored: ["Brain fog"], skipped: ["Dizziness"] });
+});
+
+it("lists shown and hidden questions, and what each starter set would add", async () => {
+  const response = await GET(request("GET"));
+  expect(response.status).toBe(200);
+  const body = await response.json();
+  expect(body.fields.map((f: { id: string }) => f.id)).toEqual(["f1", "f2"]);
+  expect(body.hidden.map((f: { id: string }) => f.id)).toEqual(["f3"]);
+  const pots = body.starterSets.find((set: { id: string }) => set.id === "pots");
+  expect(pots.adds).toContain("Brain fog");
+  expect(pots.adds).not.toContain("Dizziness");
+  expect(m.listCheckInFields).toHaveBeenCalledWith("owner-1", { includeRetired: true });
+});
+
+it("adds a question, with a unit only for numbers", async () => {
+  const response = await POST(request("POST", { label: "Nausea", kind: "score", unit: "mg" }));
+  expect(response.status).toBe(201);
+  expect(await response.json()).toMatchObject({ message: "Added Nausea.", fields: [{ id: "f1" }, { id: "f2" }] });
+  expect(m.addCheckInField).toHaveBeenCalledWith("owner-1", { label: "Nausea", kind: "score", unit: null });
+  await POST(request("POST", { label: "Water", kind: "number", unit: " cups " }));
+  expect(m.addCheckInField).toHaveBeenLastCalledWith("owner-1", { label: "Water", kind: "number", unit: "cups" });
+  expect(m.refreshAnalysesSoon).toHaveBeenCalledWith("owner-1");
+});
+
+it.each([
+  [{ kind: "score" }],
+  [{ label: "More notes", kind: "notes" }],
+  [{ label: "Nausea", kind: "slider" }],
+  [{ label: "Water", kind: "number", unit: 5 }],
+  [["Nausea"]],
+])("refuses a bad question: %j", async (body) => {
+  expect((await POST(request("POST", body))).status).toBe(400);
+  expect(m.addCheckInField).not.toHaveBeenCalled();
+});
+
+it("passes on why a question can't be added", async () => {
+  m.addCheckInField.mockResolvedValueOnce({ ok: false, message: "That name is already on your check-in." });
+  const response = await POST(request("POST", { label: "Energy", kind: "score" }));
+  expect(response.status).toBe(400);
+  expect((await response.json()).error).toBe("That name is already on your check-in.");
+  expect(m.revalidatePath).not.toHaveBeenCalled();
+});
+
+it("saves an order, and answers 409 when the questions changed meanwhile", async () => {
+  expect((await PUT(request("PUT", { order: ["f2", "f1"] }))).status).toBe(200);
+  expect(m.reorderCheckInFields).toHaveBeenCalledWith("owner-1", ["f2", "f1"]);
+  m.reorderCheckInFields.mockResolvedValueOnce(false);
+  expect((await PUT(request("PUT", { order: ["f1"] }))).status).toBe(409);
+  expect((await PUT(request("PUT", { order: "f1" }))).status).toBe(400);
+});
+
+it("hides a question and shows it again", async () => {
+  expect((await (await hide("f1", { hidden: true })).json()).message).toBe("Energy is hidden. Its answers are kept.");
+  expect(m.setCheckInFieldRetired).toHaveBeenLastCalledWith("owner-1", "f1", true);
+  expect((await (await hide("f1", { hidden: false })).json()).message).toBe("Energy is back on your check-in.");
+  expect(m.setCheckInFieldRetired).toHaveBeenLastCalledWith("owner-1", "f1", false);
+  expect((await hide("f1", { hidden: "yes" })).status).toBe(400);
+});
+
+it("answers 404 for a question that isn't this owner's", async () => {
+  expect((await hide("someone-elses", { hidden: true })).status).toBe(404);
+  expect(m.setCheckInFieldRetired).not.toHaveBeenCalled();
+});
+
+it("adds a starter set and says what happened", async () => {
+  const response = await addSet(request("POST", { id: "pots" }));
+  expect((await response.json()).message).toBe("Added Salt. Brought back Brain fog. You already had Dizziness.");
+  m.applyCheckInPreset.mockResolvedValueOnce({ ok: false, message: "Unknown starter set." });
+  expect((await addSet(request("POST", { id: "nope" }))).status).toBe(400);
+});
+
+it.each(writes)("%s: refuses signed-out, cross-site and non-JSON requests", async (_, send) => {
+  m.session.mockResolvedValueOnce(null);
+  expect((await send()).status).toBe(401);
+  expect((await send({ "Sec-Fetch-Site": "cross-site" })).status).toBe(403);
+  expect((await send({ "Content-Type": "text/plain" })).status).toBe(415);
+  for (const change of changes) expect(change).not.toHaveBeenCalled();
+});
+
+it.each(writes)("%s: hides database errors", async (_, send) => {
+  for (const change of changes) change.mockRejectedValueOnce(new Error("secret"));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const response = await send();
+  expect(response.status).toBe(503);
+  expect(await response.text()).not.toContain("secret");
+  log.mockRestore();
+});
