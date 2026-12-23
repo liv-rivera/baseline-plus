@@ -133,7 +133,7 @@ export type DayAnswers = {
 export type Records = {
   metrics: DayRecord[];
   checkIns: DayAnswers[];
-  vitals: { date: string; highHeartRateAlerts?: number }[];
+  vitals: { date: string; hrv: number | null; restingHeartRate: number | null; highHeartRateAlerts?: number }[];
 };
 
 /** Points above or below the 3 days before, for the training day and the 3 days after it. */

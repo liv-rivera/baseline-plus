@@ -10,16 +10,11 @@ import { Screen } from '@/components/screen';
 import { Segmented } from '@/components/segmented';
 import { Colors, MetricColors, Spacing } from '@/constants/theme';
 import { HistoryChart } from '@/features/details/history-chart';
+import { RANGES } from '@/features/details/ranges';
 import { detailDays, isMetricKey, median, METRIC_KEYS, METRICS, type DetailDay, type MetricKey } from '@/features/details/metrics';
 import { monthDay, shortDay } from '@/lib/dates';
 import type { Records } from '@/lib/types';
 import { useCached } from '@/lib/use-cached';
-
-const RANGES = [
-  { value: 14, label: '2 weeks' },
-  { value: 42, label: '6 weeks' },
-  { value: 90, label: '3 months' },
-] as const;
 
 const METRIC_OPTIONS = METRIC_KEYS.map((value) => ({ value, label: METRICS[value].label }));
 
