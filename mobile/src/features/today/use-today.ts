@@ -1,9 +1,8 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/lib/api';
 import type { TodaySummary } from '@/lib/types';
+import { useLoadOnShow } from '@/lib/use-load-on-show';
 
 /**
  * The day's summary. It reads again whenever the tab is opened or the app comes back
@@ -26,17 +25,7 @@ export function useToday(date: string) {
     }
   }, [date]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load])
-  );
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void load();
-    });
-    return () => subscription.remove();
-  }, [load]);
+  useLoadOnShow(load);
 
   // Yesterday's numbers must never pass for today's after midnight.
   return { summary: summary?.date === date ? summary : null, error, load };
