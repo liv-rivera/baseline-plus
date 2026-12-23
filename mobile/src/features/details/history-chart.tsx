@@ -5,15 +5,14 @@ import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as SvgText } 
 import { Colors, Fonts } from '@/constants/theme';
 import { monthDay } from '@/lib/dates';
 
-import { minuteTick, numberTick, runs, scaleTicks, smoothPath } from './chart';
-import type { DetailDay } from './metrics';
+import { fittedTicks, minuteTick, numberTick, runs, scaleTicks, smoothPath } from './chart';
 
 const HEIGHT = 210;
 const PAD = { left: 38, right: 10, top: 12, bottom: 26 };
 const DAY_MS = 86_400_000;
 
 type Props = {
-  days: DetailDay[];
+  days: { date: string; total: number }[];
   from: string;
   to: string;
   color: string;
@@ -22,23 +21,44 @@ type Props = {
   selected: string;
   onSelect: (date: string) => void;
   accessibilityLabel: string;
+  /** The usual range on each day, drawn as a band behind the line. */
+  usual?: { date: string; low: number; high: number }[];
+  /** Step sizes for a scale that fits the readings. Without them it starts at 0. */
+  fitSteps?: readonly number[];
 };
 
-/** Daily totals as a line. Touch or drag across it to read a day. */
-export function HistoryChart({ days, from, to, color, inMinutes, selected, onSelect, accessibilityLabel }: Props) {
+/** One number a day as a line. Touch or drag across it to read a day. */
+export function HistoryChart({
+  days,
+  from,
+  to,
+  color,
+  inMinutes,
+  selected,
+  onSelect,
+  accessibilityLabel,
+  usual = [],
+  fitSteps,
+}: Props) {
   const fill = `fill${useId().replace(/\W/g, '')}`;
   const [width, setWidth] = useState(0);
   const index = (date: string) => Math.round((Date.parse(date) - Date.parse(from)) / DAY_MS);
   const last = index(to);
-  const ticks = scaleTicks(Math.max(0, ...days.map((d) => d.total)), inMinutes);
+  const totals = days.map((d) => d.total);
+  const ticks = fitSteps
+    ? fittedTicks([...totals, ...usual.flatMap((d) => [d.low, d.high])], fitSteps)
+    : scaleTicks(Math.max(0, ...totals), inMinutes);
+  const bottom = ticks[0];
   const top = ticks[ticks.length - 1];
   const plot = width - PAD.left - PAD.right;
   const base = HEIGHT - PAD.bottom;
   const x = (i: number) => PAD.left + (i / last) * plot;
-  const y = (value: number) => base - (value / top) * (base - PAD.top);
+  const y = (value: number) => base - ((value - bottom) / (top - bottom)) * (base - PAD.top);
 
   const points = days.map((day) => ({ index: index(day.date), date: day.date, x: x(index(day.date)), y: y(day.total) }));
   const read = points.find((p) => p.date === selected);
+  const readX = x(index(selected));
+  const bands = runs(usual.map((day) => ({ ...day, index: index(day.date) }))).filter((run) => run.length > 1);
   const pick = ({ nativeEvent }: GestureResponderEvent) => {
     const nearest = points.reduce((a, b) =>
       Math.abs(b.x - nativeEvent.locationX) < Math.abs(a.x - nativeEvent.locationX) ? b : a
@@ -67,6 +87,11 @@ export function HistoryChart({ days, from, to, color, inMinutes, selected, onSel
                 <Stop offset="1" stopColor={color} stopOpacity={0.02} />
               </LinearGradient>
             </Defs>
+            {bands.map((run) => {
+              const upper = smoothPath(run.map((d) => ({ x: x(d.index), y: y(d.high) })));
+              const lower = smoothPath(run.map((d) => ({ x: x(d.index), y: y(d.low) })).reverse());
+              return <Path key={run[0].date} d={`${upper} L${lower.slice(1)} Z`} fill={color} fillOpacity={0.14} />;
+            })}
             {ticks.map((tick) => (
               <Line key={tick} x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} stroke={Colors.line} />
             ))}
@@ -85,12 +110,11 @@ export function HistoryChart({ days, from, to, color, inMinutes, selected, onSel
                 {monthDay(new Date(Date.parse(from) + i * DAY_MS).toISOString().slice(0, 10))}
               </SvgText>
             ))}
-            {read ? (
-              <Line x1={read.x} x2={read.x} y1={PAD.top} y2={base} stroke={Colors.muted} strokeDasharray="4 4" />
-            ) : null}
+            <Line x1={readX} x2={readX} y1={PAD.top} y2={base} stroke={Colors.muted} strokeDasharray="4 4" />
             {runs(points).map((run) => {
               const line = smoothPath(run);
-              return run.length > 1 ? (
+              // The fill means "this much from 0", so a fitted scale goes without.
+              return run.length > 1 && !fitSteps ? (
                 <Path key={run[0].date} d={`${line} L${run[run.length - 1].x},${base} L${run[0].x},${base} Z`} fill={`url(#${fill})`} />
               ) : null;
             })}
