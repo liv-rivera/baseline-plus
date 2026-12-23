@@ -66,7 +66,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
         attachments: images.map((image) => ({
           filename: image.filename,
           content: Buffer.from(image.base64, "base64"),
-          contentType: "image/png",
+          contentType: image.contentType,
           cid: image.contentId,
         })),
       });
@@ -90,7 +90,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
     attachments: images.map((image) => ({
       filename: image.filename,
       content: image.base64,
-      contentType: "image/png",
+      contentType: image.contentType,
       contentId: image.contentId,
     })),
   });

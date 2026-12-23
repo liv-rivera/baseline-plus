@@ -85,7 +85,7 @@ For real email there are two options:
 
 Replies to `hello@baselineplus.app` are forwarded to the owner's inbox by Cloudflare Email Routing.
 
-The wording and layout of every email live in `src/lib/emailTemplates.ts`. Each email has a plain-text version and a designed HTML version, and its illustration travels inside the message, so nothing depends on the app being online. To see them in a browser, run `npm run email:preview` and open the files in `email-previews/`. The illustrations are SVGs in `scripts/email-art/`. After changing one, run `npm run email:art` to rebuild the PNGs the emails carry.
+The wording and layout of every email live in `src/lib/emailTemplates.ts`. Each email has a plain-text version and a designed HTML version, and its image travels inside the message, so nothing depends on the app being online. To see them in a browser, run `npm run email:preview` and open the files in `email-previews/`. The images live in `scripts/email-art/`: the invite's photo is a JPEG cropped from one of the site photos, and the other two are SVG illustrations. After changing one, run `npm run email:art` to rebuild what the emails carry.
 
 ### Inviting beta users
 

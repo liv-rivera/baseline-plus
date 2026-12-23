@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="200" viewBox="0 0 480 200">
-  <rect width="480" height="200" rx="16" fill="#e3f2ea"/>
-  <path d="M24 132 C 64 112, 92 150, 128 138 S 176 108, 212 126 S 286 150, 320 128 S 392 104, 456 124" fill="none" stroke="#0f7a4f" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>
-  <line x1="24" y1="164" x2="456" y2="164" stroke="#0f7a4f" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+  <rect width="480" height="200" rx="16" fill="#e2eee5"/>
+  <path d="M24 132 C 64 112, 92 150, 128 138 S 176 108, 212 126 S 286 150, 320 128 S 392 104, 456 124" fill="none" stroke="#1f6b4c" stroke-opacity=".16" stroke-width="4" stroke-linecap="round"/>
+  <line x1="24" y1="164" x2="456" y2="164" stroke="#1f6b4c" stroke-opacity=".3" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
   <circle cx="58" cy="52" r="6" fill="#e4572e" fill-opacity=".75"/>
   <circle cx="92" cy="84" r="4" fill="#2f6fdb" fill-opacity=".7"/>
   <circle cx="416" cy="58" r="5" fill="#8a5cc7" fill-opacity=".7"/>
   <circle cx="428" cy="104" r="7" fill="#13a3b5" fill-opacity=".6"/>
-  <rect x="170" y="42" width="140" height="106" rx="12" fill="#ffffff" stroke="#c9d4cf" stroke-width="1.5"/>
-  <path d="M174 50 L240 98 L306 50" fill="none" stroke="#c9d4cf" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M174 144 L222 104 M306 144 L258 104" fill="none" stroke="#e1e7e4" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="302" cy="140" r="30" fill="#0f7a4f" stroke="#e3f2ea" stroke-width="6"/>
+  <rect x="170" y="42" width="140" height="106" rx="12" fill="#ffffff" stroke="#cbcdc9" stroke-width="1.5"/>
+  <path d="M174 50 L240 98 L306 50" fill="none" stroke="#cbcdc9" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M174 144 L222 104 M306 144 L258 104" fill="none" stroke="#e4e5e2" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="302" cy="140" r="30" fill="#1f6b4c" stroke="#e2eee5" stroke-width="6"/>
   <path d="M288 140 l10 10 l18 -20" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M150 54 Q150 64 160 64 Q150 64 150 74 Q150 64 140 64 Q150 64 150 54Z" fill="#c48a12"/>
   <path d="M350 62 Q350 70 358 70 Q350 70 350 78 Q350 70 342 70 Q350 70 350 62Z" fill="#e4572e"/>

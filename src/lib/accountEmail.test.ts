@@ -40,7 +40,7 @@ it("sends invite emails with the sign-up link", async () => {
     Subject: "You're invited to try Baseline+",
     Text: expect.stringContaining("http://localhost:3000/?join=sam%40example.test"),
     HTML: expect.stringContaining('href="http://localhost:3000/?join=sam%40example.test"'),
-    Attachments: [{ Filename: "invite.png", ContentID: "invite", Content: expect.any(String) }],
+    Attachments: [{ Filename: "invite.jpg", ContentID: "invite", Content: expect.any(String) }],
   });
 });
 
@@ -71,7 +71,7 @@ it("sends through Gmail with an app password and can reach invitees", async () =
     to: "sam@example.test",
     subject: "You're invited to try Baseline+",
     html: expect.stringContaining("cid:invite"),
-    attachments: [expect.objectContaining({ cid: "invite", contentType: "image/png" })],
+    attachments: [expect.objectContaining({ cid: "invite", contentType: "image/jpeg" })],
   }));
   await expect(sendAccountEmail("verify", "sam@example.test", "x")).rejects.toThrow("Account email delivery failed.");
   vi.stubEnv("GMAIL_APP_PASSWORD", "");
