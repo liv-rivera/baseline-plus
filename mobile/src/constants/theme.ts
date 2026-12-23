@@ -59,6 +59,13 @@ export const MetricColors = {
   breathwork: { main: '#0f8a9b', soft: '#dcf2f4' },
 } as const;
 
+/** Lines on Trends. Sleep shares its colour with Rest, where the same minutes are counted. */
+export const TrendColors = {
+  hrv: '#2563a8',
+  resting_heart_rate: '#c2386b',
+  sleep_duration: MetricColors.rest.main,
+} as const;
+
 /** White cards lift off the page the way they do on the web (--shadow-card, --card-border). */
 export const CardShadow = '0 1px 2px rgba(20, 24, 22, 0.05), 0 8px 24px rgba(20, 24, 22, 0.07)';
 export const CardBorder = 'rgba(20, 24, 22, 0.06)';
