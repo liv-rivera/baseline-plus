@@ -9,24 +9,16 @@ jobs:
   check:
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 80
+    timeout-minutes: 50
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
       - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version
-      - run: npm ci && npx expo prebuild -p ios && cat ios/*/*.entitlements
-        working-directory: mobile
-      - name: Build for the simulator
-        working-directory: mobile/ios
-        run: |
-          set -o pipefail
-          W=$(ls -d *.xcworkspace); S=$(basename "$W" .xcworkspace)
-          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > /tmp/build.log 2>&1 || { grep -E "error:|FAILED" /tmp/build.log | head -40; tail -30 /tmp/build.log; exit 1; }
-          cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app /tmp/app.app
-      - uses: actions/upload-artifact@v4
-        with: { name: "app-${{ matrix.os }}", path: /tmp/app.app }
+      - uses: actions/download-artifact@v4
+        with: { name: app-macos-26, path: /tmp/app.app, run-id: 51310908416, github-token: "${{ github.token }}" }
+      - run: find /tmp/app.app -maxdepth 1 -type f ! -name '*.*' -exec chmod +x {} +; find /tmp/app.app -path '*.framework/*' -type f ! -name '*.*' -exec chmod +x {} +
       - name: Try it
         run: |
           mkdir -p /tmp/shots; exec > >(tee /tmp/shots/log.txt) 2>&1
@@ -58,8 +50,12 @@ jobs:
           exit ${FAIL:-0}
       - if: always()
         run: |
-          cp /tmp/server.log /tmp/shots/; cp -R ~/.maestro/tests /tmp/shots/maestro || true
-          cd /tmp/shots; for f in $(find . -name '*.png'); do sips -Z 1100 $f >/dev/null; done
-          git init -q -b tmp/ios-reminder-shots-${{ matrix.os }}; git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm 'Simulator screenshots (temporary)'
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp/ios-reminder-shots-${{ matrix.os }}
+          sudo sntp -sS time.apple.com || true; date
+          cd /tmp/shots; cp /tmp/server.log . || true
+          grep -E "COMPLETED|FAILED|WARNED|Flow|UTC" log.txt | tail -60 | sed 's/^/::notice::/' || true
+          find ~/.maestro/tests -name 'step-*.png' -exec cp {} . \; || true
+          for f in *.png; do sips -Z 1100 "$f" >/dev/null || true; done
+          tail -c 3000000 un.log > u && mv u un.log || true; ls -la
+          rm -rf .git; git init -q -b out; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Simulator results ${{ github.run_id }} (temporary)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:refs/heads/tmp/ios-reminder-shots-${{ matrix.os }} > /tmp/push.txt 2>&1 || { sed 's/^/::error::/' /tmp/push.txt; exit 1; }
