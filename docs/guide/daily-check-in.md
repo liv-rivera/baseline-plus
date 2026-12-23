@@ -33,6 +33,8 @@ In the journal, press **Save check-in** when you're done. You can come back and 
 
 If you have the journal open in two tabs, Baseline+ won't let an older tab overwrite something you saved in the newer one. Reload and try again.
 
+If you change your questions or units, any check-in you have open picks up the change when you come back to it. In the phone app you can also pull down on the Check-in tab. A journal page with answers you haven't saved is left as it is until you save.
+
 ## What you get back in the phone app
 
 After you check in on the phone, a line under the questions tells you something about your own answers, like "Energy has been steadier over the past 7 days than the week before." On a hard day it just says thanks. The same line shows on the Today tab.

@@ -60,6 +60,14 @@ export class CheckInSaver {
     return this.flush();
   }
 
+  /**
+   * Forgets answers waiting for questions that were hidden since. The server refuses them,
+   * and they would hold up every other answer.
+   */
+  dropHidden(shown: string[]) {
+    for (const id of this.pending.keys()) if (!shown.includes(id)) this.pending.delete(id);
+  }
+
   /** Sends whatever is waiting. Also the "Try again" action after a failure. */
   async flush(): Promise<void> {
     if (this.running || !this.pending.size) return;
