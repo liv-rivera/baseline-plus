@@ -8,24 +8,27 @@ import styles from "./RequestAccessForm.module.css";
 
 const initial: RequestState = { ok: false, message: "", email: "", note: "", iphone: false };
 
-export function RequestAccessForm() {
+/** `waitlist` is true once the beta is full. */
+export function RequestAccessForm({ waitlist = false }: { waitlist?: boolean }) {
   const [state, act, pending] = useActionState(requestAccess, initial);
+  const label = waitlist ? "Join the waitlist" : "Request beta access";
 
   return (
     <div className={styles.card}>
       <div role="status">
         {state.ok && (
           <>
-            <h3>Your request is in</h3>
+            <h3>{state.waitlist ? "You're on the waitlist" : "Your request is in"}</h3>
             <p>
-              If you&apos;re approved, an invite will go to <strong>{state.email}</strong>. Until then, the{" "}
+              {state.waitlist ? "The beta is full right now. If a spot opens for you" : "If you're approved"}, an invite will go
+              to <strong>{state.email}</strong>. Until then, the{" "}
               <Link className={form.link} href="/demo">sample dashboard</Link> is open to everyone.
             </p>
           </>
         )}
       </div>
       {!state.ok && (
-        <form action={act} className={form.form} aria-label="Request beta access" aria-busy={pending}>
+        <form action={act} className={form.form} aria-label={label} aria-busy={pending}>
           <label className={form.field}>
             Your email address
             <input
@@ -58,7 +61,7 @@ export function RequestAccessForm() {
             </p>
           )}
           <button className={form.submit} disabled={pending}>
-            {pending ? "Sending…" : "Request beta access"}
+            {pending ? "Sending…" : label}
           </button>
           <p className={styles.privacy}>
             We only use this to run the beta. <Link className={form.link} href="/privacy">Privacy Policy</Link>
