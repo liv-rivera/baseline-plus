@@ -1,5 +1,5 @@
 import type { CheckInSymptom, DailyMetrics, DatedCheckIn, DayCheckIn } from "@/types/metrics";
-import { FACES } from "./checkInValues";
+import { FACES, FLUID_RANGES } from "./checkInValues";
 
 export type MetricKey = "steps" | "moveCalories" | "restMinutes" | "breatheMinutes" | "readinessScore";
 export type Sport = "run" | "ride" | "swim" | "yoga" | "strength";
@@ -115,6 +115,10 @@ export function symptomText(symptom: CheckInSymptom): string {
   if (symptom.kind === "faces")
     return `${symptom.label} ${FACES[symptom.value - 1] ?? symptom.value}${symptom.description ? ` (${symptom.description.replace(/^About /, "about ")})` : ""}`;
   if (symptom.kind === "yes_no") return `${symptom.label}: ${symptom.value ? "yes" : "no"}`;
+  if (symptom.kind === "range") {
+    const label = FLUID_RANGES[symptom.unit === "oz" ? "oz" : "L"][symptom.value - 1]?.label ?? "";
+    return `${symptom.label} ${label.replace(/^Under /, "under ")}`;
+  }
   return `${symptom.label} ${symptom.value.toLocaleString("en-US")}${symptom.unit ? ` ${symptom.unit}` : ""}`;
 }
 

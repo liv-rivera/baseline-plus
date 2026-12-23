@@ -258,3 +258,24 @@ export function missingPresetFields(preset: CheckInPreset, activeLabels: string[
   const have = new Set(activeLabels.map((label) => label.trim().toLowerCase()));
   return preset.fields.filter((field) => !have.has(field.label.toLowerCase()));
 }
+
+const listed = (labels: string[]) =>
+  labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+
+/** What adding a starter set did, in words for the person. */
+export function describePresetResult({
+  added,
+  restored,
+  skipped,
+}: {
+  added: string[];
+  restored: string[];
+  skipped: string[];
+}): string {
+  if (!added.length && !restored.length) return "You already have every field in this set.";
+  const parts: string[] = [];
+  if (added.length) parts.push(`Added ${listed(added)}.`);
+  if (restored.length) parts.push(`Brought back ${listed(restored)}.`);
+  if (skipped.length) parts.push(`You already had ${listed(skipped)}.`);
+  return parts.join(" ");
+}

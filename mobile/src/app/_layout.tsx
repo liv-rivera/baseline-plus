@@ -59,6 +59,7 @@ export default function RootLayout() {
                 }}
               />
               <Stack.Screen name="delete-account" options={backBar} />
+              <Stack.Screen name="check-in-questions" options={backBar} />
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
