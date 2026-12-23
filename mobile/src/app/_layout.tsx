@@ -22,6 +22,16 @@ const theme: Theme = {
   },
 };
 
+/** A bar with only a back button. The screen has its own title. */
+const backBar = {
+  headerShown: true,
+  title: '',
+  headerBackButtonDisplayMode: 'minimal',
+  headerShadowVisible: false,
+  headerTintColor: Colors.ink,
+  headerStyle: { backgroundColor: Colors.bg },
+} as const;
+
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
@@ -43,19 +53,17 @@ export default function RootLayout() {
               <Stack.Screen
                 name="details/[metric]"
                 options={{
-                  headerShown: true,
-                  title: '',
+                  ...backBar,
                   // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
                   fullScreenGestureEnabled: false,
-                  headerBackButtonDisplayMode: 'minimal',
-                  headerShadowVisible: false,
-                  headerTintColor: Colors.ink,
-                  headerStyle: { backgroundColor: Colors.bg },
                 }}
               />
+              <Stack.Screen name="delete-account" options={backBar} />
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+              <Stack.Screen name="sign-up" options={backBar} />
+              <Stack.Screen name="forgot-password" options={backBar} />
             </Stack.Protected>
           </Stack>
         ) : null}

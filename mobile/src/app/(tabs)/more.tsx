@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,6 +8,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
+import { TextLink } from '@/components/text-link';
 import { Colors, Spacing } from '@/constants/theme';
 import { HealthSettingsCard } from '@/features/health/health-card';
 import { authClient } from '@/lib/auth';
@@ -72,6 +74,7 @@ export default function MoreScreen() {
       </Card>
 
       <View style={styles.footer}>
+        <TextLink tone="warn" label="Delete account" onPress={() => router.push('/delete-account')} />
         <AppText variant="small" tone="muted">
           Baseline+ {version} · {host}
         </AppText>
@@ -103,6 +106,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     alignItems: 'center',
+    gap: Spacing.three,
     marginTop: Spacing.two,
   },
 });

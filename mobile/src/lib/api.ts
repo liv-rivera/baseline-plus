@@ -2,10 +2,9 @@ import { Platform } from 'react-native';
 
 import { authClient } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
+import { OFFLINE_MESSAGE } from '@/lib/offline';
 
 const TIMEOUT_MS = 20_000;
-
-export const OFFLINE_MESSAGE = "Can't reach Baseline+. Check your connection and try again.";
 
 /** An answer from the server that isn't a success. `message` is fine to show to the person. */
 export class ApiError extends Error {

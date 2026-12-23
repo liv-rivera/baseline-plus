@@ -12,11 +12,14 @@ export function RecoveryForm({
   invalidLink = false,
   verify = false,
   email: initialEmail = "",
+  fromApp = false,
 }: {
   token?: string;
   invalidLink?: boolean;
   verify?: boolean;
   email?: string;
+  /** The link was asked for in the iPhone app, so send people back there. */
+  fromApp?: boolean;
 }) {
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
@@ -41,7 +44,7 @@ export function RecoveryForm({
         ? await authClient.resetPassword({ token, newPassword: String(form.get("password")) })
         : verify
           ? await authClient.sendVerificationEmail({ email, callbackURL: VERIFY_CALLBACK })
-          : await authClient.requestPasswordReset({ email, redirectTo: "/recover" });
+          : await authClient.requestPasswordReset({ email, redirectTo: fromApp ? "/recover?from=app" : "/recover" });
       if (result.error) {
         throw new Error(result.error.status === 429 ? "rate" : "failed");
       }
@@ -62,7 +65,9 @@ export function RecoveryForm({
   }
 
   const doneMessage = token
-    ? "Password updated. Log in with your new password."
+    ? fromApp
+      ? "Password updated. Go back to the Baseline+ app and log in with your new password."
+      : "Password updated. Log in with your new password."
     : verify
       ? `If ${sentTo} needs verifying, a new link is on its way. Check your spam folder if it doesn't arrive in a few minutes.`
       : `If an account uses ${sentTo}, a reset link is on its way. It works once, for 30 minutes.`;
@@ -114,7 +119,7 @@ export function RecoveryForm({
             <p className={styles.error} role="alert">
               {error}{" "}
               {token && (
-                <Link className={styles.link} href="/recover">
+                <Link className={styles.link} href={fromApp ? "/recover?from=app" : "/recover"}>
                   Request a reset link
                 </Link>
               )}
@@ -127,7 +132,7 @@ export function RecoveryForm({
       )}
       <div className={styles.links}>
         <Link className={styles.link} href="/log-in">
-          Back to log in
+          {fromApp ? "Log in on the website instead" : "Back to log in"}
         </Link>
       </div>
     </section>
