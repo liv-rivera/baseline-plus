@@ -17,6 +17,9 @@ function answersFor(userId: string) {
   return answers;
 }
 
+/** Drops every kept answer, after a change that makes them all wrong. */
+export const forgetAnswers = () => answers.clear();
+
 /** Reads `path` each time the screen shows, with the last answer in place until the new one is in. */
 export function useCached<T>(path: string) {
   const userId = authClient.useSession().data?.user.id ?? '';
@@ -39,5 +42,16 @@ export function useCached<T>(path: string) {
 
   useLoadOnShow(load);
 
-  return { data, error, load };
+  /** Puts a saved change in place without reading again. A read already on its way is older, so it's ignored. */
+  const set = useCallback(
+    (next: T) => {
+      latestRequest.current++;
+      answersFor(userId).set(path, next);
+      setData(next);
+      setError(null);
+    },
+    [path, userId]
+  );
+
+  return { data, error, load, set };
 }

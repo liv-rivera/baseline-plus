@@ -12,7 +12,7 @@ How the iPhone app gets to beta testers. Everything up to "When the membership s
 
 A build stops working 90 days after it's uploaded, so send a new one before then. Apple asks for an internal group before it lets you make an external one. TestFlight access can't be sold ([guideline 2.2](https://developer.apple.com/app-store/review/guidelines/#beta-testing)).
 
-People ask for access with the form on the homepage. **Settings > Beta invites** on the website counts the ones with iPhones toward the 10. **Approve** there emails them a link to create their Baseline+ account, which they need before they open the app. It doesn't add them to TestFlight, so add the same address there too.
+People ask for access with the form on the homepage. **Settings > Beta invites** on the website counts the ones with iPhones toward the 10. **Approve** there emails them a link to create their Baseline+ account, which they can also make in the app with the same address. It doesn't add them to TestFlight, so add the same address there too.
 
 ## Already done
 
@@ -26,7 +26,7 @@ People ask for access with the form on the homepage. **Settings > Beta invites**
 Beta builds have to follow the App Review Guidelines too, so these come before the external group, not before your own phone:
 
 1. **Sign in with Apple, or no Google button.** [Guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) wants a private log-in option beside Google. The steps are in [mobile-app.md](mobile-app.md#apple). Leaving the Google button out of the beta is the quick way.
-2. **A sample account with recent days** for Apple's reviewer. The sample data is dated from the day it was loaded, so load it again on the live site just before you submit, or Today looks empty.
+2. **A sample account with recent days** for Apple's reviewer. The sample data is dated from the day it was loaded, so load it again on the live site just before you submit, or Today looks empty. To do that, paste all of `database/seed.sql` into Neon's SQL Editor with the production branch selected and run it. It only touches the sample account's records.
 3. **A run on a real iPhone**, Apple Health included.
 
 ## When the membership starts
@@ -46,7 +46,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 
 **What to Test**
 
-> Log in with the account you made on baselineplus.app. Then:
+> Log in with your Baseline+ account, or create one with the address your invite went to. Then:
 > - Fill in today's check-in.
 > - Connect Apple Health on Today, and see whether the numbers match the Health app.
 > - Look at Trends and Symptoms, and open Steps, Move, Rest and Breathwork from Today.
@@ -59,7 +59,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 
 **Review notes**
 
-> Baseline+ is invite-only, and accounts are created on our website, so please use the sample account in the sign-in details. It has sample records in it.
+> Baseline+ is invite-only, and only invited addresses can create an account, so please use the sample account in the sign-in details. It has sample records in it. Accounts are deleted in the app under More > Account > Delete account.
 >
 > Apple Health is optional and read-only. Tap Connect Apple Health on Today to see the permission sheet. The app reads sleep, steps, active energy, heart rate variability, resting heart rate, high heart rate notifications, mindful minutes and workouts, to show them beside the person's own check-ins. It works without them.
 >

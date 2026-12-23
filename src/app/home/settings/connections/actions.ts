@@ -5,9 +5,10 @@ import { getRequestSession } from "@/lib/auth-session";
 import { isOwnerEmail } from "@/lib/betaInvites";
 import { isSyncProvider, PROVIDER_NAMES, SyncError } from "@/lib/deviceSync/providers";
 import { canStoreSecrets } from "@/lib/deviceSync/secrets";
-import { connectGarmin, disconnect, listConnections, syncConnection } from "@/lib/deviceSync/sync";
+import { connectGarmin } from "@/lib/deviceSync/sync";
 import { countUseSoon } from "@/lib/usageCounts";
-import { syncProblem } from "./messages";
+import { disconnectDevice, syncNow } from "@/lib/deviceSync/changes";
+import { syncProblem } from "@/lib/deviceSync/syncProblem";
 
 export type ConnectionState = { ok: boolean; message: string };
 
@@ -43,27 +44,14 @@ export async function changeConnection(_: ConnectionState, form: FormData): Prom
         };
       }
     } else if (form.get("op") === "disconnect") {
-      await disconnect(owner, provider);
+      const message = await disconnectDevice(owner, provider);
       revalidatePath("/home/settings/connections");
-      return { ok: true, message: `${name} is disconnected. The days it already added are still here.` };
+      return { ok: true, message };
     } else if (form.get("op") !== "sync") return { ok: false, message: "Unknown change." };
 
-    // A new connection syncs right away. Pressing Sync now twice in a minute doesn't ask again.
-    const result = await syncConnection(owner, provider, { minMinutes: 1 });
+    const result = await syncNow(owner, provider);
     revalidatePath("/home", "layout");
-    if (result?.error) return { ok: false, message: syncProblem(result.error, name) };
-    if (!result) {
-      const connected = (await listConnections(owner)).some((connection) => connection.provider === provider);
-      return connected
-        ? { ok: true, message: `${name} is syncing already, or was synced a moment ago.` }
-        : { ok: false, message: `${name} isn't connected any more. Reload the page.` };
-    }
-    return {
-      ok: true,
-      message: result.changedDays
-        ? `Synced. ${result.changedDays} ${result.changedDays === 1 ? "day was" : "days were"} added or updated.`
-        : "Synced. Nothing new since last time.",
-    };
+    return result;
   } catch {
     console.error("Unable to change a device connection.");
     return { ok: false, message: "That didn't work. Please try again." };

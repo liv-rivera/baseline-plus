@@ -20,11 +20,24 @@ Tap a number to pick it, and tap it again to clear it. The description for that 
 
 Some fields use four faces instead: 😞 😐 🙂 😃. Each face has a short description under it. For Salt that's a rough amount, from about 10 mg to 1 g under 😞 up to about 6 to 10 g under 😃. It's a quick estimate, not something to weigh out.
 
+Fluids work both ways. Tap a range if you only have a rough idea, or type the exact amount. Typing 40 oz lights up **32 to 64 oz** for you, and the 40 is what's saved. Tapping a different range replaces the number. This works for any number field measured in litres or ounces:
+
+| | 😞 | 😐 | 🙂 | 😃 |
+| --- | --- | --- | --- | --- |
+| Ounces | Under 32 | 32 to 64 | 64 to 96 | 96 or more |
+| Litres | Under 1 | 1 to 2 | 2 to 3 | 3 or more |
+
+An amount right on a line goes in the higher range, so 64 oz counts as 64 to 96.
+
 In the journal, press **Save check-in** when you're done. You can come back and change it any time, and the button then says **Save changes**. To wipe a day's answers, open **Clear this day**, tick the box and press **Clear day**.
 
 If you have the journal open in two tabs, Baseline+ won't let an older tab overwrite something you saved in the newer one. Reload and try again.
 
 If you change your questions or units, any check-in you have open picks up the change when you come back to it. In the phone app you can also pull down on the Check-in tab. A journal page with answers you haven't saved is left as it is until you save.
+
+## Without a connection
+
+In the phone app you can check in anywhere, for today or an earlier day. Your answers are saved on the phone and sent once there's a connection, even if you close the app in between: they go the next time it's open. If you answered the same question on the website in the meantime, the newer answer stays, and everything else is kept from both. The first time you use the app it needs a connection, to fetch your questions.
 
 ## What you get back in the phone app
 
@@ -48,6 +61,8 @@ HRV and resting heart rate come from your Apple Health, Garmin or Oura import. S
 
 Go to **Settings > Daily check-in**.
 
+In the phone app, tap **Choose questions** at the bottom of the Check-in tab, or go to **More > Daily check-in > Check-in questions**. You can add your own questions or a starter set, rename them, hide ones you don't use and change the order there. To delete a question with its answers, hide it first. When you check in and the fluid unit are under **More > Daily check-in** too.
+
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 
 **Daily reminder in the iPhone app.** Go to More and turn on **Daily reminder**, then pick a time. You get one notification a day, and none on a day you've already checked in. Tapping it opens today's check-in. If you checked in on the website instead, open the app once that day so your phone knows. If you don't open the app for two weeks the reminder goes quiet, and it starts again when you come back.
@@ -58,7 +73,7 @@ On an iPhone or iPad, add Baseline+ to your Home Screen first: open the site in 
 
 Each device is turned on or off separately, and they share one time. If you move to a new time zone, open the setting there, pick your time and save it again.
 
-**Measure fluids in.** Choose litres or US fluid ounces. Switching converts the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
+**Measure fluids in.** Choose litres or US fluid ounces. Switching converts the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. If you tapped a range, it becomes the matching range in the other unit. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
 
 **Fields on your check-in.** You can rename fields, move them up or down, and hide ones you don't use. To add your own, give it a name and pick a type:
 

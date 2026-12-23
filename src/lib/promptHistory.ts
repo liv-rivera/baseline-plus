@@ -11,7 +11,7 @@ import type { PromptMetric } from "./checkInValues";
 // - Sleep is the asleep total from Apple Health, Garmin or Oura, which the importers file
 //   under the date you woke up, so the check-in date's value is last night. Manual and CSV
 //   "rest" minutes aren't sleep and are left out. A Strava day can only have sleep that one of
-//   those filled in, so it counts too.
+//   those filled in, so it counts too. So does the sample account's made-up sleep.
 export async function readPromptHistory(owner: string, date: string): Promise<Record<PromptMetric, MetricDay[]>> {
   const db = getDatabasePool();
   const window = PROMPT_RULES.windowDays;
@@ -27,7 +27,7 @@ export async function readPromptHistory(owner: string, date: string): Promise<Re
     db.query<{ date: string; value: number }>(
       `SELECT metric_date::text AS date, rest_minutes AS value
          FROM daily_metrics
-        WHERE user_id = $1 AND source IN ('apple_health', 'garmin', 'oura', 'strava') AND rest_minutes IS NOT NULL
+        WHERE user_id = $1 AND source IN ('apple_health', 'garmin', 'oura', 'strava', 'demo') AND rest_minutes IS NOT NULL
           AND metric_date BETWEEN $2::date - $3::int AND $2::date`,
       [owner, date, window],
     ),
