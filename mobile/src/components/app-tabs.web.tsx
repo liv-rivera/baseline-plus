@@ -28,6 +28,9 @@ export default function AppTabs() {
           <TabTrigger name="check-in" href="/check-in" asChild>
             <TabButton>Check-in</TabButton>
           </TabTrigger>
+          <TabTrigger name="trends" href="/trends" asChild>
+            <TabButton>Trends</TabButton>
+          </TabTrigger>
           <TabTrigger name="symptoms" href="/symptoms" asChild>
             <TabButton>Symptoms</TabButton>
           </TabTrigger>
@@ -81,7 +84,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    paddingHorizontal: Spacing.two,
     borderRadius: Radius.pill,
   },
   tabActive: {

@@ -1,8 +1,10 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BANNED_PROMPT_WORDS, type CheckInPrompt as CheckInPromptData } from "@/lib/checkInPrompts";
 import type { CheckInField } from "@/lib/checkInValues";
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("./checkInActions", () => ({ submitCheckIn: vi.fn(async () => ({ ok: true, message: "Saved." })) }));
 import { CheckInForm } from "./CheckInForm";
 
@@ -56,6 +58,35 @@ it("shows four faces with the approximate amount under each", async () => {
   expect(hidden("field_s")).toEqual(["4"]);
   await user.click(screen.getByRole("radio", { name: "About 6 to 10 g" }));
   expect(hidden("field_s")).toEqual([""]);
+});
+
+it("takes a fluid amount as a range or an exact number, and the number wins", async () => {
+  const water: CheckInField = { ...base, id: "w", label: "Water", kind: "number", scoreLabels: null, unit: "oz" };
+  render(<CheckInForm date="2026-11-26" owner="o" fields={[water]} answers={{ w: { kind: "range", range: 1 } }} recentTags={[]} />);
+  const user = userEvent.setup();
+  const box = screen.getByLabelText("Water, exact amount in oz");
+  const lit = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true").map((r) => r.getAttribute("aria-label"));
+  expect(lit()).toEqual(["Under 32 oz"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], ["1"]]);
+
+  await user.type(box, "40");
+  expect(lit()).toEqual(["32 to 64 oz"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([["40"], [""]]);
+
+  // Tapping the lit range keeps the number; a different one replaces it.
+  await user.click(screen.getByRole("radio", { name: "32 to 64 oz" }));
+  expect(hidden("field_w")).toEqual(["40"]);
+  await user.click(screen.getByRole("radio", { name: "96 oz or more" }));
+  expect(lit()).toEqual(["96 oz or more"]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], ["4"]]);
+  await user.click(screen.getByRole("radio", { name: "96 oz or more" }));
+  expect(lit()).toEqual([]);
+
+  // Emptying the box leaves the question unanswered.
+  await user.type(box, "70");
+  await user.clear(box);
+  expect(lit()).toEqual([]);
+  expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], [""]]);
 });
 
 it("adds, reuses and removes tags", async () => {
@@ -170,5 +201,42 @@ describe("metric questions", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Why?" }));
     const text = screen.getByRole("note").textContent ?? "";
     for (const word of BANNED_PROMPT_WORDS) expect(new RegExp(`\\b${word}`, "i").test(text), word).toBe(false);
+  });
+});
+
+describe("coming back after the questions changed somewhere else", () => {
+  const settings = (next: CheckInField[]) =>
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ fields: next }))));
+  const comeBack = async () => {
+    window.dispatchEvent(new Event("focus"));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  const show = () => render(<CheckInForm date="2026-11-26" owner="o" fields={fields} answers={{}} recentTags={[]} />);
+  beforeEach(() => refresh.mockClear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("loads the page again when a question was hidden or a unit changed", async () => {
+    settings(fields.filter((f) => f.id !== "f").map((f) => (f.id === "l" ? { ...f, unit: "oz" } : f)));
+    show();
+    await comeBack();
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the page alone when nothing changed", async () => {
+    settings(fields);
+    show();
+    await comeBack();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("keeps answers that aren't saved yet", async () => {
+    settings([]);
+    show();
+    await userEvent.click(screen.getByRole("radio", { name: "2: Low" }));
+    window.dispatchEvent(new Event("focus"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(fetch).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
   });
 });

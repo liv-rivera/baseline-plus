@@ -39,3 +39,18 @@ export function isJsonRequest(request: Request) {
 export function requestedDate(request: Request, now = new Date()) {
   return new URL(request.url).searchParams.get("date") ?? now.toISOString().slice(0, 10);
 }
+
+/** The JSON object a write sent, or the response that says what's wrong with it. */
+export async function readJsonObject(request: Request, maxBytes = 16 * 1024): Promise<Record<string, unknown> | NextResponse> {
+  if (!isJsonRequest(request)) return apiError(415, "Send the change as JSON.");
+  let body: unknown;
+  try {
+    const text = await request.text();
+    if (text.length > maxBytes) return apiError(413, "That change is too large.");
+    body = JSON.parse(text);
+  } catch {
+    return apiError(400, "The change is not valid JSON.");
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return apiError(400, "Send the change as an object.");
+  return body as Record<string, unknown>;
+}

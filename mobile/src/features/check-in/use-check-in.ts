@@ -1,85 +1,125 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useReminder } from '@/features/reminder/reminder-provider';
 import { api, errorMessage } from '@/lib/api';
-import type { CheckInDay, CheckInSettings } from '@/lib/types';
+import type { CheckInDay, CheckInField, CheckInSettings, Prompt, SavedAnswer } from '@/lib/types';
 import { useLoadOnShow } from '@/lib/use-load-on-show';
 
-import { CheckInSaver, type CheckInApi, type SaveStatus } from './saver';
+import { sameAnswers, toSaved, type Answers } from './answers';
+import { useOutbox, useOutboxState } from './outbox-provider';
+import { isTemporary, type CheckInSaver, type SaveStatus } from './saver';
 
-const calls: CheckInApi = {
-  read: async (date) => (await api<CheckInDay>(`/api/check-ins/${date}`)).checkIn,
-  save: async (date, answers, revision) =>
-    (
-      await api<{ revision: string }>(`/api/check-ins/${date}`, {
-        method: 'PUT',
-        body: { answers, revision },
-      })
-    ).revision,
-  clear: async (date, revision) => {
-    await api(`/api/check-ins/${date}?revision=${encodeURIComponent(revision)}`, { method: 'DELETE' });
-  },
-};
+/** On a weak signal, show the form from the phone's own copy after this long. */
+const SLOW_MS = 2500;
 
 export type LoadedCheckIn = {
-  /** Changes when the form has to start over with fresh answers from the server. */
+  /** Changes when the form has to start over with other answers or questions. */
   version: number;
   settings: CheckInSettings;
-  day: CheckInDay;
+  /** The answers to start from, sent or not. */
+  answers: Record<string, SavedAnswer>;
+  prompts: Prompt[];
   saver: CheckInSaver;
+  /** Shown from the phone's copy, which has no prompts. */
+  fromCopy: boolean;
 };
+
+const IDLE: SaveStatus = { state: 'idle' };
+
+const forForm = (fields: CheckInField[], answers: Answers) =>
+  Object.fromEntries(
+    fields.flatMap((field) => {
+      const saved = toSaved(field, answers[field.id]);
+      return saved ? [[field.id, saved]] : [];
+    })
+  );
 
 /** One day's questions and answers, kept in step with edits made on the web. */
 export function useCheckIn(date: string) {
+  const outbox = useOutbox();
+  const status = useOutboxState().statuses[date] ?? IDLE;
   const [loaded, setLoaded] = useState<LoadedCheckIn | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<SaveStatus>({ state: 'idle' });
-  const { reminder } = useReminder();
+  const [offline, setOffline] = useState(false);
   const current = useRef<LoadedCheckIn | null>(null);
+  const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
-    try {
-      const [settings, day] = await Promise.all([
-        api<CheckInSettings>('/api/check-ins/settings'),
-        api<CheckInDay>(`/api/check-ins/${date}`),
-      ]);
-      setError(null);
-      if (day.checkIn) void reminder?.checkedIn(date);
-      const before = current.current;
-      // Answers on their way out, or nothing new: leave the form as it is.
-      const unchanged =
-        before &&
-        (before.saver.busy ||
-          (!before.saver.stale &&
-            before.saver.revision === day.checkIn?.revision &&
-            JSON.stringify(before.settings.fields) === JSON.stringify(settings.fields)));
-      if (unchanged) return;
-      const saver: CheckInSaver = new CheckInSaver(date, day.checkIn, calls, (next) => {
-        setStatus(next);
-        // Here and not on the screen, because a save can finish after the day was left.
-        if (next.state === 'saved') void reminder?.checkedIn(date, saver.revision !== undefined);
-      });
+    const request = ++latestRequest.current;
+    const superseded = () => request !== latestRequest.current;
+    const saver = outbox.open(date);
+
+    const show = (settings: CheckInSettings, prompts: Prompt[], fromCopy = false) => {
       const next: LoadedCheckIn = {
-        version: (before?.version ?? 0) + 1,
+        version: (current.current?.version ?? 0) + 1,
         settings,
-        day,
+        answers: forForm(settings.fields, saver.answers()),
+        prompts,
         saver,
+        fromCopy,
       };
+      if (!current.current) saver.settle();
       current.current = next;
-      setStatus({ state: 'idle' });
       setLoaded(next);
+    };
+    const showCopy = () => {
+      if (superseded() || current.current || !outbox.settings) return;
+      show(outbox.settings, [], true);
+    };
+
+    const slow = setTimeout(showCopy, SLOW_MS);
+    try {
+      for (;;) {
+        // Unsent answers get another try first, so what comes back includes them.
+        await saver.flush(saver.status.state === 'waiting');
+        if (superseded()) return;
+        const revision = saver.revision;
+        const [settings, day] = await Promise.all([
+          api<CheckInSettings>('/api/check-ins/settings'),
+          api<CheckInDay>(`/api/check-ins/${date}`),
+        ]);
+        if (superseded()) return;
+        // An answer went out while this was loading, so what came back is already behind the form.
+        if (saver.sending || saver.revision !== revision) continue;
+
+        const shown = saver.answers();
+        saver.fit(settings.fields);
+        saver.take(day.checkIn);
+        const before = current.current;
+        const unchanged =
+          before &&
+          !saver.stale &&
+          !(before.fromCopy && day.prompts.length) &&
+          sameAnswers(shown, saver.answers()) &&
+          JSON.stringify(before.settings.fields) === JSON.stringify(settings.fields);
+        saver.stale = false;
+        if (!unchanged) show(settings, day.prompts);
+        outbox.remember(settings, date);
+        setError(null);
+        setOffline(false);
+        // What held these up may have been a question that's gone now.
+        if (saver.busy) await saver.flush();
+        // The connection is there, so other days can go too.
+        void outbox.sendAll();
+        return;
+      }
     } catch (caught) {
-      setError(errorMessage(caught));
+      if (superseded()) return;
+      const away = isTemporary(caught);
+      if (away) showCopy();
+      setOffline(away);
+      setError(away && current.current ? null : errorMessage(caught));
+    } finally {
+      clearTimeout(slow);
     }
-  }, [date, reminder]);
+  }, [date, outbox]);
 
-  // Unsent answers get another try when the tab or the app is opened again.
-  const refresh = useCallback(async () => {
-    await current.current?.saver.flush();
-    await load();
-  }, [load]);
+  // The day or its questions turned out to be changed somewhere else, so the form is behind.
+  useEffect(() => {
+    if (status.state === 'saving' || status.state === 'waiting') return;
+    if (current.current?.saver.stale) void load();
+  }, [status, load]);
 
-  useLoadOnShow(refresh);
+  useLoadOnShow(load);
 
-  return { loaded, error, status, load };
+  return { loaded, error, offline, status, load };
 }

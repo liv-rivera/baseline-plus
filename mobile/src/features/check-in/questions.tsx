@@ -5,10 +5,11 @@ import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { formatMetric, METRIC_NAMES } from '@/lib/format';
-import type { CheckInField, CheckInSettings, Prompt, SavedAnswer } from '@/lib/types';
+import type { CheckInField, CheckInSettings, FluidRange, Prompt, SavedAnswer } from '@/lib/types';
 
+import { matchingRange, readAmount } from './amount';
 import { Choices } from './choices';
-import type { Answer } from './saver';
+import type { Answer } from './answers';
 import type { LoadedCheckIn } from './use-check-in';
 
 /** Number fields with this unit are answered by tapping 0 to 10 instead of typing. */
@@ -19,13 +20,13 @@ const TYPING_PAUSE_MS = 900;
 type AnswerProps<T> = { field: CheckInField; initial: T; onChange: (value: Answer) => void };
 
 /** Every question for the day. Each answer saves on its own, and none is required. */
-export function Questions({ settings, day, saver }: LoadedCheckIn) {
+export function Questions({ settings, answers, prompts, saver }: LoadedCheckIn) {
   // A question about a metric goes away once its field is answered, or when it's dismissed.
-  const [quiet, setQuiet] = useState<string[]>(() => Object.keys(day.checkIn?.answers ?? {}));
+  const [quiet, setQuiet] = useState<string[]>(() => Object.keys(answers));
   const hide = (id: string) => setQuiet((ids) => [...ids, id]);
   return settings.fields.map((field) => (
     <Card key={field.id}>
-      {day.prompts
+      {prompts
         .filter((p) => p.fieldId === field.id && !quiet.includes(field.id) && !quiet.includes(p.metric))
         .map((p) => (
           <Question key={p.metric} prompt={p} onDismiss={() => hide(p.metric)} />
@@ -36,10 +37,10 @@ export function Questions({ settings, day, saver }: LoadedCheckIn) {
       <Field
         field={field}
         settings={settings}
-        saved={day.checkIn?.answers[field.id]}
+        saved={answers[field.id]}
         onChange={(value) => {
           hide(field.id);
-          void saver.save(field.id, value);
+          void saver.save(field.id, value, field.unit);
         }}
       />
     </Card>
@@ -73,6 +74,19 @@ function Field({
       return <YesNo field={field} initial={saved?.kind === 'yes_no' ? saved.yesNo : null} onChange={onChange} />;
     case 'number': {
       const initial = saved?.kind === 'number' ? saved.number : null;
+      const ranges = field.unit ? settings.fluidRanges?.[field.unit] : undefined;
+      if (ranges)
+        return (
+          <Fluid
+            field={field}
+            faces={settings.faces}
+            ranges={ranges}
+            initial={initial}
+            initialRange={saved?.kind === 'range' ? saved.range : null}
+            max={settings.limits.number}
+            onChange={onChange}
+          />
+        );
       return field.unit === OUT_OF_TEN ? (
         <Ten field={field} initial={initial} onChange={onChange} />
       ) : (
@@ -133,6 +147,10 @@ function Score({ field, initial, onChange }: AnswerProps<number | null>) {
   );
 }
 
+/** Four faces with a description under each. */
+const faceChoices = (faces: string[], captions: string[]) =>
+  faces.map((face, i) => ({ value: i + 1, label: face, caption: captions[i], spoken: captions[i] ?? face }));
+
 function Faces({ field, faces, initial, onChange }: AnswerProps<number | null> & { faces: string[] }) {
   const [value, change] = useAnswer(initial, onChange);
   return (
@@ -141,12 +159,7 @@ function Faces({ field, faces, initial, onChange }: AnswerProps<number | null> &
       perRow={2}
       value={value}
       onChange={change}
-      choices={faces.map((face, i) => ({
-        value: i + 1,
-        label: face,
-        caption: field.scoreLabels?.[i],
-        spoken: field.scoreLabels?.[i] ?? face,
-      }))}
+      choices={faceChoices(faces, field.scoreLabels ?? [])}
     />
   );
 }
@@ -198,35 +211,129 @@ function useTyped<T>(send: (value: T) => void) {
     if (waiting.current) clearTimeout(waiting.current.timer);
     waiting.current = { value, timer: setTimeout(flush, TYPING_PAUSE_MS) };
   };
+  /** Forgets a typed answer that hasn't been sent, when a tap replaces it. */
+  const cancel = () => {
+    if (waiting.current) clearTimeout(waiting.current.timer);
+    waiting.current = null;
+  };
   const flushOnClose = useRef(flush);
   useEffect(() => {
     flushOnClose.current = flush;
   });
   useEffect(() => () => flushOnClose.current(), []);
-  return { type, flush };
+  return { type, flush, cancel };
 }
 
 function NumberBox({ field, initial, max, onChange }: AnswerProps<number | null> & { max: number }) {
   const [text, setText] = useState(initial === null ? '' : String(initial));
   const [problem, setProblem] = useState(false);
   const { type, flush } = useTyped<string>((typed) => {
-    // Some keyboards type a comma for the decimal point.
-    const value = typed.trim().replace(',', '.').replace(/\.$/, '');
-    const valid = value === '' || (/^\d+(\.\d{1,2})?$/.test(value) && Number(value) <= max);
-    setProblem(!valid);
-    if (valid) onChange(value === '' ? null : Number(value));
+    const value = readAmount(typed, max);
+    setProblem(value === undefined);
+    if (value !== undefined) onChange(value);
   });
+  return (
+    <NumberInput
+      field={field}
+      text={text}
+      problem={problem}
+      onChangeText={(next) => {
+        setText(next);
+        type(next);
+      }}
+      onBlur={flush}
+    />
+  );
+}
+
+/**
+ * A fluid amount: tap a range or type the exact number. Typing selects the range it falls in, and
+ * the number is what counts. Tapping a different range replaces the number.
+ */
+function Fluid({
+  field,
+  faces,
+  ranges,
+  initial,
+  initialRange,
+  max,
+  onChange,
+}: AnswerProps<number | null> & {
+  faces: string[];
+  ranges: FluidRange[];
+  initialRange: number | null;
+  max: number;
+}) {
+  const [text, setText] = useState(initial === null ? '' : String(initial));
+  const [range, setRange] = useState(initialRange);
+  const [problem, setProblem] = useState(false);
+  const { type, flush, cancel } = useTyped<string>((typed) => {
+    const value = readAmount(typed, max);
+    setProblem(value === undefined);
+    if (value !== undefined) onChange(value);
+  });
+  const amount = readAmount(text, max);
+  const selected = typeof amount === 'number' ? matchingRange(ranges, amount) : range;
+  return (
+    <>
+      <Choices
+        name={field.label}
+        perRow={2}
+        value={selected}
+        onChange={(next) => {
+          // Tapping the lit button says the same as the number, so the exact amount stays.
+          if (next === null && typeof amount === 'number') return;
+          cancel();
+          setText('');
+          setProblem(false);
+          setRange(next);
+          onChange(next === null ? null : { range: next });
+        }}
+        choices={faceChoices(
+          faces,
+          ranges.map((r) => r.label)
+        )}
+      />
+      <AppText variant="small" tone="muted">
+        Or the exact amount
+      </AppText>
+      <NumberInput
+        field={field}
+        text={text}
+        problem={problem}
+        onChangeText={(next) => {
+          setText(next);
+          // An emptied box means nothing recorded, not the range tapped before the number.
+          setRange(null);
+          type(next);
+        }}
+        onBlur={flush}
+      />
+    </>
+  );
+}
+
+function NumberInput({
+  field,
+  text,
+  problem,
+  onChangeText,
+  onBlur,
+}: {
+  field: CheckInField;
+  text: string;
+  problem: boolean;
+  onChangeText: (text: string) => void;
+  onBlur: () => void;
+}) {
   return (
     <>
       <View style={styles.numberRow}>
         <TextInput
           accessibilityLabel={field.unit ? `${field.label}, ${field.unit}` : field.label}
           value={text}
-          onChangeText={(next) => {
-            setText(next);
-            type(next);
-          }}
-          onBlur={flush}
+          onChangeText={onChangeText}
+          onBlur={onBlur}
           keyboardType="decimal-pad"
           style={[styles.input, styles.numberInput]}
         />

@@ -43,6 +43,9 @@ const flareToday: PresetField = { label: "Flare today", kind: "yes_no" };
 const medsTaken: PresetField = { label: "Meds taken", kind: "yes_no" };
 const periodToday: PresetField = { label: "Period today", kind: "yes_no" };
 const bloating: PresetField = { label: "Bloating", kind: "score" };
+const numbness: PresetField = { label: "Numbness or tingling", kind: "score" };
+const lows: PresetField = { label: "Lows", kind: "number", unit: "lows" };
+const lowDuringExercise: PresetField = { label: "Low during exercise", kind: "yes_no" };
 const headache: PresetField = { label: "Headache", kind: "score", promptMetrics: ["sleep_duration"] };
 
 export const CHECK_IN_PRESETS: CheckInPreset[] = [
@@ -144,7 +147,7 @@ export const CHECK_IN_PRESETS: CheckInPreset[] = [
     name: "Multiple sclerosis",
     description: "For MS and similar nerve conditions, including whether heat made symptoms worse.",
     fields: [
-      { label: "Numbness or tingling", kind: "score" },
+      numbness,
       { label: "Balance trouble", kind: "score" },
       { label: "Stiffness", kind: "score" },
       { label: "Bladder urgency", kind: "score" },
@@ -195,10 +198,23 @@ export const CHECK_IN_PRESETS: CheckInPreset[] = [
     description: "For managing glucose around training. Uses time in range and lows, so mg/dL and mmol/L both work.",
     fields: [
       { label: "Time in range", kind: "number", unit: "%" },
-      { label: "Lows", kind: "number", unit: "lows" },
+      lows,
       { label: "Carbs before exercise", kind: "number", unit: "g" },
-      { label: "Low during exercise", kind: "yes_no" },
+      lowDuringExercise,
       { label: "Insulin changed for exercise", kind: "yes_no" },
+    ],
+  },
+  {
+    id: "type-2-diabetes",
+    name: "Type 2 diabetes",
+    description: "For type 2 diabetes, with or without a glucose monitor or medication.",
+    fields: [
+      { label: "Thirst", kind: "score" },
+      numbness,
+      lows,
+      lowDuringExercise,
+      { label: "Feet checked", kind: "yes_no" },
+      medsTaken,
     ],
   },
   {
@@ -241,4 +257,25 @@ export function findPreset(id: string): CheckInPreset | undefined {
 export function missingPresetFields(preset: CheckInPreset, activeLabels: string[]): PresetField[] {
   const have = new Set(activeLabels.map((label) => label.trim().toLowerCase()));
   return preset.fields.filter((field) => !have.has(field.label.toLowerCase()));
+}
+
+const listed = (labels: string[]) =>
+  labels.length <= 1 ? labels.join("") : `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
+
+/** What adding a starter set did, in words for the person. */
+export function describePresetResult({
+  added,
+  restored,
+  skipped,
+}: {
+  added: string[];
+  restored: string[];
+  skipped: string[];
+}): string {
+  if (!added.length && !restored.length) return "You already have every field in this set.";
+  const parts: string[] = [];
+  if (added.length) parts.push(`Added ${listed(added)}.`);
+  if (restored.length) parts.push(`Brought back ${listed(restored)}.`);
+  if (skipped.length) parts.push(`You already had ${listed(skipped)}.`);
+  return parts.join(" ");
 }

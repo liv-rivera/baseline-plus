@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { FacesField, ScoreField, TenField, YesNoField } from "@/app/home/journal/AnswerFields";
+import { FacesField, FluidField, ScoreField, TenField, YesNoField } from "@/app/home/journal/AnswerFields";
 import { CheckInPrompt } from "@/app/home/journal/CheckInPrompt";
 import form from "@/app/home/journal/checkIn.module.css";
 import type { CheckInPrompt as Prompt } from "@/lib/checkInPrompts";
 import type { SavedCheckIn } from "@/lib/checkIns";
-import { OUT_OF_TEN, type CheckInAnswer, type CheckInField } from "@/lib/checkInValues";
+import { OUT_OF_TEN, type CheckInAnswer, type CheckInField, fluidRanges } from "@/lib/checkInValues";
 import { localToday } from "@/lib/localDate";
 import { QuickCheckInSaver, type QuickAnswer, type SaveStatus } from "@/lib/quickCheckInSaver";
+import { subscribeToFocus, useOnReturn } from "@/lib/useOnReturn";
 import styles from "./QuickCheckIn.module.css";
 
 /** How many questions show before "More". They're the first ones in Settings > Daily check-in. */
@@ -36,18 +37,19 @@ const rememberHidden = (date: string, hidden: boolean) => {
 
 type Loaded = { fields: CheckInField[]; checkIn: SavedCheckIn | null; prompts: Prompt[] };
 
-// A tab left open overnight moves on to the new day when it's looked at again.
-const subscribeToFocus = (onChange: () => void) => {
-  window.addEventListener("focus", onChange);
-  document.addEventListener("visibilitychange", onChange);
-  return () => {
-    window.removeEventListener("focus", onChange);
-    document.removeEventListener("visibilitychange", onChange);
+async function readToday(date: string, signal?: AbortSignal): Promise<Loaded> {
+  const read = async (url: string) => {
+    const response = await fetch(url, { cache: "no-store", signal });
+    if (!response.ok) throw new Error("Could not load the check-in.");
+    return response.json();
   };
-};
+  const [settings, day] = await Promise.all([read("/api/check-ins/settings"), read(`/api/check-ins/${date}`)]);
+  return { fields: settings.fields, checkIn: day.checkIn, prompts: day.prompts };
+}
 
 /** Today's check-in at the top of the dashboard. Every tap saves on its own. */
 export function QuickCheckIn({ onSaved }: { onSaved?: () => void }) {
+  // A tab left open overnight moves on to the new day when it's looked at again.
   const date = useSyncExternalStore(subscribeToFocus, () => localToday(), () => "");
   return date ? <Today key={date} date={date} onSaved={onSaved} /> : null;
 }
@@ -65,18 +67,37 @@ function Today({ date, onSaved }: { date: string; onSaved?: () => void }) {
   };
   useEffect(() => {
     const controller = new AbortController();
-    const read = async (url: string) => {
-      const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error("Could not load the check-in.");
-      return response.json();
-    };
-    Promise.all([read("/api/check-ins/settings"), read(`/api/check-ins/${date}`)])
-      .then(([settings, day]) => setLoaded({ fields: settings.fields, checkIn: day.checkIn, prompts: day.prompts }))
+    readToday(date, controller.signal)
+      .then(setLoaded)
       .catch(() => {
         if (!controller.signal.aborted) setLoaded("failed");
       });
     return () => controller.abort();
   }, [date]);
+
+  // Questions, units and answers can change in Settings, another tab or the phone app.
+  const [version, setVersion] = useState(0);
+  const saver = useRef<QuickCheckInSaver | null>(null);
+  const keepSaver = useCallback((next: QuickCheckInSaver) => {
+    saver.current = next;
+  }, []);
+  useOnReturn(async () => {
+    if (loaded === null) return;
+    const revision = saver.current?.revision;
+    const next = await readToday(date).catch(() => null);
+    if (!next) return;
+    const now = saver.current;
+    now?.dropHidden(next.fields.map((field) => field.id));
+    // Leave answers that are being saved, or were saved while this was loading.
+    if (now && (now.busy || now.revision !== revision)) return;
+    const unchanged =
+      loaded !== "failed" &&
+      revision === next.checkIn?.revision &&
+      JSON.stringify(loaded.fields) === JSON.stringify(next.fields);
+    if (unchanged) return;
+    setLoaded(next);
+    setVersion((n) => n + 1);
+  });
 
   const journalHref = `/home/journal?date=${date}#check-in`;
   const day = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
@@ -102,13 +123,13 @@ function Today({ date, onSaved }: { date: string; onSaved?: () => void }) {
             Could not load your questions. <Link href={journalHref}>Open the journal</Link>
           </p>
         )}
-        {loaded && loaded !== "failed" && <Questions date={date} journalHref={journalHref} onSaved={onSaved} onProblem={() => setHidden(false)} {...loaded} />}
+        {loaded && loaded !== "failed" && <Questions key={version} onSaver={keepSaver} date={date} journalHref={journalHref} onSaved={onSaved} onProblem={() => setHidden(false)} {...loaded} />}
       </section>
     </>
   );
 }
 
-function Questions({ date, journalHref, fields, checkIn, prompts, onSaved, onProblem }: Loaded & { date: string; journalHref: string; onSaved?: () => void; onProblem: () => void }) {
+function Questions({ date, journalHref, fields, checkIn, prompts, onSaved, onProblem, onSaver }: Loaded & { onSaver: (saver: QuickCheckInSaver) => void; date: string; journalHref: string; onSaved?: () => void; onProblem: () => void }) {
   const [status, setStatus] = useState<SaveStatus>({ state: "idle" });
   const [quiet, setQuiet] = useState<string[]>(() => Object.keys(checkIn?.answers ?? {}));
   // One saver per card: it holds the revision between taps.
@@ -119,8 +140,9 @@ function Questions({ date, journalHref, fields, checkIn, prompts, onSaved, onPro
     };
     return new QuickCheckInSaver(date, checkIn, report, onSaved);
   });
+  useEffect(() => onSaver(saver), [onSaver, saver]);
   const { main, more } = useMemo(() => {
-    const tappable = fields.filter((f) => f.kind !== "notes" && (f.kind !== "number" || f.unit === OUT_OF_TEN));
+    const tappable = fields.filter((f) => f.kind !== "notes" && (f.kind !== "number" || f.unit === OUT_OF_TEN || fluidRanges(f)));
     const first = tappable.slice(0, MAIN_FIELDS);
     return { main: first, more: fields.filter((f) => f.kind !== "notes" && !first.includes(f)) };
   }, [fields]);
@@ -172,6 +194,8 @@ function Answer({ field, saved, onChange }: { field: CheckInField; saved?: Check
   if (field.kind === "faces") return <FacesField field={field} initial={saved?.kind === "faces" ? saved.score : null} onChange={onChange} />;
   if (field.kind === "yes_no") return <YesNoField field={field} initial={saved?.kind === "yes_no" ? saved.yesNo : null} onChange={onChange} />;
   if (field.unit === OUT_OF_TEN) return <TenField field={field} initial={saved?.kind === "number" ? saved.number : null} onChange={onChange} />;
+  const ranges = fluidRanges(field);
+  if (ranges) return <FluidField field={field} ranges={ranges} saved={saved} onChange={onChange} />;
   return <NumberAnswer field={field} initial={saved?.kind === "number" ? String(saved.number) : ""} onChange={onChange} />;
 }
 

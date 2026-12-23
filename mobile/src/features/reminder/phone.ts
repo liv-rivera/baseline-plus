@@ -50,9 +50,11 @@ export const clearReminders = async () => {
   if (canRemind()) await replace([]);
 };
 
+/** One note per account, so a second person logging in on this phone starts with it off. */
+export const reminderNoteKey = (userId: string) => `check-in-reminder.${userId.replace(/[^\w.-]/g, '_')}`;
+
 export function reminderPhone(userId: string): ReminderPhone {
-  // One note per account, so a second person logging in on this phone starts with it off.
-  const key = `check-in-reminder.${userId.replace(/[^\w.-]/g, '_')}`;
+  const key = reminderNoteKey(userId);
   return {
     permission: async () => {
       const { ios } = await Notifications.getPermissionsAsync();

@@ -985,6 +985,31 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     }
   });
 
+  it("counts confirmed testers, leaving out the owner and the demo account", async () => {
+    vi.stubEnv("BASELINE_OWNER_EMAIL", "Owner-Spots@example.test");
+    const added = ["owner-spots@example.test", "demo@baseline.example", "tester-spots@example.test", "unconfirmed-spots@example.test"];
+    try {
+      const { countTesters, isBetaFull, TESTER_LIMIT } = await import("@/lib/betaSpots");
+      const before = await countTesters();
+      for (const email of added)
+        await pool.query(
+          "INSERT INTO users (id, email, display_name, email_verified) VALUES ($1, $2, 'Spots fixture', $3) ON CONFLICT DO NOTHING",
+          [randomUUID(), email, !email.startsWith("unconfirmed")],
+        );
+      expect(await countTesters()).toBe(before + 1);
+      expect(await isBetaFull()).toBe(false);
+      for (let i = before + 1; i < TESTER_LIMIT; i++)
+        await pool.query(
+          "INSERT INTO users (id, email, display_name, email_verified) VALUES ($1, $2, 'Spots fixture', true)",
+          [randomUUID(), `spot-${i}@example.test`],
+        );
+      expect(await isBetaFull()).toBe(true);
+    } finally {
+      await pool.query("DELETE FROM users WHERE display_name = 'Spots fixture'");
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("keeps one access request per address, caps the day and throttles each client", async () => {
     const { addRequest, approveRequest, countIphonePeople, listRequests, removeRequest, withinRequestLimit, REQUEST_LIMITS } = await import("@/lib/betaRequests");
     const { addInvite, removeInvite } = await import("@/lib/betaInvites");
@@ -1417,6 +1442,13 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect((await listCheckInFields(userId))[0].label).toBe("Notes");
       expect(await reorderCheckInFields(userId, [active[0].id])).toBe(false);
 
+      // With Notes kept last, a question added after reordering still lands above it.
+      expect(await reorderCheckInFields(userId, active.map((f) => f.id))).toBe(true);
+      const nausea = await addCheckInField(userId, { label: "Nausea", kind: "score" });
+      if (!nausea.ok) throw new Error(nausea.message);
+      expect((await listCheckInFields(userId)).slice(-2).map((f) => f.label)).toEqual(["Nausea", "Notes"]);
+      expect(await deleteCheckInField(userId, nausea.field.id)).toBe(true);
+
       expect(await countFieldAnswers(userId, pain.field.id)).toBe(2);
       expect(await deleteCheckInField(userId, energy.id)).toBe(false);
       expect(await deleteCheckInField(legacyUser, pain.field.id)).toBe(false);
@@ -1503,6 +1535,28 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         resting_heart_rate: [{ date: "2026-11-19", value: 58 }],
         sleep_duration: [{ date: day, value: 410 }],
       });
+    });
+
+    it("gives the seeded sample account six weeks of heart and sleep readings", async () => {
+      const { readTodaySummary } = await import("./todaySummary");
+      const { readVitals } = await import("./vitalsRepository");
+      const seeded = (
+        await pool.query("SELECT id, CURRENT_DATE::text AS today FROM users WHERE email = 'demo@baseline.example'")
+      ).rows[0];
+      const vitals = await readVitals(seeded.id);
+      expect(vitals).toHaveLength(42);
+      expect(vitals.every((v) => v.hrv !== null && v.restingHeartRate !== null)).toBe(true);
+      const { vitals: today } = await readTodaySummary(seeded.id, seeded.today);
+      // Every reading has enough days before it for a usual range.
+      for (const reading of Object.values(today)) expect(reading?.low).toBeGreaterThan(0);
+
+      // Reloading the seed starts the sample account over and leaves everyone else alone.
+      const { saveVitals } = await import("./vitalsRepository");
+      await saveVitals(userId, [{ date: seeded.today, hrv: 44, restingHeartRate: 61 }]);
+      await saveVitals(seeded.id, [{ date: "2026-01-01", hrv: 99, restingHeartRate: 99 }]);
+      await pool.query(readFileSync(path.join(__dirname, "..", "..", "database", "seed.sql"), "utf8"));
+      expect(await readVitals(seeded.id)).toEqual(vitals);
+      expect(await readVitals(userId)).toEqual([{ date: seeded.today, hrv: 44, restingHeartRate: 61 }]);
     });
 
     it("gives the dashboard check-ins from days without totals, and one kind of HRV", async () => {
@@ -1601,6 +1655,41 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         [userId, faceDay],
       );
       expect(rows[0].c.symptoms).toContainEqual({ label: "Salt", kind: "faces", value: 3, unit: null, description: "About 3 to 6 g" });
+    });
+
+    it("keeps an exact fluid amount over a range, and a range when that's all there is", async () => {
+      const { addCheckInField, readCheckIn, saveCheckIn, setFluidUnit } = await import("./checkIns");
+      const { CHECK_IN_JSON } = await import("./checkInJson");
+      const owner = randomUUID();
+      await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Water')", [owner, `${owner}@example.test`]);
+      await setFluidUnit(owner, "oz");
+      const water = await addCheckInField(owner, { label: "Water", kind: "number", unit: "oz" });
+      if (!water.ok) throw new Error("field setup failed");
+      const id = water.field.id;
+      const day = "2026-11-20";
+      const symptoms = async () =>
+        (await pool.query(`SELECT ${CHECK_IN_JSON} AS c FROM daily_check_ins c WHERE user_id = $1`, [owner])).rows[0].c.symptoms;
+
+      let saved = await saveCheckIn(owner, day, { [id]: { number: "", range: "2" } });
+      if (!saved.ok) throw new Error(saved.message);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "range", range: 2 });
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "range", value: 2, unit: "oz" }]);
+
+      // A range has no number to convert, so it stays on the same step.
+      await setFluidUnit(owner, "L");
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "range", value: 2, unit: "L" }]);
+      await setFluidUnit(owner, "oz");
+
+      saved = await saveCheckIn(owner, day, { [id]: { number: "40", range: "4" } }, saved.revision);
+      if (!saved.ok) throw new Error(saved.message);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "number", number: 40 });
+      expect((await pool.query("SELECT number::text, score FROM check_in_answers WHERE field_id = $1", [id])).rows).toEqual([{ number: "40.00", score: null }]);
+      expect(await symptoms()).toEqual([{ label: "Water", kind: "number", value: 40, unit: "oz" }]);
+
+      saved = await saveCheckIn(owner, day, { [id]: { range: 3 } }, saved.revision);
+      expect(saved.ok).toBe(true);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "range", range: 3 });
+      await pool.query("DELETE FROM users WHERE id = $1", [owner]);
     });
 
     it("switches fluids between litres and ounces, converting saved answers", async () => {

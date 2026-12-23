@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { SavedCheckIn } from '../../lib/types.ts';
-import { CheckInSaver, type Answer, type SaveStatus } from './saver.ts';
+import type { Answer } from './answers.ts';
+import { CheckInSaver, type SaveStatus } from './saver.ts';
 
 /** A pretend server that keeps one day and refuses stale revisions, like the real one. */
 function server(start: Record<string, Answer> | null = null) {
@@ -27,6 +28,17 @@ function server(start: Record<string, Answer> | null = null) {
         revision: current()!,
         answers: Object.fromEntries(Object.keys(answers).map((id) => [id, { kind: 'score', score: 1 }])),
       },
+    async fields() {
+      log.push('fields');
+      return ['energy', 'dizzy'].map((id, position) => ({
+        id,
+        label: id,
+        kind: 'score' as const,
+        scoreLabels: null, systemKey: null,
+        unit: null,
+        position,
+      }));
+    },
     async read() {
       log.push('read');
       return this.day();
@@ -72,7 +84,7 @@ test('an edit made elsewhere is kept', async () => {
   api.editElsewhere({ dizzy: 5 });
   await saver.save('energy', 4);
   assert.deepEqual(api.answers, { energy: 4, dizzy: 5 });
-  assert.deepEqual(api.log, ['save energy', 'read', 'save energy']);
+  assert.deepEqual(api.log, ['save energy', 'fields', 'read', 'save energy']);
   assert.equal(saver.stale, true);
 });
 
@@ -100,4 +112,17 @@ test('a failed save says so and keeps the answer for the next try', async () => 
   await saver.flush();
   assert.deepEqual(api.answers, { energy: 3 });
   assert.equal(last().state, 'saved');
+});
+
+test('an answer waiting for a question that was hidden no longer holds up the rest', async () => {
+  const { api, saver, last } = setup();
+  api.fail = true;
+  await saver.save('energy', 3);
+  await saver.save('pain', 2);
+  assert.equal(last().state, 'error');
+  api.fail = false;
+  await saver.flush();
+  assert.deepEqual(api.answers, { energy: 3 });
+  assert.equal(last().state, 'saved');
+  assert.equal(saver.stale, true);
 });

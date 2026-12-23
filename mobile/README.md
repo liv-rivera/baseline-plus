@@ -1,6 +1,6 @@
 # Baseline+ for iPhone
 
-The Baseline+ phone app, and the main way to use Baseline+ day to day. You log in with the same account as the website, see where you stand on Today, fill in the daily check-in, look back at your symptoms and sync Apple Health. More has a daily check-in reminder, off until you turn it on. The Steps, Move, Rest and Breathwork cards on Today open their history. What comes next is in `docs/mobile-app.md` in the repo root. The More tab links to the website for the rest.
+The Baseline+ phone app, and the main way to use Baseline+ day to day. You log in with the same account as the website or create one with an invited address, see where you stand on Today, fill in the daily check-in, see your heart and sleep readings over time on Trends, look back at your symptoms and sync Apple Health. The Steps, Move, Rest and Breathwork cards on Today open their history. The More tab has a daily check-in reminder, off until you turn it on, your settings, and links to the website for the rest. What comes next is in `docs/mobile-app.md` in the repo root.
 
 It's built with Expo (SDK 58, React Native, TypeScript) and Expo Router. Screens live in `src/app/`, the parts behind each one in `src/features/`, shared pieces in `src/components/`, and the colours come from `src/constants/theme.ts`, which copies the web app's design tokens.
 
@@ -40,6 +40,10 @@ npm run ios:health:device   # your iPhone
 Then tap Connect Apple Health on Today. If Xcode says your team doesn't support the HealthKit capability, a free account can't do it. Go back to the normal build with `rm -rf ios` and `npm run ios:device`.
 
 Use these scripts and not `npx expo run:ios`. They refresh the `ios/` folder first, and iOS closes an app that asks for Health without the wording in `app.json`.
+
+### For TestFlight
+
+`npm run ios:beta` opens the project in Xcode, ready to archive with Apple Health access. It needs the paid Apple Developer Program. The steps are in `docs/testflight.md` in the repo root.
 
 ### Pointing at a local server
 

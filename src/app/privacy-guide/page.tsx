@@ -54,21 +54,31 @@ export default function PrivacyGuide() {
         </li>
         <li>
           If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only
-          the owner sees it, and it&apos;s deleted once the owner approves or dismisses it.
+          we see it, and it&apos;s deleted once we approve or dismiss it.
         </li>
         <li>
-          Your invite: the email address you were invited with, when it was sent, and a short private note the owner may
-          have added (like &quot;from run club&quot;). Only the owner sees it. It stays on the invite list after you
-          delete your account, until the owner removes it.
+          Your invite: the email address you were invited with, when it was sent, and a short private note we may
+          have added (like &quot;from run club&quot;). Only we see it. It stays on the invite list after you
+          delete your account, until we remove it.
         </li>
         <li>
-          Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to the owner with your email
-          address, the page you came from and your browser, so they can look into it and reply.
+          Feedback you send from the app isn&apos;t saved with your account. It&apos;s emailed to us with your email
+          address, the page you came from and your browser, so we can look into it and reply.
+        </li>
+        <li>
+          If you ask for product updates: your email address, on an update list kept with Resend, which sends our
+          emails. You can unsubscribe with the link in any update. Your address then stays on the list, marked as
+          unsubscribed, until you ask us to remove it. Deleting your account doesn&apos;t take you off this list.
         </li>
       </ul>
       <p>
         When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device.
         Baseline+ reads it in your browser and only sends the daily summaries listed above.
+      </p>
+      <p>
+        The iPhone app keeps a copy of your check-in questions and up to 14 recent check-ins on your phone, along with
+        any answers it hasn&apos;t been able to send yet, so you can check in without a connection. The copy is removed
+        when you log out. Unsent answers stay on the phone until you log in there again.
       </p>
       <p>
         Your records belong to your account only. Every page and download checks who you&apos;re signed in as, and nobody
@@ -114,6 +124,7 @@ export default function PrivacyGuide() {
         <strong>Your whole account.</strong> At the bottom of <strong>Settings &gt; Account</strong>,{" "}
         <strong>Delete my account</strong> removes your account, profile photo, sign-in methods, records and check-ins,
         and signs you out everywhere. You&apos;ll need your current password and to type DELETE.
+        In the iPhone app it&apos;s <strong>More &gt; Account &gt; Delete account</strong>.
       </p>
       <p>
         A few things deletion can&apos;t reach. Files you&apos;ve already downloaded are yours to delete. And if Google

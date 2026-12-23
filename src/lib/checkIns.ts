@@ -49,7 +49,8 @@ function toAnswer(row: AnswerRow): CheckInAnswer {
     case "yes_no":
       return { kind: "yes_no", yesNo: row.yes_no! };
     case "number":
-      return { kind: "number", number: Number(row.number) };
+      // A number field's score is the fluid range chosen instead of an exact amount.
+      return row.number === null ? { kind: "range", range: row.score! } : { kind: "number", number: Number(row.number) };
     case "notes":
       return { kind: "notes", tags: row.tags ?? [], note: row.note ?? "" };
   }
@@ -95,14 +96,16 @@ export async function listCheckInFields(
 export interface SavedCheckIn {
   date: string;
   revision: string;
+  /** When the day last changed, in ISO time. The phone app compares it with answers given offline. */
+  updatedAt: string;
   /** Answers keyed by field id, including answers to fields that were retired later. */
   answers: Record<string, CheckInAnswer>;
 }
 
 export async function readCheckIn(owner: string, day: string): Promise<SavedCheckIn | null> {
   const db = getDatabasePool();
-  const head = await db.query<{ revision: string }>(
-    "SELECT updated_at::text AS revision FROM daily_check_ins WHERE user_id = $1 AND local_date = $2",
+  const head = await db.query<{ revision: string; updated_at: Date }>(
+    "SELECT updated_at::text AS revision, updated_at FROM daily_check_ins WHERE user_id = $1 AND local_date = $2",
     [owner, day],
   );
   if (!head.rows[0]) return null;
@@ -115,6 +118,7 @@ export async function readCheckIn(owner: string, day: string): Promise<SavedChec
   return {
     date: day,
     revision: head.rows[0].revision,
+    updatedAt: head.rows[0].updated_at.toISOString(),
     answers: Object.fromEntries(rows.rows.map((row) => [row.field_id, toAnswer(row)])),
   };
 }
@@ -179,7 +183,7 @@ export async function saveCheckIn(
             owner,
             day,
             field.id,
-            answer.kind === "score" || answer.kind === "faces" ? answer.score : null,
+            answer.kind === "score" || answer.kind === "faces" ? answer.score : answer.kind === "range" ? answer.range : null,
             answer.kind === "yes_no" ? answer.yesNo : null,
             answer.kind === "number" ? answer.number : null,
             answer.kind === "notes" && answer.tags.length ? answer.tags : null,
@@ -230,7 +234,7 @@ export async function clearCheckIn(owner: string, day: string, revision: string)
 export type FieldResult = { ok: true; field: CheckInField } | { ok: false; message: string };
 
 function uniqueLabelMessage(error: unknown): string | null {
-  return (error as { code?: string }).code === "23505" ? "You already have a field with that name." : null;
+  return (error as { code?: string }).code === "23505" ? "That name is already on your check-in." : null;
 }
 
 export async function addCheckInField(owner: string, draft: FieldDraft): Promise<FieldResult> {
@@ -305,8 +309,11 @@ export async function reorderCheckInFields(owner: string, fieldIds: string[]): P
   const active = await listCheckInFields(owner);
   if (fieldIds.length !== active.length || new Set(fieldIds).size !== active.length) return false;
   if (!fieldIds.every((id) => active.some((field) => field.id === id))) return false;
+  // Notes kept at the end stays far enough down that a question added later lands above it.
   await getDatabasePool().query(
-    `UPDATE check_in_fields f SET position = o.position - 1
+    `UPDATE check_in_fields f SET position = CASE
+       WHEN f.system_key = 'notes' AND o.position = cardinality($2::uuid[]) THEN GREATEST(o.position - 1, 100)
+       ELSE o.position - 1 END
      FROM unnest($2::uuid[]) WITH ORDINALITY AS o(id, position)
      WHERE f.user_id = $1 AND f.id = o.id`,
     [owner, fieldIds],
@@ -389,7 +396,8 @@ export async function getFluidUnit(owner: string): Promise<FluidUnit> {
 /**
  * Switch fluid amounts between litres and US fluid ounces. Every number field measured in the
  * other unit changes its unit, and its saved answers are converted (to two decimals), so the
- * history, charts and export all read in one unit.
+ * history, charts and export all read in one unit. Range answers stay on the same step, which
+ * covers about the same amount in either unit.
  */
 export async function setFluidUnit(owner: string, unit: FluidUnit): Promise<void> {
   if (!FLUID_UNITS.includes(unit)) throw new Error("Unknown fluid unit.");

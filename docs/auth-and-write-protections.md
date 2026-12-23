@@ -28,6 +28,7 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 
 - 3 tries a minute for each client address, counted in `auth_rate_limits`, and 30 new requests a day in total, because each one emails the owner.
 - The answer is the same for a new address, a repeat, an invited address and an existing account, so the form doesn't reveal who has one.
+- Once the beta is full the form says so and calls itself a waitlist. That tells visitors at least 20 people have signed up, and nothing about who.
 - A request never lets anyone sign up. Only the owner approving it adds the invite.
 - The email to the owner leaves out the address and note, since a stranger typed them.
 
@@ -47,6 +48,8 @@ Every other write takes the account from the session, never from the request:
 | Delete all data | `deleteAllData` action | same; also needs "DELETE" typed |
 | Beta invites and answering access requests | `manageInvite` action | verified owner email only |
 | Check-in from the phone app | `PUT`/`DELETE /api/check-ins/[date]` | session user; JSON only; cross-site requests refused |
+| Settings from the phone app | `PUT /api/check-ins/settings`, `PUT`/`DELETE /api/check-ins/fields/[id]`, `PUT /api/about-you`, `PUT /api/usage/choice`, `POST`/`DELETE /api/connections/[provider]` | session user; cross-site requests refused |
+| Delete all data from the phone app | `DELETE /api/records` | same; also needs "DELETE" in the body |
 | Export | `GET /api/export` | session user, `Cache-Control: private, no-store` |
 
 The database backs this up: check-in answers have a foreign key on `(field_id, user_id)`, so an answer can't point at another account's field.
