@@ -1,6 +1,6 @@
 import { ok, requireOwner, unavailable } from "@/lib/apiSession";
 import { getCheckInTime, getFluidUnit, listCheckInFields, recentCheckInTags } from "@/lib/checkIns";
-import { FACES, LIMITS } from "@/lib/checkInValues";
+import { FACES, FLUID_RANGES, LIMITS } from "@/lib/checkInValues";
 
 export const runtime = "nodejs";
 
@@ -15,7 +15,7 @@ export async function GET(request: Request) {
       getFluidUnit(owner),
       recentCheckInTags(owner),
     ]);
-    return ok({ checkInTime, fluidUnit, fields, recentTags, faces: FACES, limits: LIMITS });
+    return ok({ checkInTime, fluidUnit, fields, recentTags, faces: FACES, fluidRanges: FLUID_RANGES, limits: LIMITS });
   } catch {
     console.error("Unable to read check-in settings.");
     return unavailable();

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { refreshAnalysesSoon } from "@/lib/analysis/analysisResults";
 import { getRequestSession } from "@/lib/auth-session";
 import { clearCheckIn, listCheckInFields, saveCheckIn } from "@/lib/checkIns";
+import { fluidRanges } from "@/lib/checkInValues";
 import { validDay } from "@/lib/journal";
 import { countUseSoon } from "@/lib/usageCounts";
 
@@ -23,7 +24,9 @@ async function readSubmittedAnswers(owner: string, form: FormData) {
     submitted[field.id] =
       field.kind === "notes"
         ? { tags: form.getAll(`tag_${field.id}`).map(String), note: String(form.get(`note_${field.id}`) ?? "") }
-        : String(form.get(`field_${field.id}`) ?? "");
+        : fluidRanges(field)
+          ? { number: String(form.get(`field_${field.id}`) ?? ""), range: String(form.get(`range_${field.id}`) ?? "") }
+          : String(form.get(`field_${field.id}`) ?? "");
   }
   return submitted;
 }
