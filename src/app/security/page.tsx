@@ -35,8 +35,8 @@ export default function Security() {
             { title: "Secure sign-in", body: "Passwords are stored only as secure hashes. Email verification is required, and resetting a password signs out other devices." },
             { title: "Account isolation", body: "Every page and download checks who you’re signed in as, so nobody else’s data is ever mixed with yours." },
             { title: "Minimal logging", body: "Your health numbers and notes are not written to application logs." },
-            { title: "Short restore window", body: "We keep no separate backups. Our database provider’s restore history lasts up to 6 hours, then deleted data is gone." },
-            { title: "Trusted providers", body: "Data is hosted with Neon, and account emails are sent through Resend." },
+            { title: "Encrypted backups", body: "We back up the database daily, encrypt each copy and delete it after 14 days. Data you delete is gone from backups by then too." },
+            { title: "Trusted providers", body: "Data is hosted with Neon, encrypted backups are stored with GitHub, and account emails are sent through Resend." },
           ]}
         />
       </Section>

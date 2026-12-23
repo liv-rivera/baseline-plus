@@ -1,10 +1,17 @@
 # Restoring the database
 
-The owner's database runs on Neon's free plan. Baseline+ doesn't make its own backups. Neon keeps a restore history instead: up to 6 hours of changes (capped at 1 GB of changes per project). Free projects get one manual snapshot and no scheduled backups. So you can rewind the database to any moment in the last 6 hours, and anything older than that is gone.
+The live database runs on Neon's free plan. There are two ways back after a mistake:
 
-That also means a deleted record can be recovered for up to 6 hours after it's deleted, and then it can't. Settings > Data & privacy and the [data and privacy guide](guide/your-data-and-privacy.md) tell users the same thing.
+| When it happened | Use | What you lose |
+| --- | --- | --- |
+| In the last 6 hours | Neon's restore history (this page) | Only what changed after the moment you pick |
+| Up to 14 days ago, or Neon itself is gone | The encrypted daily backup | Everything since that night's backup |
 
-Use this page when something went wrong in the last few hours, such as a bad import, a wrong migration, or a delete you didn't mean.
+Neon's history holds up to 6 hours of changes, capped at 1 GB per project. The daily backup runs in the separate private repository `liv-rivera/baseline-plus-backups`, whose README has the setup and restore steps. It never runs here, because this repository is public and anyone could download its workflow files.
+
+A deleted record can therefore be recovered for up to 14 days after it's deleted, and then it can't. Settings > Data & privacy and the [data and privacy guide](guide/your-data-and-privacy.md) tell users the same thing.
+
+Use the rest of this page when something went wrong in the last few hours, such as a bad import, a wrong migration, or a delete you didn't mean.
 
 ## Before you restore
 
@@ -26,7 +33,7 @@ Neon rewinds the branch in place, usually in a few seconds. The connection strin
 
 ### Before a risky change: take a snapshot
 
-The free plan allows one manual snapshot, and only of `production`. Taking one just before a risky migration (Backup & Restore > **Create snapshot**) gives you a restore point that doesn't expire after 6 hours. Delete it once the change is checked: while it exists, data people delete stays in it, which goes against the 6-hour promise in the privacy guide.
+The free plan allows one manual snapshot, and only of `production`. Taking one just before a risky migration (Backup & Restore > **Create snapshot**) gives you a restore point that doesn't expire after 6 hours. Delete it once the change is checked: while it exists, data people delete stays in it, and the privacy guide promises deleted data is gone within 14 days.
 
 ## After the restore
 

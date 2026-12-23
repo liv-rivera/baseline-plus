@@ -48,7 +48,7 @@ A few things deletion can't reach. Files you've already downloaded are yours to 
 
 ## Backups
 
-Baseline+ doesn't make its own copies of your data. The company that hosts the database (Neon) keeps a restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up to 6 hours, then it's gone for good.
+Baseline+ makes an encrypted backup of its database once a day, so your records can be recovered if something goes wrong. Backups are stored privately with GitHub, and each one is deleted after 14 days. The company that hosts the database (Neon) also keeps a restore history of up to 6 hours. Anything you delete disappears from the app right away, and can stay in backups for up to 14 days, then it's gone for good.
 
 The same explanation is in the app under **Settings > Data & privacy**.
 

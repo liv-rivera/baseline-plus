@@ -1,12 +1,12 @@
 /**
  * Settings > Data & privacy (T081): what Baseline+ keeps, what the download holds, what each kind of
- * deletion removes, and how long the database host's restore history can hold deleted data.
+ * deletion removes, and how long backups can hold deleted data.
  * Keep this in step with docs/guide/your-data-and-privacy.md and src/app/privacy-guide/page.tsx.
  */
 import Link from "next/link";
 import styles from "./YourData.module.css";
 
-export const RESTORE_HISTORY = "6 hours";
+export const BACKUPS_KEPT = "14 days";
 
 export function YourData() {
   return (
@@ -82,10 +82,10 @@ export function YourData() {
           </ul>
           <h3>Backups</h3>
           <p>
-            Baseline+ doesn&apos;t make copies of your data. The database host
-            keeps a restore history of up to {RESTORE_HISTORY} so a mistake can
-            be undone. Anything you delete can stay in that history for up to{" "}
-            {RESTORE_HISTORY}, then it&apos;s gone for good. Files you&apos;ve
+            Baseline+ makes an encrypted backup once a day, in case something
+            goes wrong, and deletes each one after {BACKUPS_KEPT}. Anything you
+            delete leaves the app right away and can stay in backups for up to{" "}
+            {BACKUPS_KEPT}, then it&apos;s gone for good. Files you&apos;ve
             already downloaded are yours to delete.
           </p>
           <p>
