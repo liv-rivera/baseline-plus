@@ -7,11 +7,14 @@ CREATE TABLE beta_requests (
   email text PRIMARY KEY CHECK (email = lower(btrim(email)) AND email LIKE '%_@_%' AND length(email) <= 254),
   -- What the person wrote about their training, if anything.
   message varchar(300),
-  -- Which phone they use, for when testing reaches the phone apps. Null if they didn't say.
-  phone text CHECK (phone IN ('iphone', 'android')),
+  -- They ticked "I have an iPhone" and want to test the app.
+  has_iphone boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE INDEX beta_requests_created_at_idx ON beta_requests (created_at);
+
+-- Kept after approval, so Settings can count people with iPhones who want to test the app.
+ALTER TABLE beta_invites ADD COLUMN has_iphone boolean NOT NULL DEFAULT false;
 
 COMMIT;

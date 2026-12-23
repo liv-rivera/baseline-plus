@@ -24,7 +24,7 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 
 ## The public request form
 
-`requestAccess` (the homepage's beta access form) is the only write anyone can make without signing in. It saves an email address, an optional phone type and an optional note to `beta_requests`, and nothing else.
+`requestAccess` (the homepage's beta access form) is the only write anyone can make without signing in. It saves an email address, whether the person has an iPhone and an optional note to `beta_requests`, and nothing else.
 
 - 3 tries a minute for each client address, counted in `auth_rate_limits`, and 30 new requests a day in total, because each one emails the owner.
 - The answer is the same for a new address, a repeat, an invited address and an existing account, so the form doesn't reveal who has one.

@@ -48,7 +48,7 @@ export default function PrivacyGuide() {
           turned it on for. The notification never mentions your health data.
         </li>
         <li>
-          If you ask for beta access on the homepage: your email address, the kind of phone you use, anything you wrote in the form, and the date. Only
+          If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only
           the owner sees it, and it&apos;s deleted once the owner approves or dismisses it.
         </li>
         <li>

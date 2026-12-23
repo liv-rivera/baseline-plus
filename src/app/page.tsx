@@ -126,7 +126,8 @@ export default async function Home({
               approved you&apos;ll get a link to create your account. It&apos;s free during the beta.
             </p>
             <p>
-              Testing starts here on the website, which works in your phone&apos;s browser. Testing the phone app comes later.
+              Testing starts here on the website. We plan to open the iPhone app to testers once enough people with iPhones
+              have asked, so tick the box if that&apos;s you.
             </p>
             <p>
               Just looking? <Link href="/demo">Open the sample dashboard</Link>, or read{" "}

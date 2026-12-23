@@ -10,7 +10,7 @@ vi.mock("@/lib/betaRequests", async (importOriginal) => ({
 }));
 import { requestAccess } from "./requestAccess";
 
-const initial = { ok: false, message: "", email: "", note: "", phone: "" };
+const initial = { ok: false, message: "", email: "", note: "", iphone: false };
 const ask = (fields: Record<string, string>) => {
   const data = new FormData();
   for (const [key, value] of Object.entries(fields)) data.set(key, value);
@@ -27,9 +27,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("saves a request and emails the owner a link to answer it", async () => {
-  expect(await ask({ email: " Sam@Example.test ", note: "Trail runs", phone: "android" })).toMatchObject({ ok: true, email: "sam@example.test" });
+  expect(await ask({ email: " Sam@Example.test ", note: "Trail runs", iphone: "yes" })).toMatchObject({ ok: true, email: "sam@example.test" });
   expect(within).toHaveBeenCalledWith("203.0.113.5");
-  expect(add).toHaveBeenCalledWith("sam@example.test", "Trail runs", "android");
+  expect(add).toHaveBeenCalledWith("sam@example.test", "Trail runs", true);
   expect(send).toHaveBeenCalledWith("request", "owner@example.test", "https://baseline.example.test/home/settings/invites");
 });
 
@@ -41,8 +41,8 @@ it("gives a repeat the same answer without another email", async () => {
 });
 
 it("treats the owner's address like any other, so the form doesn't reveal it", async () => {
-  expect((await ask({ email: "owner@example.test", phone: "toaster" })).ok).toBe(true);
-  expect(add).toHaveBeenCalledWith("owner@example.test", "", null);
+  expect((await ask({ email: "owner@example.test" })).ok).toBe(true);
+  expect(add).toHaveBeenCalledWith("owner@example.test", "", false);
 });
 
 it("keeps what was typed when something is wrong", async () => {

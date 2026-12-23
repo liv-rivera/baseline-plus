@@ -6,9 +6,7 @@ import { requestAccess, type RequestState } from "@/app/requestAccess";
 import form from "../AuthForm.module.css";
 import styles from "./RequestAccessForm.module.css";
 
-const initial: RequestState = { ok: false, message: "", email: "", note: "", phone: "" };
-
-const phones = [["iphone", "iPhone"], ["android", "Android"], ["other", "Another kind"]] as const;
+const initial: RequestState = { ok: false, message: "", email: "", note: "", iphone: false };
 
 export function RequestAccessForm() {
   const [state, act, pending] = useActionState(requestAccess, initial);
@@ -41,15 +39,10 @@ export function RequestAccessForm() {
               defaultValue={state.email}
             />
           </label>
-          <fieldset className={styles.phone}>
-            <legend>Which phone do you use? (optional)</legend>
-            {phones.map(([value, label]) => (
-              <label key={value}>
-                <input type="radio" name="phone" value={value} defaultChecked={state.phone === value} />
-                {label}
-              </label>
-            ))}
-          </fieldset>
+          <label className={styles.iphone}>
+            <input type="checkbox" name="iphone" value="yes" defaultChecked={state.iphone} />
+            I have an iPhone and want to test the app
+          </label>
           <label className={`${form.field} ${styles.note}`}>
             What do you train for? (optional)
             <textarea name="note" rows={3} maxLength={300} aria-describedby="request-note-hint" defaultValue={state.note} />

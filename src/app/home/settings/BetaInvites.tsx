@@ -15,7 +15,7 @@ export interface InviteRow {
 export interface RequestRow {
   email: string;
   message: string | null;
-  phone: string | null;
+  hasIphone: boolean;
   createdAt: string;
   invited: boolean;
   joined: boolean;
@@ -30,7 +30,7 @@ function status(invite: InviteRow) {
   return `Added ${day(invite.createdAt)}, not emailed`;
 }
 
-export function BetaInvites({ requests, invites, canEmail }: { requests: RequestRow[]; invites: InviteRow[]; canEmail: boolean }) {
+export function BetaInvites({ requests, iphones, invites, canEmail }: { requests: RequestRow[]; iphones: { people: number; goal: number }; invites: InviteRow[]; canEmail: boolean }) {
   const [state, act, pending] = useActionState(manageInvite, initial);
   const [copied, setCopied] = useState("");
 
@@ -48,12 +48,19 @@ export function BetaInvites({ requests, invites, canEmail }: { requests: Request
     <>
     <section id="access-requests" className={styles.section}>
       <h2>Requests for access</h2>
+      <p>
+        <strong>{iphones.people} of {iphones.goal}</strong> people with iPhones have asked to test the app, counting everyone waiting or approved.
+        {iphones.people >= iphones.goal && " That's enough to start TestFlight."}
+      </p>
       {requests.length === 0 ? (
         <p className={styles.empty}>Nobody is waiting. Requests from the homepage form show up here.</p>
       ) : (
         <>
           <p>
-            Approving adds the address to your invites{canEmail ? " and emails their sign-up link" : ""}. Dismissing deletes the request.
+            {canEmail
+              ? "Approving emails them that they're in, with a link to create their account."
+              : "Approving adds the address to your invites. Copy their sign-up link from there and send it yourself."}{" "}
+            Dismissing deletes the request, and they aren&apos;t told.
           </p>
           <ul className={styles.list} aria-label="People asking for access">
             {requests.map((request) => (
@@ -63,7 +70,7 @@ export function BetaInvites({ requests, invites, canEmail }: { requests: Request
                   {request.message && <span className={styles.message}>{request.message}</span>}
                   <span className={styles.meta}>
                     Asked {day(request.createdAt)}
-                    {request.phone && `, uses ${request.phone}`}
+                    {request.hasIphone && ", has an iPhone"}
                     {request.joined ? ", already has an account" : request.invited ? ", already invited" : ""}
                   </span>
                 </div>

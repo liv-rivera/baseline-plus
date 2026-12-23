@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { appBaseUrl } from "@/lib/appUrl";
 import { sendAccountEmail } from "@/lib/accountEmail";
 import { ownerEmail } from "@/lib/betaInvites";
-import { addRequest, isPhone, validateRequestEmail, withinRequestLimit } from "@/lib/betaRequests";
+import { addRequest, validateRequestEmail, withinRequestLimit } from "@/lib/betaRequests";
 
 export interface RequestState {
   ok: boolean;
@@ -12,7 +12,7 @@ export interface RequestState {
   /** What the person typed, so a problem doesn't clear the form. */
   email: string;
   note: string;
-  phone: string;
+  iphone: boolean;
 }
 
 /**
@@ -20,12 +20,12 @@ export interface RequestState {
  * has an invite or has an account, so the form can't be used to look people up.
  */
 export async function requestAccess(_: RequestState, form: FormData): Promise<RequestState> {
-  const typed = { email: String(form.get("email") ?? "").slice(0, 300), note: String(form.get("note") ?? "").slice(0, 300), phone: String(form.get("phone") ?? "") };
+  const typed = { email: String(form.get("email") ?? "").slice(0, 300), note: String(form.get("note") ?? "").slice(0, 300), iphone: form.get("iphone") === "yes" };
   const problem = (message: string): RequestState => ({ ok: false, message, ...typed });
 
   const checked = validateRequestEmail(typed.email);
   if (!checked.ok) return problem(checked.message);
-  const done: RequestState = { ok: true, message: "", email: checked.email, note: "", phone: "" };
+  const done: RequestState = { ok: true, message: "", email: checked.email, note: "", iphone: false };
   // A field people can't see. Only bots fill it in.
   if (form.get("website")) return done;
 
@@ -35,7 +35,7 @@ export async function requestAccess(_: RequestState, form: FormData): Promise<Re
     // Vercel sets this header itself, so it can't be faked there.
     const client = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
     if (!(await withinRequestLimit(client))) return problem("That's a few tries in a row. Wait a minute, then send it again.");
-    const saved = await addRequest(checked.email, typed.note, isPhone(typed.phone) ? typed.phone : null);
+    const saved = await addRequest(checked.email, typed.note, typed.iphone);
     if (saved === "full") return problem("We've had a lot of requests today. Please try again tomorrow.");
     if (saved === "new") {
       try {

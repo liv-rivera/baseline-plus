@@ -13,16 +13,16 @@ import {
   signUpLink,
   validateInviteEmail,
 } from "@/lib/betaInvites";
-import { findRequest, phoneNames, removeRequest } from "@/lib/betaRequests";
+import { approveRequest, removeRequest, requestExists } from "@/lib/betaRequests";
 
 export interface InviteState {
   ok: boolean;
   message: string;
 }
 
-async function sendInvite(email: string): Promise<boolean> {
+async function sendInvite(email: string, kind: "invite" | "approved" = "invite"): Promise<boolean> {
   try {
-    await sendAccountEmail("invite", email, signUpLink(email));
+    await sendAccountEmail(kind, email, signUpLink(email));
     await markInviteEmailed(email);
     return true;
   } catch {
@@ -54,19 +54,16 @@ export async function manageInvite(_: InviteState, form: FormData): Promise<Invi
     }
     const email = normalizeEmail(String(form.get("email") ?? ""));
     if (op === "approve" || op === "dismiss") {
-      const request = await findRequest(email);
-      if (!request) return { ok: false, message: "That request has already been answered. Reload the page." };
+      const answered = { ok: false, message: "That request has already been answered. Reload the page." };
       if (op === "dismiss") {
+        if (!(await requestExists(email))) return answered;
         await removeRequest(email);
         return done(`Dismissed the request from ${email}. They aren't told.`);
       }
-      // The phone goes in the invite's note, for when testing reaches the phone apps.
-      // The invite is saved before the request goes, so a failure in between can't lose the person.
-      await addInvite(email, request.phone ? `Asked on the homepage, ${phoneNames[request.phone]}` : "Asked on the homepage", session.user.id);
-      await removeRequest(email);
-      return (await sendInvite(email))
-        ? done(`Approved ${email} and emailed their sign-up link.`)
-        : done(`Approved ${email}, but the email didn't send. Copy their sign-up link from the list below.`);
+      if (!(await approveRequest(email, session.user.id))) return answered;
+      return (await sendInvite(email, "approved"))
+        ? done(`Approved ${email} and emailed them that they're in, with their sign-up link.`)
+        : done(`Approved ${email}, but the email didn't send, so they don't know yet. Use Email link in the list below to try again.`);
     }
     if (!(await inviteExists(email))) return { ok: false, message: "That invite isn't on the list any more. Reload the page." };
     if (op === "resend")

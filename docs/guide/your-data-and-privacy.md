@@ -16,7 +16,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Your check-ins and your check-in setup.
 - The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training. They're worked out again when your records change, and **Delete all data** removes them.
 - If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.
-- If you ask for beta access on the homepage: your email address, the kind of phone you use, anything you wrote in the form, and the date. Only the owner sees it, and it's deleted once the owner approves or dismisses it.
+- If you ask for beta access on the homepage: your email address, whether you have an iPhone, anything you wrote in the form, and the date. Only the owner sees it, and it's deleted once the owner approves or dismisses it.
 - Your invite: the email address you were invited with, when it was sent, and a short private note the owner may have added (like "from run club"). Only the owner sees it. It stays on the invite list after you delete your account, until the owner removes it.
 
 When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily summaries listed above.

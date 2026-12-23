@@ -51,8 +51,8 @@ const sections = [
             notification address your browser gives us for that device.
           </li>
           <li>
-            <strong>Beta access requests:</strong> if you ask for access on our homepage, your email address, the kind of
-            phone you use and anything else you choose to tell us in the form, and the date you asked.
+            <strong>Beta access requests:</strong> if you ask for access on our homepage, your email address, whether you
+            have an iPhone and anything else you choose to tell us in the form, and the date you asked.
           </li>
           <li>
             <strong>Communications:</strong> the content of emails you send us.
@@ -227,7 +227,7 @@ const sections = [
         data. Our database provider retains a restore history of up to 6 hours for recovery purposes, after which
         deleted data is permanently removed. Invitation records remain on the sending account owner&apos;s invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
-        or dismiss it. If we approve it, your email address and phone type become an invitation record.
+        or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation.
       </p>
     ),
   },

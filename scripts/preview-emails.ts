@@ -11,6 +11,7 @@ mkdirSync(out, { recursive: true });
 const samples: Record<AccountEmailAction, string> = {
   invite: "https://baselineplus.app/?join=sam%40example.com",
   request: "https://baselineplus.app/home/settings/invites",
+  approved: "https://baselineplus.app/?join=sam%40example.com",
   verify: "https://baselineplus.app/api/auth/verify-email?token=sample-token&callbackURL=%2F",
   reset: "https://baselineplus.app/api/auth/reset-password/sample-token?callbackURL=%2Frecover",
 };
