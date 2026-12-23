@@ -8,6 +8,7 @@ import { PublicPage } from "@/components/site/PublicPage";
 import { SitePhoto } from "@/components/site/SitePhoto";
 import { runAnalyses } from "@/lib/analysis/analyses";
 import { getRequestSession } from "@/lib/auth-session";
+import { isBetaFullForVisitors } from "@/lib/betaSpots";
 import { generateSampleMetrics, sampleVitals } from "@/lib/sampleData";
 import styles from "./home.module.css";
 
@@ -31,13 +32,15 @@ export default async function Home({
   });
   if (forLogIn.length) redirect(`/log-in?${new URLSearchParams(forLogIn)}`);
 
+  const waitlist = await isBetaFullForVisitors();
+  const requestLabel = waitlist ? "Join the waitlist" : "Request beta access";
   const today = new Date().toISOString().slice(0, 10);
   const metrics = generateSampleMetrics(today);
   const checkIns = metrics.flatMap(({ date, checkIn }) => (checkIn ? [{ date, checkIn }] : []));
   const { afterTraining } = runAnalyses({ metrics, checkIns, vitals: sampleVitals(metrics) });
 
   return (
-    <PublicPage>
+    <PublicPage requestLabel={requestLabel}>
       <section className={styles.hero}>
         <SitePhoto photoKey="ride-together" className={styles.heroPhoto} sizes="100vw" priority />
         <div className={styles.heroInner}>
@@ -49,7 +52,7 @@ export default async function Home({
             </p>
             <div className={styles.actions}>
               <a className={styles.heroPrimary} href="#request-access">
-                Request beta access
+                {requestLabel}
               </a>
               <Link className={styles.heroSecondary} href="/demo">
                 Explore the sample dashboard
@@ -121,10 +124,17 @@ export default async function Home({
         <div className={styles.requestInner}>
           <div>
             <h2 id="request-title">Try it with your own data.</h2>
-            <p>
-              Baseline+ is in beta, and new accounts are by invitation. Leave your email, and if you&apos;re
-              approved you&apos;ll get a link to create your account. It&apos;s free during the beta.
-            </p>
+            {waitlist ? (
+              <p>
+                The beta is full right now. Join the waitlist, and if a spot opens for you, we&apos;ll email you a link to
+                create your account. It&apos;s free during the beta.
+              </p>
+            ) : (
+              <p>
+                Baseline+ is in beta, and new accounts are by invitation. Leave your email, and if you&apos;re
+                approved you&apos;ll get a link to create your account. It&apos;s free during the beta.
+              </p>
+            )}
             <p>
               Testing starts here on the website. We plan to open the iPhone app to testers later, so tick the box if you&apos;d
               like to try it.
@@ -133,7 +143,7 @@ export default async function Home({
               Just looking? <Link href="/demo">Open the sample dashboard</Link>. No account needed.
             </p>
           </div>
-          <RequestAccessForm />
+          <RequestAccessForm waitlist={waitlist} />
         </div>
       </section>
     </PublicPage>
