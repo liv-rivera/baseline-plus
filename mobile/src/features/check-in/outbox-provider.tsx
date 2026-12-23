@@ -29,6 +29,13 @@ const calls: CheckInApi = {
   },
 };
 
+/** The outbox of whoever is logged in, for screens outside the tabs. */
+let live: CheckInOutbox | null = null;
+
+/** Deletes all data on the server, and with it every check-in kept on this phone. */
+export const deleteWithCheckIns = <T,>(deleteOnServer: () => Promise<T>): Promise<T> =>
+  live ? live.deleteAll(deleteOnServer) : deleteOnServer();
+
 const OutboxContext = createContext<CheckInOutbox | null>(null);
 
 /** Sends check-ins that had to wait: when the app opens, when the connection is back, and each minute. */
@@ -36,6 +43,7 @@ export function OutboxProvider({ userId, children }: { userId: string; children:
   const [outbox] = useState(() => new CheckInOutbox(calls, phoneFiles(userId)));
 
   useEffect(() => {
+    live = outbox;
     void outbox.start();
     const send = () => {
       if (outbox.getState().waiting.length) void outbox.sendAll();
@@ -52,6 +60,7 @@ export function OutboxProvider({ userId, children }: { userId: string; children:
       network.remove();
       clearInterval(timer);
       outbox.stop();
+      if (live === outbox) live = null;
     };
   }, [outbox]);
 
