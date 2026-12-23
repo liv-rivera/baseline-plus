@@ -7,7 +7,8 @@ permissions:
   actions: read
 jobs:
   check:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 80
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
     steps:
@@ -46,6 +47,6 @@ jobs:
         run: |
           cp /tmp/server.log /tmp/shots/; cp -R ~/.maestro/tests /tmp/shots/maestro || true
           cd /tmp/shots; for f in $(find . -name '*.png'); do sips -Z 1100 $f >/dev/null; done
-          git init -q -b tmp/ios-reminder-shots; git add -A
+          git init -q -b tmp/ios-reminder-shots-${{ matrix.os }}; git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm 'Simulator screenshots (temporary)'
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp/ios-reminder-shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp/ios-reminder-shots-${{ matrix.os }}
