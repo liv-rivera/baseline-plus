@@ -1537,6 +1537,28 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       });
     });
 
+    it("gives the seeded sample account six weeks of heart and sleep readings", async () => {
+      const { readTodaySummary } = await import("./todaySummary");
+      const { readVitals } = await import("./vitalsRepository");
+      const seeded = (
+        await pool.query("SELECT id, CURRENT_DATE::text AS today FROM users WHERE email = 'demo@baseline.example'")
+      ).rows[0];
+      const vitals = await readVitals(seeded.id);
+      expect(vitals).toHaveLength(42);
+      expect(vitals.every((v) => v.hrv !== null && v.restingHeartRate !== null)).toBe(true);
+      const { vitals: today } = await readTodaySummary(seeded.id, seeded.today);
+      // Every reading has enough days before it for a usual range.
+      for (const reading of Object.values(today)) expect(reading?.low).toBeGreaterThan(0);
+
+      // Reloading the seed starts the sample account over and leaves everyone else alone.
+      const { saveVitals } = await import("./vitalsRepository");
+      await saveVitals(userId, [{ date: seeded.today, hrv: 44, restingHeartRate: 61 }]);
+      await saveVitals(seeded.id, [{ date: "2026-01-01", hrv: 99, restingHeartRate: 99 }]);
+      await pool.query(readFileSync(path.join(__dirname, "..", "..", "database", "seed.sql"), "utf8"));
+      expect(await readVitals(seeded.id)).toEqual(vitals);
+      expect(await readVitals(userId)).toEqual([{ date: seeded.today, hrv: 44, restingHeartRate: 61 }]);
+    });
+
     it("gives the dashboard check-ins from days without totals, and one kind of HRV", async () => {
       const { listCheckInFields, saveCheckIn } = await import("./checkIns");
       const { recentCheckIns } = await import("./journal");

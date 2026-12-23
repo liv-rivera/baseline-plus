@@ -9,7 +9,7 @@ import type { CheckInField, CheckInSettings, FluidRange, Prompt, SavedAnswer } f
 
 import { matchingRange, readAmount } from './amount';
 import { Choices } from './choices';
-import type { Answer } from './saver';
+import type { Answer } from './answers';
 import type { LoadedCheckIn } from './use-check-in';
 
 /** Number fields with this unit are answered by tapping 0 to 10 instead of typing. */
@@ -20,13 +20,13 @@ const TYPING_PAUSE_MS = 900;
 type AnswerProps<T> = { field: CheckInField; initial: T; onChange: (value: Answer) => void };
 
 /** Every question for the day. Each answer saves on its own, and none is required. */
-export function Questions({ settings, day, saver }: LoadedCheckIn) {
+export function Questions({ settings, answers, prompts, saver }: LoadedCheckIn) {
   // A question about a metric goes away once its field is answered, or when it's dismissed.
-  const [quiet, setQuiet] = useState<string[]>(() => Object.keys(day.checkIn?.answers ?? {}));
+  const [quiet, setQuiet] = useState<string[]>(() => Object.keys(answers));
   const hide = (id: string) => setQuiet((ids) => [...ids, id]);
   return settings.fields.map((field) => (
     <Card key={field.id}>
-      {day.prompts
+      {prompts
         .filter((p) => p.fieldId === field.id && !quiet.includes(field.id) && !quiet.includes(p.metric))
         .map((p) => (
           <Question key={p.metric} prompt={p} onDismiss={() => hide(p.metric)} />
@@ -37,10 +37,10 @@ export function Questions({ settings, day, saver }: LoadedCheckIn) {
       <Field
         field={field}
         settings={settings}
-        saved={day.checkIn?.answers[field.id]}
+        saved={answers[field.id]}
         onChange={(value) => {
           hide(field.id);
-          void saver.save(field.id, value);
+          void saver.save(field.id, value, field.unit);
         }}
       />
     </Card>
@@ -270,8 +270,7 @@ function Fluid({
   const { type, flush, cancel } = useTyped<string>((typed) => {
     const value = readAmount(typed, max);
     setProblem(value === undefined);
-    // The unit goes along, in case it was switched on another screen since this one loaded.
-    if (value !== undefined) onChange(value === null ? null : { number: value, unit: field.unit });
+    if (value !== undefined) onChange(value);
   });
   const amount = readAmount(text, max);
   const selected = typeof amount === 'number' ? matchingRange(ranges, amount) : range;

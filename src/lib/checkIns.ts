@@ -96,14 +96,16 @@ export async function listCheckInFields(
 export interface SavedCheckIn {
   date: string;
   revision: string;
+  /** When the day last changed, in ISO time. The phone app compares it with answers given offline. */
+  updatedAt: string;
   /** Answers keyed by field id, including answers to fields that were retired later. */
   answers: Record<string, CheckInAnswer>;
 }
 
 export async function readCheckIn(owner: string, day: string): Promise<SavedCheckIn | null> {
   const db = getDatabasePool();
-  const head = await db.query<{ revision: string }>(
-    "SELECT updated_at::text AS revision FROM daily_check_ins WHERE user_id = $1 AND local_date = $2",
+  const head = await db.query<{ revision: string; updated_at: Date }>(
+    "SELECT updated_at::text AS revision, updated_at FROM daily_check_ins WHERE user_id = $1 AND local_date = $2",
     [owner, day],
   );
   if (!head.rows[0]) return null;
@@ -116,6 +118,7 @@ export async function readCheckIn(owner: string, day: string): Promise<SavedChec
   return {
     date: day,
     revision: head.rows[0].revision,
+    updatedAt: head.rows[0].updated_at.toISOString(),
     answers: Object.fromEntries(rows.rows.map((row) => [row.field_id, toAnswer(row)])),
   };
 }

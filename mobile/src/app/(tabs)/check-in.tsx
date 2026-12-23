@@ -9,6 +9,7 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { Questions } from '@/features/check-in/questions';
+import { KEPT_ON_PHONE } from '@/features/check-in/outbox-provider';
 import type { SaveStatus } from '@/features/check-in/saver';
 import { useCheckIn } from '@/features/check-in/use-check-in';
 import { PatternsCard } from '@/features/progress/patterns-card';
@@ -29,11 +30,11 @@ export default function CheckInScreen() {
 }
 
 function Day({ date, today, onMove }: { date: string; today: string; onMove: (days: number) => void }) {
-  const { loaded, error, status, load, refresh } = useCheckIn(date);
+  const { loaded, error, offline, status, load } = useCheckIn(date);
   const [refreshing, setRefreshing] = useState(false);
   const pull = async () => {
     setRefreshing(true);
-    await refresh();
+    await load();
     setRefreshing(false);
   };
   const { progress, load: loadProgress } = useProgress(date);
@@ -43,24 +44,22 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
     return () => clearTimeout(timer);
   }, [status, loadProgress]);
   const router = useRouter();
-  // Leaving the day would drop an answer that couldn't be saved.
-  const stuck = status.state === 'error';
   return (
     <Screen
       title="Check-in"
       subtitle={longDay(date)}
       banner={
-        stuck ? (
+        status.state === 'error' ? (
           <Problem message={status.message} onRetry={() => void loaded?.saver.flush()} />
         ) : null
       }
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={pull} tintColor={Colors.accent} />}>
       <View style={styles.days}>
-        <Arrow label="Previous day" symbol="‹" disabled={stuck} onPress={() => onMove(-1)} />
+        <Arrow label="Previous day" symbol="‹" onPress={() => onMove(-1)} />
         <AppText variant="label" style={styles.day}>
           {dayName(date, today)}
         </AppText>
-        <Arrow label="Next day" symbol="›" disabled={stuck || date === today} onPress={() => onMove(1)} />
+        <Arrow label="Next day" symbol="›" disabled={date === today} onPress={() => onMove(1)} />
       </View>
       {loaded ? (
         <>
@@ -69,7 +68,7 @@ function Day({ date, today, onMove }: { date: string; today: string; onMove: (da
               {error}
             </AppText>
           ) : null}
-          <Status state={status.state} />
+          <Status state={status.state} offline={offline} />
           <Questions key={loaded.version} {...loaded} />
           {loaded.settings.fields.length ? null : (
             <Card>
@@ -115,14 +114,18 @@ function Problem({ message, onRetry }: { message: string; onRetry: () => void })
   );
 }
 
-function Status({ state }: { state: SaveStatus['state'] }) {
+function Status({ state, offline }: { state: SaveStatus['state']; offline: boolean }) {
   return (
     <AppText variant="small" tone="muted" accessibilityLiveRegion="polite" style={styles.status}>
       {state === 'saving'
         ? 'Saving…'
         : state === 'saved'
           ? 'Saved'
-          : 'Answers save as you tap. Skip anything you like.'}
+          : state === 'waiting'
+            ? KEPT_ON_PHONE
+            : offline
+              ? "No connection right now. Answers are kept on this phone until there is."
+              : 'Answers save as you tap. Skip anything you like.'}
     </AppText>
   );
 }
@@ -130,12 +133,12 @@ function Status({ state }: { state: SaveStatus['state'] }) {
 function Arrow({
   label,
   symbol,
-  disabled,
+  disabled = false,
   onPress,
 }: {
   label: string;
   symbol: string;
-  disabled: boolean;
+  disabled?: boolean;
   onPress: () => void;
 }) {
   return (

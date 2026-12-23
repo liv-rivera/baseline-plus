@@ -76,6 +76,11 @@ export default function PrivacyGuide() {
         Baseline+ reads it in your browser and only sends the daily summaries listed above.
       </p>
       <p>
+        The iPhone app keeps a copy of your check-in questions and up to 14 recent check-ins on your phone, along with
+        any answers it hasn&apos;t been able to send yet, so you can check in without a connection. The copy is removed
+        when you log out. Unsent answers stay on the phone until you log in there again.
+      </p>
+      <p>
         Your records belong to your account only. Every page and download checks who you&apos;re signed in as, and nobody
         else&apos;s data is mixed in with yours. The sample dashboard uses made-up data and is separate from every
         account.

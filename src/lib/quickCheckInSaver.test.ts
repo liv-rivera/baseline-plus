@@ -37,7 +37,7 @@ describe("QuickCheckInSaver", () => {
   });
 
   it("removes the day when the last answer is untapped", async () => {
-    const { fetchMock, saver } = setup({ date: "2026-12-21", revision: "r 1", answers: { energy: { kind: "score", score: 3 } } });
+    const { fetchMock, saver } = setup({ date: "2026-12-21", revision: "r 1", updatedAt: "2026-12-21T09:00:00.000Z", answers: { energy: { kind: "score", score: 3 } } });
     fetchMock.mockResolvedValueOnce(reply(200, { cleared: true })).mockResolvedValueOnce(reply(201, { revision: "r2" }));
     await saver.save("energy", null);
     expect(fetchMock.mock.calls[0]).toEqual(["/api/check-ins/2026-12-21?revision=r%201", { method: "DELETE" }]);
@@ -48,7 +48,7 @@ describe("QuickCheckInSaver", () => {
   it("keeps answers it doesn't show instead of removing the day", async () => {
     const { fetchMock, saver, sent } = setup({
       date: "2026-12-21",
-      revision: "r1",
+      revision: "r1", updatedAt: "2026-12-21T09:00:00.000Z",
       answers: { energy: { kind: "score", score: 3 }, notes: { kind: "notes", tags: [], note: "hot day" } },
     });
     fetchMock.mockResolvedValueOnce(reply(200, { revision: "r2" }));

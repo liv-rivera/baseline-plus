@@ -35,6 +35,10 @@ If you have the journal open in two tabs, Baseline+ won't let an older tab overw
 
 If you change your questions or units, any check-in you have open picks up the change when you come back to it. In the phone app you can also pull down on the Check-in tab. A journal page with answers you haven't saved is left as it is until you save.
 
+## Without a connection
+
+In the phone app you can check in anywhere, for today or an earlier day. Your answers are saved on the phone and sent once there's a connection, even if you close the app in between: they go the next time it's open. If you answered the same question on the website in the meantime, the newer answer stays, and everything else is kept from both. The first time you use the app it needs a connection, to fetch your questions.
+
 ## What you get back in the phone app
 
 After you check in on the phone, a line under the questions tells you something about your own answers, like "Energy has been steadier over the past 7 days than the week before." On a hard day it just says thanks. The same line shows on the Today tab.
