@@ -24,6 +24,8 @@ export type SavedAnswer =
 export type SavedCheckIn = {
   date: string;
   revision: string;
+  /** When the day last changed, in ISO time. Only on the day's own check-in, not on today's summary. */
+  updatedAt?: string;
   answers: Record<string, SavedAnswer>;
 };
 

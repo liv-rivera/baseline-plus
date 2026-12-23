@@ -51,12 +51,12 @@ A number field measured in `L` or `oz` can be answered with an exact number or w
 ```json
 {
   "date": "2026-12-19",
-  "checkIn": { "date": "2026-12-19", "revision": "…", "answers": { "<field id>": { "kind": "score", "score": 3 } } },
+  "checkIn": { "date": "2026-12-19", "revision": "…", "updatedAt": "2026-12-19T20:15:00.000Z", "answers": { "<field id>": { "kind": "score", "score": 3 } } },
   "prompts": []
 }
 ```
 
-`checkIn` is `null` when nothing has been saved for that day. `answers` can include fields that have since been hidden. `prompts` holds up to two questions linked to HRV, resting heart rate or sleep, only for today or yesterday, exactly like the web form (each has `fieldId`, `text` and the numbers behind the "Why?" details).
+`checkIn` is `null` when nothing has been saved for that day. `updatedAt` is when any of its answers last changed. The app compares it with the time of an answer given offline, so the newer one stays. `answers` can include fields that have since been hidden. `prompts` holds up to two questions linked to HRV, resting heart rate or sleep, only for today or yesterday, exactly like the web form (each has `fieldId`, `text` and the numbers behind the "Why?" details).
 
 ## PUT /api/check-ins/{date}
 

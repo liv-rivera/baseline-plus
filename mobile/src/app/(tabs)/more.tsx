@@ -8,6 +8,7 @@ import { Card } from '@/components/card';
 import { openWebPage } from '@/components/external-link';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { useOutbox, useOutboxState } from '@/features/check-in/outbox-provider';
 import { HealthSettingsCard } from '@/features/health/health-card';
 import { authClient } from '@/lib/auth';
 import { API_URL, webUrl } from '@/lib/config';
@@ -24,11 +25,14 @@ export default function MoreScreen() {
   const version = Constants.expoConfig?.version ?? '';
   const host = API_URL.replace(/^https?:\/\//, '');
   const { data: session } = authClient.useSession();
+  const outbox = useOutbox();
+  const unsent = useOutboxState().waiting.length;
   const [leaving, setLeaving] = useState(false);
   const logOut = async () => {
     setLeaving(true);
     // The app forgets the session even when the server can't be reached.
     await authClient.signOut().catch(() => {});
+    outbox.forgetCopy();
     setLeaving(false);
   };
 
@@ -37,6 +41,12 @@ export default function MoreScreen() {
       <Card>
         <AppText variant="heading">{session?.user.name}</AppText>
         <AppText tone="muted">{session?.user.email}</AppText>
+        {unsent ? (
+          <AppText variant="small" tone="muted">
+            {unsent === 1 ? 'One check-in is' : `${unsent} check-ins are`} still waiting to be sent. If you log
+            out, {unsent === 1 ? 'it stays' : 'they stay'} on this phone until you log in here again.
+          </AppText>
+        ) : null}
         <View style={styles.action}>
           <Button
             variant="secondary"

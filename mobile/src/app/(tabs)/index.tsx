@@ -8,6 +8,7 @@ import { Card } from '@/components/card';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
+import { KEPT_ON_PHONE, useOutboxState } from '@/features/check-in/outbox-provider';
 import { MetricCards } from '@/features/details/metric-cards';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
@@ -44,6 +45,17 @@ export default function TodayScreen() {
     void loadProgress();
   }, [lastSyncedAt, load, loadProgress]);
 
+  // So does a check-in that had to wait for a connection.
+  const { waiting, delivered } = useOutboxState();
+  const shownDelivery = useRef(delivered);
+  useEffect(() => {
+    if (delivered === shownDelivery.current) return;
+    shownDelivery.current = delivered;
+    void load();
+    void loadProgress();
+  }, [delivered, load, loadProgress]);
+  const unsent = waiting.includes(date);
+
   return (
     <Screen
       title="Today"
@@ -62,7 +74,7 @@ export default function TodayScreen() {
             <Hero summary={summary} />
           </OpeningCard>
           <OpeningRise style={styles.rest}>
-            <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
+            <CheckInCard summary={summary} note={progress?.note?.text ?? null} unsent={unsent} />
             {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
             {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
             {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
@@ -73,7 +85,10 @@ export default function TodayScreen() {
           </OpeningRise>
         </>
       ) : (
-        <Loading error={error} onRetry={load} />
+        <>
+          <Loading error={error} onRetry={load} />
+          {error ? <OfflineCheckIn unsent={unsent} /> : null}
+        </>
       )}
     </Screen>
   );
@@ -100,32 +115,57 @@ function Hero({ summary }: { summary: TodaySummary }) {
 function CheckInCard({
   summary: { checkIn, prompts },
   note,
+  unsent,
 }: {
   summary: TodaySummary;
   note: string | null;
+  /** Some of today's answers are still on this phone. */
+  unsent: boolean;
 }) {
-  const router = useRouter();
   const question = prompts.find((prompt) => !checkIn?.answers[prompt.fieldId]);
+  const started = checkIn !== null || unsent;
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
-        {checkIn ? 'Your check-in' : 'How are you today?'}
+        {started ? 'Your check-in' : 'How are you today?'}
       </AppText>
-      {checkIn ? (
-        <AppText>{checkIn.summary ?? 'Notes saved.'}</AppText>
-      ) : (
+      {checkIn ? <AppText>{checkIn.summary ?? 'Notes saved.'}</AppText> : null}
+      {unsent ? <AppText tone="muted">{KEPT_ON_PHONE}</AppText> : null}
+      {started ? null : (
         <AppText tone="muted">A few taps. Answer what you like and skip the rest.</AppText>
       )}
       {checkIn && note ? <AppText tone="accent">{note}</AppText> : null}
-      {question ? <AppText tone="muted">{question.text}</AppText> : null}
-      <View style={styles.action}>
-        <Button
-          variant={checkIn ? 'secondary' : 'primary'}
-          label={checkIn ? 'Change or add to it' : 'Check in'}
-          onPress={() => router.navigate('/check-in')}
-        />
-      </View>
+      {question && !unsent ? <AppText tone="muted">{question.text}</AppText> : null}
+      <CheckInButton started={started} />
     </Card>
+  );
+}
+
+/** When Today can't load, checking in still works. */
+function OfflineCheckIn({ unsent }: { unsent: boolean }) {
+  return (
+    <Card>
+      <AppText variant="heading" accessibilityRole="header">
+        {unsent ? 'Your check-in' : 'You can still check in'}
+      </AppText>
+      <AppText tone="muted">
+        {unsent ? KEPT_ON_PHONE : 'Your answers are kept on this phone and sent once there is a connection.'}
+      </AppText>
+      <CheckInButton started={unsent} />
+    </Card>
+  );
+}
+
+function CheckInButton({ started }: { started: boolean }) {
+  const router = useRouter();
+  return (
+    <View style={styles.action}>
+      <Button
+        variant={started ? 'secondary' : 'primary'}
+        label={started ? 'Change or add to it' : 'Check in'}
+        onPress={() => router.navigate('/check-in')}
+      />
+    </View>
   );
 }
 

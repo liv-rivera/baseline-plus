@@ -110,7 +110,7 @@ it("comes back if an answer tapped just before hiding didn't save", async () => 
 });
 
 describe("coming back after the questions changed somewhere else", () => {
-  const changed = fields.filter((f) => f.id !== "f").map((f) => (f.id === "w" ? { ...f, unit: "oz" } : f));
+  const changed = fields.filter((f) => f.id !== "f").map((f) => (f.id === "c" ? { ...f, unit: "mg" } : f));
   const serve = (saveStatus = 201) =>
     fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
       if (init?.method === "PUT") return json(saveStatus === 201 ? { revision: "r1" } : { error: "A field changed." }, saveStatus);
@@ -123,7 +123,7 @@ describe("coming back after the questions changed somewhere else", () => {
     serve();
     window.dispatchEvent(new Event("focus"));
     await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
-    expect(screen.getByLabelText(/Fluids/).closest("label")).toHaveTextContent("Fluidsoz");
+    expect(screen.getByLabelText(/Caffeine/).closest("label")).toHaveTextContent("Caffeinemg");
   });
 
   it("recovers from a tap on a question that was already hidden", async () => {

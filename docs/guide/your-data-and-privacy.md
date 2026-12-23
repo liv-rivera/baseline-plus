@@ -24,6 +24,8 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 
 When you import from Apple Health, Garmin, Strava or Oura, the export file itself stays on your device. Baseline+ reads it in your browser and only sends the daily summaries listed above.
 
+The iPhone app keeps a copy of your check-in questions and up to 14 recent check-ins on your phone, along with any answers it hasn't been able to send yet, so you can check in without a connection. The copy is removed when you log out. Unsent answers stay on the phone until you log in there again.
+
 Your records belong to your account only. Every page and download checks who you're signed in as, and nobody else's data is mixed in with yours. The sample dashboard uses made-up data and is separate from every account.
 
 Baseline+ doesn't sell or share your data. There are no ads or outside analytics trackers in the app, and it doesn't keep logs of your health numbers or notes.
