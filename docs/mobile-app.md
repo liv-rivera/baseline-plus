@@ -2,7 +2,7 @@
 
 The phone app is the main Baseline+ product, for iPhone only (Android is on hold). It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
 
-Where things stand: you can create an account, log in, see Today, fill in the check-in, look back at your symptoms and daily totals, and sync Apple Health. Sync hasn't run on a real iPhone yet.
+Where things stand: you can create an account, log in, see Today, fill in the check-in, look back at your readings, symptoms and daily totals, change your settings, and sync Apple Health. Sync hasn't run on a real iPhone yet.
 
 ## Why an app
 
@@ -20,14 +20,11 @@ Done:
 - Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More > Daily check-in. Questions can be renamed there, and deleted with their answers once they're hidden (`mobile/src/features/choose-questions/`)
 - Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
-- Steps, Move, Rest and Breathwork, opened from their cards on Today: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
+- Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
+- Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
 
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.
-
-Before the first TestFlight build:
-
-- HRV, resting heart rate and sleep over time
 
 Before other people get it:
 
@@ -126,7 +123,7 @@ Expo's cloud builds aren't needed: building locally on the Mac covers it, and cl
 1. Put the web app online (done)
 2. Privacy policy page, which App Store and Play review both ask for (done)
 3. JSON API and app sign-in on the server (done)
-4. App shell, log-in, Today, the check-in, Apple Health sync, Symptoms and the daily totals (done), then heart and sleep readings over time
+4. App shell, log-in, Today, the check-in, Apple Health sync, Trends, Symptoms and the daily totals (done)
 5. TestFlight build on the owner's iPhone, then for beta testers ([testflight.md](testflight.md))
 
 Android is on hold (22 December 2026).

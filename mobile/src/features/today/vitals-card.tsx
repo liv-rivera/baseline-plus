@@ -1,9 +1,11 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Colors, Radius, Spacing } from '@/constants/theme';
-import { formatMetric } from '@/lib/format';
+import { formatMetric, READING_STATUS } from '@/lib/format';
 import type { Metric, TodaySummary, VitalReading } from '@/lib/types';
 
 import { VITALS } from './headline';
@@ -14,15 +16,9 @@ const METRICS: Record<(typeof VITALS)[number]['key'], Metric> = {
   sleepMinutes: 'sleep_duration',
 };
 
-const STATUS = {
-  usual: 'Usual for you',
-  above: 'Higher than usual',
-  below: 'Lower than usual',
-  unknown: 'Not enough days to compare',
-} as const;
-
 /** HRV, resting heart rate and sleep, each against the person's own usual range. */
 export function VitalsCard({ vitals }: { vitals: TodaySummary['vitals'] }) {
+  const router = useRouter();
   const shown = VITALS.filter(({ key }) => vitals[key]);
   if (!shown.length) return null;
   return (
@@ -33,6 +29,7 @@ export function VitalsCard({ vitals }: { vitals: TodaySummary['vitals'] }) {
       {shown.map(({ key, name }, index) => (
         <Row key={key} name={name} metric={METRICS[key]} reading={vitals[key]!} divided={index > 0} />
       ))}
+      <Button variant="secondary" label="See them over time" onPress={() => router.navigate('/trends')} />
     </Card>
   );
 }
@@ -57,7 +54,7 @@ function Row({
   return (
     <View
       accessible
-      accessibilityLabel={[name, formatMetric(metric, value), STATUS[status], range].filter(Boolean).join(', ')}
+      accessibilityLabel={[name, formatMetric(metric, value), READING_STATUS[status], range].filter(Boolean).join(', ')}
       style={[styles.row, divided && styles.divider]}>
       <View style={styles.line}>
         <AppText variant="label">{name}</AppText>
@@ -66,7 +63,7 @@ function Row({
       {low !== null && high !== null ? <RangeBar value={value} low={low} high={high} outside={outside} /> : null}
       <View style={styles.line}>
         <AppText variant="small" style={outside ? styles.outside : styles.usual}>
-          {STATUS[status]}
+          {READING_STATUS[status]}
         </AppText>
         {range ? (
           <AppText variant="small" tone="muted">

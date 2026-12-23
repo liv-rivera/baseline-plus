@@ -17,7 +17,7 @@ export default function Help() {
           items={[
             {
               q: "How do I get an account?",
-              a: <p>Baseline+ is in beta, and new accounts are by invitation. <Link href={REQUEST_ACCESS}>Request beta access</Link> on the homepage. If you&apos;re approved, you&apos;ll get an email with a link to create your account.</p>,
+              a: <p>Baseline+ is in beta, and new accounts are by invitation. <Link href={REQUEST_ACCESS}>Request beta access</Link> on the homepage. If you&apos;re approved, you&apos;ll get an email with a link to create your account. When the beta is full, the same form adds you to the waitlist.</p>,
             },
             {
               q: "I didn’t get my verification email.",

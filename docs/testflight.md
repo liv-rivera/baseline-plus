@@ -49,7 +49,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 > Log in with your Baseline+ account, or create one with the address your invite went to. Then:
 > - Fill in today's check-in.
 > - Connect Apple Health on Today, and see whether the numbers match the Health app.
-> - Look at Symptoms, and open Steps, Move, Rest and Breathwork from Today.
+> - Look at Trends and Symptoms, and open Steps, Move, Rest and Breathwork from Today.
 >
 > Tell us what was confusing, slow or wrong. A screenshot helps: take one in the app, then choose Share Beta Feedback.
 

@@ -28,6 +28,7 @@ Checked in December 2026 (T085) against the installed versions: Better Auth 1.7.
 
 - 3 tries a minute for each client address, counted in `auth_rate_limits`, and 30 new requests a day in total, because each one emails the owner.
 - The answer is the same for a new address, a repeat, an invited address and an existing account, so the form doesn't reveal who has one.
+- Once the beta is full the form says so and calls itself a waitlist. That tells visitors at least 20 people have signed up, and nothing about who.
 - A request never lets anyone sign up. Only the owner approving it adds the invite.
 - The email to the owner leaves out the address and note, since a stranger typed them.
 
