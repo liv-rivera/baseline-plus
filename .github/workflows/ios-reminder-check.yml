@@ -3,7 +3,8 @@ on:
   push:
     branches: [tmp/ios-reminder-check]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
   check:
     runs-on: macos-26
@@ -11,22 +12,12 @@ jobs:
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
-      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version
-      - run: npm ci && npx expo prebuild -p ios && cat ios/*/*.entitlements
-        working-directory: mobile
-      - name: Build for the simulator
-        working-directory: mobile/ios
-        run: |
-          set -o pipefail
-          W=$(ls -d *.xcworkspace); S=$(basename "$W" .xcworkspace)
-          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > /tmp/build.log 2>&1 || { grep -E "error:|FAILED" /tmp/build.log | head -40; tail -30 /tmp/build.log; exit 1; }
-          cp -R /tmp/dd/Build/Products/Release-iphonesimulator/*.app /tmp/app.app
-      - uses: actions/upload-artifact@v4
-        with: { name: app, path: /tmp/app.app }
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: /tmp/app.app, run-id: 51281436146, github-token: '${{ github.token }}' }
+      - run: chmod +x /tmp/app.app/Baseline* ; ls -la /tmp/app.app | head -20
       - name: Try it
         run: |
+          mkdir -p /tmp/shots; exec > >(tee /tmp/shots/log.txt) 2>&1
           curl -Ls https://get.maestro.mobile.dev | bash; export PATH="$PATH:$HOME/.maestro/bin"
           brew list openjdk@17 >/dev/null 2>&1 || true; export JAVA_HOME=${JAVA_HOME_17_arm64:-$JAVA_HOME_21_arm64}
           node tmpcheck/server.mjs > /tmp/server.log 2>&1 &
@@ -51,7 +42,9 @@ jobs:
           xcrun simctl io $U screenshot 10-next-day-again.png
           exit ${FAIL:-0}
       - if: always()
-        run: cp /tmp/server.log /tmp/shots/ 2>/dev/null; cp -R ~/.maestro/tests /tmp/shots/maestro 2>/dev/null || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: /tmp/shots }
+        run: |
+          cp /tmp/server.log /tmp/shots/; cp -R ~/.maestro/tests /tmp/shots/maestro || true
+          cd /tmp/shots; for f in $(find . -name '*.png'); do sips -Z 1100 $f >/dev/null; done
+          git init -q -b tmp/ios-reminder-shots; git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm 'Simulator screenshots (temporary)'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp/ios-reminder-shots
