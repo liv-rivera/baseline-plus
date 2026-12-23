@@ -11,6 +11,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { MetricCards } from '@/features/details/metric-cards';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
+import { OpeningCard, OpeningRise } from '@/features/opening/opening';
 import { PatternsCard } from '@/features/progress/patterns-card';
 import { useProgress } from '@/features/progress/use-progress';
 import { todayHeadline } from '@/features/today/headline';
@@ -57,15 +58,19 @@ export default function TodayScreen() {
               {error}
             </AppText>
           ) : null}
-          <Hero summary={summary} />
-          <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
-          {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
-          {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
-          {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
-            <PatternsCard progress={progress} />
-          ) : null}
-          <ConnectHealthCard />
-          <VitalsCard vitals={summary.vitals} />
+          <OpeningCard>
+            <Hero summary={summary} />
+          </OpeningCard>
+          <OpeningRise style={styles.rest}>
+            <CheckInCard summary={summary} note={progress?.note?.text ?? null} />
+            {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
+            {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
+            {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
+              <PatternsCard progress={progress} />
+            ) : null}
+            <ConnectHealthCard />
+            <VitalsCard vitals={summary.vitals} />
+          </OpeningRise>
         </>
       ) : (
         <Loading error={error} onRetry={load} />
@@ -125,6 +130,9 @@ function CheckInCard({
 }
 
 const styles = StyleSheet.create({
+  rest: {
+    gap: Spacing.three,
+  },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',
