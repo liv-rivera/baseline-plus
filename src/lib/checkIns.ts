@@ -230,7 +230,7 @@ export async function clearCheckIn(owner: string, day: string, revision: string)
 export type FieldResult = { ok: true; field: CheckInField } | { ok: false; message: string };
 
 function uniqueLabelMessage(error: unknown): string | null {
-  return (error as { code?: string }).code === "23505" ? "You already have a field with that name." : null;
+  return (error as { code?: string }).code === "23505" ? "That name is already on your check-in." : null;
 }
 
 export async function addCheckInField(owner: string, draft: FieldDraft): Promise<FieldResult> {
@@ -305,8 +305,11 @@ export async function reorderCheckInFields(owner: string, fieldIds: string[]): P
   const active = await listCheckInFields(owner);
   if (fieldIds.length !== active.length || new Set(fieldIds).size !== active.length) return false;
   if (!fieldIds.every((id) => active.some((field) => field.id === id))) return false;
+  // Notes kept at the end stays far enough down that a question added later lands above it.
   await getDatabasePool().query(
-    `UPDATE check_in_fields f SET position = o.position - 1
+    `UPDATE check_in_fields f SET position = CASE
+       WHEN f.system_key = 'notes' AND o.position = cardinality($2::uuid[]) THEN GREATEST(o.position - 1, 100)
+       ELSE o.position - 1 END
      FROM unnest($2::uuid[]) WITH ORDINALITY AS o(id, position)
      WHERE f.user_id = $1 AND f.id = o.id`,
     [owner, fieldIds],

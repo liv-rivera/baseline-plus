@@ -43,6 +43,17 @@ export type CheckInSettings = {
   limits: { tags: number; tag: number; note: number; number: number };
 };
 
+/** GET /api/check-ins/fields */
+export type CheckInQuestions = {
+  /** The questions on the check-in, in order. */
+  fields: CheckInField[];
+  /** Hidden ones. Their answers are kept. */
+  hidden: CheckInField[];
+  /** Sets with something left to add, and the names of what each would add. */
+  starterSets: { id: string; name: string; description: string; adds: string[] }[];
+  limits: { label: number; unit: number };
+};
+
 export type CheckInDay = { date: string; checkIn: SavedCheckIn | null; prompts: Prompt[] };
 
 export type VitalReading = {
