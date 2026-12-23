@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { CardBorder, CardShadow, Colors, Radius, Spacing } from '@/constants/theme';
 
 type Props = ViewProps & {
   tone?: 'surface' | 'brand' | 'soft';
@@ -25,8 +25,9 @@ const styles = StyleSheet.create({
   },
   surface: {
     backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.lineStrong,
+    borderWidth: 1,
+    borderColor: CardBorder,
+    boxShadow: CardShadow,
   },
   brand: {
     backgroundColor: Colors.brand,

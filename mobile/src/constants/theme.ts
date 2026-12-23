@@ -44,11 +44,26 @@ export const Colors = {
     strength: '#c48a12',
     other: '#9aa8a2',
   },
+
+  /** 1 to 5 answers: one hue, light to dark. */
+  scores: ['#cfe6da', '#96c9b0', '#55a681', '#1b7a52', '#0b3f2b'],
 } as const;
+
+/** One colour per metric, the same as --metric-* on the web. */
+export const MetricColors = {
+  steps: { main: '#2f6fdb', soft: '#e4edfd' },
+  move: { main: '#d9481f', soft: '#fde6dd' },
+  rest: { main: '#6b4fc4', soft: '#ece6fa' },
+  breathwork: { main: '#0f8a9b', soft: '#dcf2f4' },
+} as const;
+
+/** White cards lift off the page the way they do on the web (--shadow-card, --card-border). */
+export const CardShadow = '0 1px 2px rgba(20, 24, 22, 0.05), 0 8px 24px rgba(20, 24, 22, 0.07)';
+export const CardBorder = 'rgba(20, 24, 22, 0.06)';
 
 export const Radius = {
   small: 12,
-  card: 16,
+  card: 20,
   pill: 999,
 } as const;
 
