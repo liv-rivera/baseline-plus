@@ -16,6 +16,7 @@ import { openWebPage } from '@/components/external-link';
 import { GoogleButton } from '@/components/google-button';
 import { TextField } from '@/components/text-field';
 import { Colors, Spacing } from '@/constants/theme';
+import { OpeningRise } from '@/features/opening/opening';
 import { OFFLINE_MESSAGE } from '@/lib/api';
 import { authClient } from '@/lib/auth';
 import { webUrl } from '@/lib/config';
@@ -103,7 +104,7 @@ export default function SignInScreen() {
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.column}>
+          <OpeningRise style={styles.column}>
             <View style={styles.intro}>
               <AppText variant="eyebrow" tone="highlight">
                 Baseline+
@@ -175,7 +176,7 @@ export default function SignInScreen() {
               New here? Baseline+ is invite-only for now. Use the link in your invite email to create
               an account, then log in here.
             </AppText>
-          </View>
+          </OpeningRise>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
