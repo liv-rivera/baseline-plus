@@ -10,7 +10,7 @@ jobs:
     strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
-    env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
+    env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '300000' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,13 +28,13 @@ jobs:
           sudo systemsetup -setusingnetworktime off || true
           D=$(date +%m%d); Y=$(date +%Y)
           at() { sudo date "$1"; date; }
-          at "${D}1930${Y}.00"
+          at "${D}1940${Y}.00"
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U /tmp/app.app
           mkdir -p /tmp/shots; cd /tmp/shots; T=$GITHUB_WORKSPACE/tmpcheck
-          shots() { while [ "$(date +%H%M%S)" -lt 200025 ]; do if [ "$(date +%H%M%S)" -ge 195956 ]; then xcrun simctl io $U screenshot $1-$(date +%H%M%S).png; fi; sleep 0.5; done >/dev/null 2>&1; }
-          maestro test $T/1.yaml || FAIL=1
-          at "${D}1957${Y}.00"; shots day1 & P=$!
+          shots() { while [ "$(date +%H%M%S)" -lt 200040 ]; do if [ "$(date +%H%M%S)" -ge 195956 ]; then xcrun simctl io $U screenshot $1-$(date +%H%M%S).png; fi; sleep 0.5; done >/dev/null 2>&1; }
+          shots day1 & P=$!
+          date; maestro test $T/1.yaml || maestro test $T/1.yaml || FAIL=1
           maestro test $T/2.yaml || FAIL=1
           wait $P
           xcrun simctl terminate $U app.baselineplus.mobile

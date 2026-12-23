@@ -26,7 +26,7 @@ appId: app.baselineplus.mobile
 - extendedWaitUntil: {visible: "Next one today.*", timeout: 15000}
 - takeScreenshot: 3-on
 - pressKey: Home
-- extendedWaitUntil: {visible: ".*Time for your check-in.*", timeout: 200000}
+- extendedWaitUntil: {visible: ".*Time for your check-in.*", timeout: 1260000}
 - takeScreenshot: 4-notification
 - tapOn: ".*Time for your check-in.*"
 - extendedWaitUntil: {visible: "Energy", timeout: 30000}
