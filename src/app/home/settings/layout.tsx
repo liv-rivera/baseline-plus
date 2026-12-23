@@ -8,7 +8,7 @@ import styles from "./settings.module.css";
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const owner = session.user.emailVerified && isOwnerEmail(session.user.email);
   return (
     <div className={styles.layout}>

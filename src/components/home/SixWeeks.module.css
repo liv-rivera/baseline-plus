@@ -1,0 +1,134 @@
+.figure {
+  padding: 28px 28px 22px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.grid,
+.row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.row {
+  grid-column: 1 / -1;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.grid > .name {
+  align-self: end;
+}
+
+.bars,
+.cells {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.bars {
+  height: 200px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.bars > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+
+.bars i {
+  display: block;
+  border-radius: 4px 4px 0 0;
+}
+
+.cells i {
+  height: 26px;
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+/* Same scale as the dashboard's symptom rows. */
+.figure i[data-score="1"] {
+  background: #cfe6da;
+}
+
+.figure i[data-score="2"] {
+  background: #96c9b0;
+}
+
+.figure i[data-score="3"] {
+  background: #55a681;
+}
+
+.figure i[data-score="4"] {
+  background: #1b7a52;
+}
+
+.figure i[data-score="5"] {
+  background: #0b3f2b;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.key ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+}
+
+.key li,
+.scale,
+.scale > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scale > span {
+  gap: 2px;
+}
+
+.key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+@media (max-width: 640px) {
+  .figure {
+    padding: 18px 16px;
+  }
+
+  .grid,
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .bars {
+    height: 150px;
+  }
+
+  .bars > span:nth-child(-n + 21),
+  .cells i:nth-child(-n + 21) {
+    display: none;
+  }
+}

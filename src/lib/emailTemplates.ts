@@ -7,7 +7,8 @@
 
 import { emailArt, type EmailArtName } from "./emailArt.ts";
 
-export type AccountEmailAction = "verify" | "reset" | "invite";
+/** "request" goes to the owner when someone asks for beta access. The others go to the person using the address. */
+export type AccountEmailAction = "verify" | "reset" | "invite" | "request";
 
 export interface InlineImage {
   /** Referenced from the HTML as cid:<contentId>. */
@@ -211,6 +212,32 @@ function content(action: AccountEmailAction, email: string, url: string): { subj
         url,
         extra: highlightsHtml(),
         footnote: "You're getting this because you were invited to the Baseline+ beta. If you weren't expecting it, you can ignore this email.",
+      },
+    };
+  }
+
+  if (action === "request") {
+    // Leaves out who asked and what they wrote: both are typed by a stranger, and Settings shows them.
+    return {
+      subject: "Someone asked for Baseline+ access",
+      text: [
+        "Someone asked for beta access on the Baseline+ homepage.",
+        "",
+        "See who it is, then approve or dismiss the request:",
+        "",
+        url,
+        "",
+        `This went to ${email} because it's the owner address for Baseline+.`,
+      ].join("\n"),
+      layout: {
+        art: "verify",
+        artAlt: "An envelope with a green check mark",
+        preview: "Approve or dismiss the request in Settings.",
+        heading: "Someone wants to try Baseline+",
+        intro: ["Someone asked for beta access on the homepage. See who it is, then approve or dismiss the request in Settings."],
+        button: "Review the request",
+        url,
+        footnote: `This went to ${email} because it's the owner address for Baseline+.`,
       },
     };
   }

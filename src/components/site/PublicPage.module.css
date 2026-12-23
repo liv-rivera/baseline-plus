@@ -63,7 +63,7 @@
   color: var(--ink);
 }
 
-.nav .signIn,
+.nav .request,
 .primary,
 .secondary {
   display: inline-flex;
@@ -76,13 +76,13 @@
   font-weight: 600;
 }
 
-.nav .signIn,
+.nav .request,
 .primary {
   background: var(--action);
   color: var(--action-ink);
 }
 
-.nav .signIn:hover,
+.nav .request:hover,
 .primary:hover {
   background: var(--action-hover);
   color: var(--action-ink);
@@ -381,12 +381,18 @@
   }
 }
 
+@media (max-width: 520px) {
+  .nav a.request {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
   .nav {
     gap: 14px;
   }
 
-  .nav a:not(.signIn):not(:first-child) {
+  .nav a:not(.logIn):not(.request):not(:first-child) {
     display: none;
   }
 

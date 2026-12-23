@@ -11,7 +11,7 @@ const longDate = (date: Date) =>
 
 export default async function BillingSettings() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const plan = CURRENT_PLAN;
   return (
     <>

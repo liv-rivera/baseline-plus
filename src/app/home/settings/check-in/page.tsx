@@ -12,7 +12,7 @@ export const metadata = { title: "Daily check-in settings · Baseline+" };
 
 export default async function CheckInSettingsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const id = session.user.id;
   const time = await getCheckInTime(id);
   const publicKey = vapidPublicKey();

@@ -37,6 +37,7 @@ const migrationFiles = [
   "016_check_in_reminder.sql",
   "017_about_you.sql",
   "018_analysis_results.sql",
+  "019_beta_requests.sql",
 ];
 
 const makeMetric = (
@@ -931,6 +932,30 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+
+  it("keeps one access request per address, caps the day and throttles each client", async () => {
+    const { addRequest, listRequests, removeRequest, withinRequestLimit, REQUEST_LIMITS } = await import("@/lib/betaRequests");
+    const { addInvite, removeInvite } = await import("@/lib/betaInvites");
+    const asked = `${randomUUID()}@example.test`;
+    expect(await addRequest(asked.toUpperCase(), "  Trail runs ", "iphone")).toBe("new");
+    expect(await addRequest(asked, "Again", null)).toBe("existing");
+    await addInvite(asked, null, userId);
+    expect((await listRequests()).find((r) => r.email === asked)).toMatchObject({ message: "Trail runs", phone: "iphone", invited: true, joined: false });
+    for (let i = 1; i < REQUEST_LIMITS.perDay; i++) expect(await addRequest(`cap-${i}@example.test`, "", null)).toBe("new");
+    expect(await addRequest("one-too-many@example.test", "", null)).toBe("full");
+    expect(await addRequest(asked, "", null)).toBe("existing");
+    await removeRequest(asked);
+    expect((await listRequests()).some((r) => r.email === asked)).toBe(false);
+    await removeInvite(asked);
+    await pool.query("DELETE FROM beta_requests");
+
+    const client = randomUUID();
+    const now = Date.now();
+    for (let i = 0; i < REQUEST_LIMITS.perClient; i++) expect(await withinRequestLimit(client, now + i)).toBe(true);
+    expect(await withinRequestLimit(client, now + 10)).toBe(false);
+    expect(await withinRequestLimit(randomUUID(), now + 10)).toBe(true);
+    expect(await withinRequestLimit(client, now + REQUEST_LIMITS.windowMs)).toBe(true);
   });
 
   it("inserts and reads back daily metrics with their contributions", async () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeAccountEmail, type AccountEmailAction } from "./emailTemplates";
 
-const actions: AccountEmailAction[] = ["invite", "verify", "reset"];
+const actions: AccountEmailAction[] = ["invite", "verify", "reset", "request"];
 
 describe("account emails", () => {
   it.each(actions)("%s has text and HTML versions with the link and a matching inline image", (action) => {

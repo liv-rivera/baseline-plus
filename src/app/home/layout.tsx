@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export default async function AuthenticatedHomeLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
-    redirect("/");
+    redirect("/log-in");
   }
   if (await needsWelcome(session.user.id)) redirect("/welcome");
 

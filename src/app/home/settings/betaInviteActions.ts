@@ -13,6 +13,7 @@ import {
   signUpLink,
   validateInviteEmail,
 } from "@/lib/betaInvites";
+import { findRequest, phoneNames, removeRequest } from "@/lib/betaRequests";
 
 export interface InviteState {
   ok: boolean;
@@ -30,7 +31,7 @@ async function sendInvite(email: string): Promise<boolean> {
   }
 }
 
-/** Add, email again or remove a beta invite. Only the verified owner account may use it. */
+/** Add, email again or remove a beta invite, or answer a request for access. Only the verified owner account may use it. */
 export async function manageInvite(_: InviteState, form: FormData): Promise<InviteState> {
   const session = await getRequestSession(await headers());
   if (!session?.user.emailVerified || !isOwnerEmail(session.user.email))
@@ -52,6 +53,21 @@ export async function manageInvite(_: InviteState, form: FormData): Promise<Invi
         : done(`Invited ${checked.email}, but the email didn't send. Copy their sign-up link instead.`);
     }
     const email = normalizeEmail(String(form.get("email") ?? ""));
+    if (op === "approve" || op === "dismiss") {
+      const request = await findRequest(email);
+      if (!request) return { ok: false, message: "That request has already been answered. Reload the page." };
+      if (op === "dismiss") {
+        await removeRequest(email);
+        return done(`Dismissed the request from ${email}. They aren't told.`);
+      }
+      // The phone goes in the invite's note, for when testing reaches the phone apps.
+      // The invite is saved before the request goes, so a failure in between can't lose the person.
+      await addInvite(email, request.phone ? `Asked on the homepage, ${phoneNames[request.phone]}` : "Asked on the homepage", session.user.id);
+      await removeRequest(email);
+      return (await sendInvite(email))
+        ? done(`Approved ${email} and emailed their sign-up link.`)
+        : done(`Approved ${email}, but the email didn't send. Copy their sign-up link from the list below.`);
+    }
     if (!(await inviteExists(email))) return { ok: false, message: "That invite isn't on the list any more. Reload the page." };
     if (op === "resend")
       return (await sendInvite(email))

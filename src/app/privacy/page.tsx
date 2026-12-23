@@ -51,6 +51,10 @@ const sections = [
             notification address your browser gives us for that device.
           </li>
           <li>
+            <strong>Beta access requests:</strong> if you ask for access on our homepage, your email address, the kind of
+            phone you use and anything else you choose to tell us in the form, and the date you asked.
+          </li>
+          <li>
             <strong>Communications:</strong> the content of emails you send us.
           </li>
         </ul>
@@ -112,7 +116,7 @@ const sections = [
             suggest check-in questions that fit the conditions you tell us about;</li>
           <li>create and secure your account and authenticate you when you sign in;</li>
           <li>send service emails, such as invitations, email verification and password resets;</li>
-          <li>respond to your requests and support inquiries; and</li>
+          <li>respond to your requests, including requests for beta access, and support inquiries; and</li>
           <li>comply with legal obligations and enforce our Terms of Use.</li>
         </ul>
         <p>
@@ -222,7 +226,8 @@ const sections = [
         We keep your information for as long as your account is active. We do not maintain separate backups of your
         data. Our database provider retains a restore history of up to 6 hours for recovery purposes, after which
         deleted data is permanently removed. Invitation records remain on the sending account owner&apos;s invitation
-        list until removed; you may ask us to remove yours by contacting us.
+        list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
+        or dismiss it. If we approve it, your email address and phone type become an invitation record.
       </p>
     ),
   },
@@ -279,7 +284,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 21, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 22, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );

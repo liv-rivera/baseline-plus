@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { UserDetailsPopup } from "@/components/UserDetailsPopup";
 import { dashboardPages, isDashboardPath } from "./dashboardPages";
 import { SignOutButton } from "./SignOutButton";
+import { REQUEST_ACCESS } from "@/components/site/siteLinks";
 import styles from "./AppShell.module.css";
 
 const navItems = [
@@ -93,7 +94,7 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
           {demo ? (
             <>
               <p className={styles.demoNote}>Sample data · read-only</p>
-              <Link className={styles.demoCta} href="/">Sign in</Link>
+              <Link className={styles.demoCta} href={REQUEST_ACCESS}>Request beta access</Link>
             </>
           ) : (
             <>

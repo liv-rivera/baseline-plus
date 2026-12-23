@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Your data and privacy · Baseline+" 
 
 export default function PrivacyGuide() {
   return (
-    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 21, 2026">
+    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 22, 2026">
       <p>
         This guide explains in plain language what Baseline+ stores, how to download it and how to delete it. The formal
         versions are our <Link href="/privacy">Privacy Policy</Link>, <Link href="/terms">Terms of Use</Link> and{" "}
@@ -46,6 +46,10 @@ export default function PrivacyGuide() {
         <li>
           If you turn on the daily reminder: its time, your time zone, and the notification address of each device you
           turned it on for. The notification never mentions your health data.
+        </li>
+        <li>
+          If you ask for beta access on the homepage: your email address, the kind of phone you use, anything you wrote in the form, and the date. Only
+          the owner sees it, and it&apos;s deleted once the owner approves or dismisses it.
         </li>
         <li>
           Your invite: the email address you were invited with, when it was sent, and a short private note the owner may
