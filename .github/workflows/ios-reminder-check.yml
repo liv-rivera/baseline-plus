@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   check:
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-14] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
