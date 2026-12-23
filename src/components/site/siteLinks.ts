@@ -1,5 +1,8 @@
 export const CONTACT_EMAIL = "hello@baselineplus.app";
 
+/** The request form on the homepage. */
+export const REQUEST_ACCESS = "/#request-access";
+
 export type SiteLink = { href: string; label: string };
 
 /** Footer columns, in the order shown. */
@@ -10,7 +13,8 @@ export const footerGroups: { title: string; links: SiteLink[] }[] = [
       { href: "/how-it-works", label: "How it works" },
       { href: "/research", label: "The research" },
       { href: "/demo", label: "Sample dashboard" },
-      { href: "/", label: "Sign in" },
+      { href: REQUEST_ACCESS, label: "Request beta access" },
+      { href: "/log-in", label: "Log in" },
     ],
   },
   {

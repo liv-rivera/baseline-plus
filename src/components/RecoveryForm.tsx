@@ -126,7 +126,7 @@ export function RecoveryForm({
         </form>
       )}
       <div className={styles.links}>
-        <Link className={styles.link} href="/">
+        <Link className={styles.link} href="/log-in">
           Back to log in
         </Link>
       </div>

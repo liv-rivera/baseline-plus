@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
+import { REQUEST_ACCESS } from "./siteLinks";
 import { SitePhoto } from "./SitePhoto";
 import styles from "./PublicPage.module.css";
 
@@ -29,8 +30,11 @@ export function PublicPage({ children }: { children: ReactNode }) {
                 {label}
               </Link>
             ))}
-            <Link className={styles.signIn} href="/">
-              Sign in
+            <Link className={styles.logIn} href="/log-in">
+              Log in
+            </Link>
+            <Link className={styles.request} href={REQUEST_ACCESS}>
+              Request beta access
             </Link>
           </nav>
         </div>

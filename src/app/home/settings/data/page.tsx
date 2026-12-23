@@ -9,7 +9,7 @@ export const metadata = { title: "Data & privacy · Baseline+" };
 
 export default async function DataSettings() {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   return (
     <>
       <p className={styles.lede}>What Baseline+ keeps, how to download it, and how to delete it.</p>

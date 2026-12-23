@@ -19,7 +19,7 @@ export default async function Journal({
   searchParams: Promise<{ date?: string }>;
 }) {
   const session = await getRequestSession(await headers());
-  if (!session) redirect("/");
+  if (!session) redirect("/log-in");
   const date = (await searchParams).date ?? "";
   const selected = validDay(date);
   const { metric, activities } = selected

@@ -2,9 +2,9 @@
 
 ## Creating your account
 
-Baseline+ is invite-only during the beta. Your invite tells you which email address to sign up with, and the account has to use that exact address.
+Baseline+ is invite-only during the beta. Your invite tells you which email address to sign up with, and the account has to use that exact address. Don't have one? Choose **Request beta access** on the homepage and leave your email. If you're approved, your invite arrives by email.
 
-1. Open the sign-up link in your invite. It takes you straight to the create-account form with your address filled in. (No link? Open Baseline+ and choose **Create account**.)
+1. Open the sign-up link in your invite. It takes you straight to the create-account form with your address filled in. (No link? Open Baseline+, choose **Log in**, then **Create account**.)
 2. Enter your name and a password of at least 12 characters. Leave the email address as it is.
 3. You'll see a **Check your email** screen with the address the link went to. Open the link in that email. It signs you in.
 4. Answer a few questions about you, or choose **Skip for now**. They cover your birth year, any conditions you live with, your goals, and how active you are. Every question is optional. The last step sets up your daily check-in: when you'd like to do it, and which questions to add for the conditions you picked. Then you're on your dashboard.
@@ -15,7 +15,7 @@ If the email doesn't turn up after a few minutes, check your spam folder and mak
 
 ## Signing in
 
-Choose **Log in** and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. You can also use Google. Sign in with your password once, then link your Google account in **Settings > Account** (it has to use the same email address). After that, **Continue with Google** on the log-in page works too. The iPhone app has the same button, and it works there once you've linked Google on the website. Google can't create a new account, so you still need to sign up with your invite first.
+Choose **Log in** at the top of the homepage and enter your email and password. Your browser or password manager can fill these in and offer to save them, and the eye button in the password field shows what you've typed. If you try to log in before verifying your email, the message has a link to send a new verification email. You can also use Google. Sign in with your password once, then link your Google account in **Settings > Account** (it has to use the same email address). After that, **Continue with Google** on the log-in page works too. The iPhone app has the same button, and it works there once you've linked Google on the website. Google can't create a new account, so you still need to sign up with your invite first.
 
 Forgot your password? Choose **Forgot password?** under the password field and we'll email you a reset link. The link works for 30 minutes and only once. Resetting your password signs you out everywhere else, which is worth doing if you ever think someone else has your password. If you know your password and just want a new one, use **Change password** in **Settings > Account**.
 

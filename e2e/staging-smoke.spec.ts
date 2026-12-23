@@ -19,7 +19,7 @@ test("public pages load", async ({ page, request }) => {
 });
 
 test("the demo account logs in, saves a day and a check-in, and signs out", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/log-in");
   await page.getByLabel("Email", { exact: true }).fill(demoEmail);
   await page.getByLabel("Password", { exact: true }).fill(demoPassword);
   await page.getByRole("form", { name: "Log in form" }).getByRole("button", { name: "Log in" }).click();

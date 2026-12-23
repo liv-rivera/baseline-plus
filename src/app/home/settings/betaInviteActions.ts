@@ -13,15 +13,16 @@ import {
   signUpLink,
   validateInviteEmail,
 } from "@/lib/betaInvites";
+import { approveRequest, removeRequest, requestExists } from "@/lib/betaRequests";
 
 export interface InviteState {
   ok: boolean;
   message: string;
 }
 
-async function sendInvite(email: string): Promise<boolean> {
+async function sendInvite(email: string, kind: "invite" | "approved" = "invite"): Promise<boolean> {
   try {
-    await sendAccountEmail("invite", email, signUpLink(email));
+    await sendAccountEmail(kind, email, signUpLink(email));
     await markInviteEmailed(email);
     return true;
   } catch {
@@ -30,7 +31,7 @@ async function sendInvite(email: string): Promise<boolean> {
   }
 }
 
-/** Add, email again or remove a beta invite. Only the verified owner account may use it. */
+/** Add, email again or remove a beta invite, or answer a request for access. Only the verified owner account may use it. */
 export async function manageInvite(_: InviteState, form: FormData): Promise<InviteState> {
   const session = await getRequestSession(await headers());
   if (!session?.user.emailVerified || !isOwnerEmail(session.user.email))
@@ -52,6 +53,18 @@ export async function manageInvite(_: InviteState, form: FormData): Promise<Invi
         : done(`Invited ${checked.email}, but the email didn't send. Copy their sign-up link instead.`);
     }
     const email = normalizeEmail(String(form.get("email") ?? ""));
+    if (op === "approve" || op === "dismiss") {
+      const answered = { ok: false, message: "That request has already been answered. Reload the page." };
+      if (op === "dismiss") {
+        if (!(await requestExists(email))) return answered;
+        await removeRequest(email);
+        return done(`Dismissed the request from ${email}. They aren't told.`);
+      }
+      if (!(await approveRequest(email, session.user.id))) return answered;
+      return (await sendInvite(email, "approved"))
+        ? done(`Approved ${email} and emailed them that they're in, with their sign-up link.`)
+        : done(`Approved ${email}, but the email didn't send, so they don't know yet. Use Email link in the list below to try again.`);
+    }
     if (!(await inviteExists(email))) return { ok: false, message: "That invite isn't on the list any more. Reload the page." };
     if (op === "resend")
       return (await sendInvite(email))

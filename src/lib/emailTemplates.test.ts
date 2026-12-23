@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeAccountEmail, type AccountEmailAction } from "./emailTemplates";
 
-const actions: AccountEmailAction[] = ["invite", "verify", "reset"];
+const actions: AccountEmailAction[] = ["invite", "verify", "reset", "approved", "request"];
 
 describe("account emails", () => {
   it.each(actions)("%s has text and HTML versions with the link and a matching inline image", (action) => {
@@ -22,6 +22,7 @@ describe("account emails", () => {
 
   it("uses the subjects people already know", () => {
     expect(composeAccountEmail("invite", "a@example.test", "x").subject).toBe("You're invited to try Baseline+");
+    expect(composeAccountEmail("approved", "a@example.test", "x").subject).toBe("You're approved to try Baseline+");
     expect(composeAccountEmail("verify", "a@example.test", "x").subject).toBe("Verify your Baseline+ account");
     expect(composeAccountEmail("reset", "a@example.test", "x").subject).toBe("Reset your Baseline+ password");
   });
