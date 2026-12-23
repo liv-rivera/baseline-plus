@@ -42,7 +42,7 @@ The check-in on each journal day uses the fields set under Settings > Daily chec
 
 There are two ways to remove data. **Delete all data**, under **Settings > Data & privacy**, clears every saved day, activity, Apple Health and CSV import, and check-in, and disconnects Oura and Garmin so the next sync can't bring the days back. It keeps the account and its sign-in methods. It asks you to type DELETE first and is handy for starting over after a test import. It doesn't remove your check-in field setup.
 
-**Delete my account**, at the bottom of **Settings > Account**, requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. The owner's database is on Neon's free plan, whose restore history keeps up to 6 hours of changes, so deleted records can be recovered from it for up to 6 hours and then they're gone. The app makes no other copies of real data. **Settings > Data & privacy** explains this to users. If a restore is ever needed, follow [Restoring the database](restoring-the-database.md), which covers reapplying deletions made after the restore point.
+**Delete my account**, at the bottom of **Settings > Account**, requires the current password and typing DELETE. The active database removes the account, sign-in methods, sessions, daily records and check-ins. Deleted records can still be recovered for a while: for up to 6 hours from Neon's restore history, and for up to 14 days from the encrypted daily backups. After that they're gone. **Settings > Data & privacy** explains this to users. If a restore is ever needed, follow [Restoring the database](restoring-the-database.md), which covers reapplying deletions made after the restore point.
 
 For a disposable rehearsal, use two synthetic accounts in an isolated local PostgreSQL instance. Save an offline backup before deleting the first fixture. Restore into a separate offline instance with email delivery and public access disabled. Reapply approved deletions since the snapshot using the original account UUIDs and invalidate restored sessions and outstanding verification tokens before permitting access. Verify the deleted fixture has no rows and the retained fixture still has its original totals and check-ins. Destroy the disposable backup after verification. Treat any snapshot with an unknown deletion history as unsuitable for serving user traffic.
 
@@ -105,6 +105,17 @@ To turn it on, set these in `.env.local`, or in Vercel's Production environment 
 **Oura** works for any account, up to 10 people until Oura approves the app. Each person needs an active Oura Membership. **Garmin** uses its Personal API with a key from Garmin Connect. Garmin's terms only allow a personal key in a tool its owner runs, so only `BASELINE_OWNER_EMAIL` sees the form. Other people would need Garmin's Starter Access. Keys last up to a year, then a new one has to be pasted in. **Apple Health** has no web access at all: the iPhone app reads it on the phone and sends the days to `/api/apple-health`, which saves them under the same rules (see [docs/api.md](api.md)).
 
 A sync fills in blank totals and updates numbers it wrote itself. `synced_day_totals` remembers what it wrote, so it never changes another source's total, a day corrected by hand, or a day that was deleted. Heart readings follow the same rule per day. The code is in `src/lib/deviceSync/`. Garmin doesn't document its responses, so that reader follows other open-source clients.
+
+## Usage counts
+
+A few private counts show whether beta testers keep coming back. `usage_days` holds one row per person, UTC day and part of the app: opened the dashboard, Symptoms page or journal, saved a check-in, added data, or used the iPhone app. There are no times, amounts or anything someone entered. `error_counts` holds how often a route failed each day and the type of error, with no link to a person.
+
+- **Off by default.** Nothing is recorded until the owner turns on the switch in Settings > Beta usage (`usage_counting`).
+- **People can opt out** in Settings > Data & privacy (`usage_choices`), which deletes their counts. The owner and demo accounts are never counted.
+- **Deleting and downloading.** Delete all data and Delete my account remove a person's counts, and Download my records includes them. The daily device sync job deletes anything older than 12 months.
+- **The report** (`readUsageReport` in `src/lib/usageCounts.ts`) returns totals only.
+
+The list of features is in `src/lib/usageFeatures.ts`. Adding one changes what the Privacy Policy promises, so update the policy, the privacy guide and the Settings text with it.
 
 ## Daily reminder
 

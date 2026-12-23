@@ -55,7 +55,8 @@ const sections = [
             have an iPhone and anything else you choose to tell us in the form, and the date you asked.
           </li>
           <li>
-            <strong>Communications:</strong> the content of emails you send us.
+            <strong>Communications:</strong> the content of emails and feedback you send us. Feedback sent from
+            the app also includes the page and browser you sent it from.
           </li>
         </ul>
         <h3>Information from other sources</h3>
@@ -79,6 +80,16 @@ const sections = [
           <li>
             Session cookies, and the limited technical data (such as IP address and browser type) that our hosting
             and infrastructure providers process to deliver and secure the Service.
+          </li>
+          <li>
+            <strong>Usage counts:</strong> the days on which you opened the dashboard, the Symptoms page or the journal,
+            saved a check-in, imported data or connected a device, or used the iPhone app. We record only that you used
+            that part of the Service on that day. We do not record what you entered or saw there, such as symptoms,
+            scores, notes, conditions or health readings.
+          </li>
+          <li>
+            <strong>Error counts:</strong> how many times a page or request failed each day, where it failed and the
+            type of error. These counts are not linked to you or your account.
           </li>
         </ul>
       </>
@@ -116,12 +127,14 @@ const sections = [
             suggest check-in questions that fit the conditions you tell us about;</li>
           <li>create and secure your account and authenticate you when you sign in;</li>
           <li>send service emails, such as invitations, email verification and password resets;</li>
-          <li>respond to your requests, including requests for beta access, and support inquiries; and</li>
+          <li>respond to your requests, including requests for beta access, and support inquiries;</li>
+          <li>learn, from usage and error counts, whether people keep using the Service, which parts they use and what
+            needs fixing; and</li>
           <li>comply with legal obligations and enforce our Terms of Use.</li>
         </ul>
         <p>
-          We do not send marketing emails, display advertising, or use analytics or tracking tools in the Service. We do
-          not record your health data or check-in notes in application logs, and we do not use your data to train AI
+          We review usage counts as totals across everyone, and keep them in our own database. We do not send marketing
+          emails, display advertising, or use third-party analytics or tracking tools in the Service. We do not record your health data or check-in notes in application logs, and we do not use your data to train AI
           models.
         </p>
       </>
@@ -151,7 +164,8 @@ const sections = [
         <ul>
           <li>
             <strong>Service providers</strong> that process data on our behalf and under our instructions: Neon
-            (database hosting), Resend (email delivery), Google (optional sign-in) and our website hosting provider.
+            (database hosting), GitHub (storage of encrypted backups), Resend (email delivery), Google (optional sign-in) and
+            our website hosting provider.
             If you turn on reminders, they are delivered by your browser&apos;s notification service (Apple, Google,
             Mozilla or Microsoft). The message is encrypted and contains no health information.
           </li>
@@ -202,6 +216,10 @@ const sections = [
             account. This also disconnects Oura and Garmin.
           </li>
           <li>
+            <strong>Turn off usage counts</strong> from <strong>Settings &gt; Data &amp; privacy</strong>, which also
+            deletes the counts we have for you.
+          </li>
+          <li>
             <strong>Disconnect a device</strong> from <strong>Settings &gt; Connected devices</strong>, which deletes the
             stored access credentials. Days already saved stay until you delete them.
           </li>
@@ -223,11 +241,14 @@ const sections = [
     title: "Data retention",
     body: (
       <p>
-        We keep your information for as long as your account is active. We do not maintain separate backups of your
-        data. Our database provider retains a restore history of up to 6 hours for recovery purposes, after which
-        deleted data is permanently removed. Invitation records remain on the sending account owner&apos;s invitation
+        We keep your information for as long as your account is active. We make an encrypted backup of our
+        database once a day and delete each backup after 14 days. Our database provider also retains a restore history of
+        up to 6 hours. Data you delete is removed from the Service right away, and can remain in backups for up to 14 days
+        before it is permanently removed. We use backups only to recover from a fault or mistake. Invitation records remain on the sending account owner&apos;s invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
-        or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation.
+        or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation. Usage
+        counts and error counts are deleted after 12 months. Your usage counts are deleted sooner if you turn them off, delete
+        all your data or delete your account.
       </p>
     ),
   },
@@ -284,7 +305,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 22, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 23, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );

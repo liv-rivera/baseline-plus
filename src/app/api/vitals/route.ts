@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getRequestSession } from "@/lib/auth-session";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
+import { countUseSoon } from "@/lib/usageCounts";
 import { saveVitals, type DayVitals, type VitalsSource } from "@/lib/vitalsRepository";
 
 export const runtime = "nodejs";
@@ -76,7 +77,9 @@ export async function POST(request: Request) {
   if (typeof days === "string") return NextResponse.json({ error: days }, { status: 400 });
 
   try {
-    return NextResponse.json(await saveVitals(session.user.id, days, source as VitalsSource), { status: 201 });
+    const saved = await saveVitals(session.user.id, days, source as VitalsSource);
+    countUseSoon(session.user.id, "import");
+    return NextResponse.json(saved, { status: 201 });
   } catch {
     console.error("Unable to save heart readings.");
     return NextResponse.json({ error: "Your records are temporarily unavailable. Please try again." }, { status: 503 });

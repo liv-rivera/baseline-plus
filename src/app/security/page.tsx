@@ -21,7 +21,7 @@ export default function Security() {
           items={[
             { title: "You control your data", body: "Download all of it, delete a day, delete everything, or close your account, any time, from Settings." },
             { title: "We never sell it", body: "No selling, renting or sharing with advertisers, data brokers, employers or insurers." },
-            { title: "No ads, no trackers", body: "There’s no advertising or analytics in the app, and the only cookies keep you signed in." },
+            { title: "No ads, no outside trackers", body: "There’s no advertising and no outside analytics, and the only cookies keep you signed in. We count which parts of the app get used, never what you enter, and you can turn that off." },
             { title: "We collect only what we need", body: "Apple Health exports are read on your device, and only daily totals are saved." },
             { title: "Not used to train AI", body: "Your records and notes are never used to train AI models." },
           ]}
@@ -35,8 +35,8 @@ export default function Security() {
             { title: "Secure sign-in", body: "Passwords are stored only as secure hashes. Email verification is required, and resetting a password signs out other devices." },
             { title: "Account isolation", body: "Every page and download checks who you’re signed in as, so nobody else’s data is ever mixed with yours." },
             { title: "Minimal logging", body: "Your health numbers and notes are not written to application logs." },
-            { title: "Short restore window", body: "We keep no separate backups. Our database provider’s restore history lasts up to 6 hours, then deleted data is gone." },
-            { title: "Trusted providers", body: "Data is hosted with Neon, and account emails are sent through Resend." },
+            { title: "Encrypted backups", body: "We back up the database daily, encrypt each copy and delete it after 14 days. Data you delete is gone from backups by then too." },
+            { title: "Trusted providers", body: "Data is hosted with Neon, encrypted backups are stored with GitHub, and account emails are sent through Resend." },
           ]}
         />
       </Section>

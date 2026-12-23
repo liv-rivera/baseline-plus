@@ -3,7 +3,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
-import { composeAccountEmail, type AccountEmailAction } from "@/lib/emailTemplates";
+import { composeAccountEmail, type AccountEmailAction, type InlineImage } from "@/lib/emailTemplates";
 
 /** Named so server logs can say an email failed without printing its message or recipient. */
 export class AccountEmailError extends Error {
@@ -32,7 +32,20 @@ export function canEmailOthers(): boolean {
 }
 
 export async function sendAccountEmail(action: AccountEmailAction, email: string, url: string) {
-  const { subject, text, html, images } = composeAccountEmail(action, email, url);
+  await deliver(email, composeAccountEmail(action, email, url));
+}
+
+export interface OutgoingEmail {
+  subject: string;
+  text: string;
+  /** Left out for plain-text emails. */
+  html?: string;
+  images?: InlineImage[];
+  /** Where a reply goes, when that isn't the sending address. */
+  replyTo?: string;
+}
+
+export async function deliver(email: string, { subject, text, html, images = [], replyTo }: OutgoingEmail) {
   const transport = process.env.BASELINE_MAIL_TRANSPORT ?? "resend";
 
   if (transport === "mailpit" && process.env.NODE_ENV !== "production") {
@@ -44,6 +57,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         From: { Email: "baseline@example.test" }, To: [{ Email: email }], Subject: subject, Text: text, HTML: html,
+        ReplyTo: replyTo ? [{ Email: replyTo }] : undefined,
         Attachments: images.map((image) => ({ Content: image.base64, Filename: image.filename, ContentID: image.contentId })),
       }),
     });
@@ -60,6 +74,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
       await mailer.sendMail({
         from: { name: "Baseline+", address: credentials.user },
         to: email,
+        replyTo,
         subject,
         text,
         html,
@@ -84,6 +99,7 @@ export async function sendAccountEmail(action: AccountEmailAction, email: string
   const { error } = await new Resend(apiKey).emails.send({
     from,
     to: [email],
+    replyTo,
     subject,
     text,
     html,

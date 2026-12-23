@@ -145,6 +145,7 @@
   font-weight: 600;
 }
 
+.feedback,
 .signOut {
   display: flex;
   min-height: 40px;
@@ -161,6 +162,8 @@
   cursor: pointer;
 }
 
+.feedback:hover,
+.feedback[aria-current="page"],
 .signOut:hover {
   background: rgba(28, 33, 30, 0.06);
   color: var(--ink);
@@ -256,6 +259,7 @@
     padding: 0 14px;
   }
 
+  .feedback,
   .signOut {
     margin: 0;
     min-height: 36px;
@@ -263,5 +267,25 @@
 
   .main {
     padding-top: 20px;
+  }
+}
+
+/* Keeps the phone header to one row: the icon shows and the label stays for screen readers. */
+@media (max-width: 600px) {
+  .brand {
+    padding: 0;
+  }
+
+  .footer {
+    gap: 4px;
+  }
+
+  .feedback span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

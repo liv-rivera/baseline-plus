@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { BookOpen, LayoutDashboard, Settings, Upload } from "lucide-react";
+import { BookOpen, LayoutDashboard, MessageSquare, Settings, Upload } from "lucide-react";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UserDetailsPopup } from "@/components/UserDetailsPopup";
 import { dashboardPages, isDashboardPath } from "./dashboardPages";
@@ -17,6 +17,8 @@ const navItems = [
   { href: "/home/import", label: "Import", icon: Upload },
   { href: "/home/settings", label: "Settings", icon: Settings },
 ];
+
+const FEEDBACK = "/home/feedback";
 
 const isActive = (pathname: string, href: string) =>
   href === "/home" ? isDashboardPath(pathname) : pathname.startsWith(href);
@@ -98,6 +100,14 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
             </>
           ) : (
             <>
+              <Link
+                className={styles.feedback}
+                href={pathname === FEEDBACK ? FEEDBACK : `${FEEDBACK}?from=${encodeURIComponent(pathname)}`}
+                aria-current={pathname === FEEDBACK ? "page" : undefined}
+              >
+                <MessageSquare size={18} strokeWidth={2} aria-hidden="true" />
+                <span>Send feedback</span>
+              </Link>
               <SignOutButton />
               <UserDetailsPopup />
             </>

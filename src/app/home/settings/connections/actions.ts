@@ -6,6 +6,7 @@ import { isOwnerEmail } from "@/lib/betaInvites";
 import { isSyncProvider, PROVIDER_NAMES, SyncError } from "@/lib/deviceSync/providers";
 import { canStoreSecrets } from "@/lib/deviceSync/secrets";
 import { connectGarmin, disconnect, listConnections, syncConnection } from "@/lib/deviceSync/sync";
+import { countUseSoon } from "@/lib/usageCounts";
 import { syncProblem } from "./messages";
 
 export type ConnectionState = { ok: boolean; message: string };
@@ -30,6 +31,7 @@ export async function changeConnection(_: ConnectionState, form: FormData): Prom
         return { ok: false, message: "Paste the whole key from Garmin Connect." };
       try {
         await connectGarmin(owner, key);
+        countUseSoon(owner, "import");
       } catch (error) {
         if (!(error instanceof SyncError)) throw error;
         return {

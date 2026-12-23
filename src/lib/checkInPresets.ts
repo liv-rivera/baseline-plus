@@ -49,7 +49,7 @@ export const CHECK_IN_PRESETS: CheckInPreset[] = [
   {
     id: "pots",
     name: "POTS",
-    description: "For POTS and similar, where standing up, fluids and salt make a difference.",
+    description: "For conditions where standing up, fluids and salt make a difference.",
     fields: [
       dizziness,
       brainFog,

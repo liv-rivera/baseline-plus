@@ -5,6 +5,7 @@ import { refreshAnalysesSoon } from "@/lib/analysis/analysisResults";
 import { getRequestSession } from "@/lib/auth-session";
 import { clearCheckIn, listCheckInFields, saveCheckIn } from "@/lib/checkIns";
 import { validDay } from "@/lib/journal";
+import { countUseSoon } from "@/lib/usageCounts";
 
 export interface CheckInFormState {
   message: string;
@@ -49,6 +50,7 @@ export async function submitCheckIn(_: CheckInFormState, form: FormData): Promis
     if (!result.ok) return { ok: false, message: result.message };
     revalidatePath("/home", "layout");
     refreshAnalysesSoon(owner);
+    countUseSoon(owner, "check_in");
     return { ok: true, revision: result.revision, message: "Saved." };
   } catch {
     return { ok: false, message: "Could not save. Please try again." };

@@ -4,7 +4,7 @@ const { createTransport, sendMail } = vi.hoisted(() => {
   return { sendMail, createTransport: vi.fn(() => ({ sendMail })) };
 });
 vi.mock("nodemailer", () => ({ default: { createTransport } }));
-import { canEmailOthers, sendAccountEmail } from "./accountEmail";
+import { canEmailOthers, deliver, sendAccountEmail } from "./accountEmail";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -93,4 +93,16 @@ it("sends HTML with the illustration inline through Resend", async () => {
     text: expect.stringContaining("https://baseline.example.test/reset/abc"),
     attachments: [{ filename: "reset.png", content_id: "reset", content_type: "image/png", content: expect.any(String) }],
   });
+});
+
+it("sends a plain email whose replies go to someone else", async () => {
+  vi.stubEnv("BASELINE_MAIL_TRANSPORT", "resend");
+  vi.stubEnv("RESEND_API_KEY", "re_fixture");
+  vi.stubEnv("RESEND_FROM_EMAIL", "Baseline+ <hello@baseline.example.test>");
+  const send = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "fixture" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  vi.stubGlobal("fetch", send);
+  await deliver("owner@example.test", { subject: "Hello", text: "Hi", replyTo: "sam@example.test" });
+  const body = JSON.parse(send.mock.calls[0][1].body);
+  expect(body).toMatchObject({ to: ["owner@example.test"], reply_to: "sam@example.test", text: "Hi" });
+  expect(body).not.toHaveProperty("html");
 });

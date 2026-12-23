@@ -9,7 +9,7 @@ export default function Help() {
   return (
     <PublicPage>
       <Hero kicker="Help & FAQ" title="How can we help?">
-        <p>Answers to the questions we hear most. Can&apos;t find yours? <Link href="/contact">Contact us</Link>.</p>
+        <p>Answers to common questions. Can&apos;t find yours? <Link href="/contact">Contact us</Link>.</p>
       </Hero>
 
       <Section title="Getting started">
@@ -17,7 +17,7 @@ export default function Help() {
           items={[
             {
               q: "How do I get an account?",
-              a: <p>Baseline+ is a personal project, so new accounts are by invitation. <Link href={REQUEST_ACCESS}>Request beta access</Link> on the homepage. If you&apos;re approved, you&apos;ll get an email with a link to create your account.</p>,
+              a: <p>Baseline+ is in beta, and new accounts are by invitation. <Link href={REQUEST_ACCESS}>Request beta access</Link> on the homepage. If you&apos;re approved, you&apos;ll get an email with a link to create your account.</p>,
             },
             {
               q: "I didn’t get my verification email.",
@@ -67,7 +67,7 @@ export default function Help() {
             },
             {
               q: "Which sources are supported?",
-              a: <p>Apple Health exports and spreadsheets (CSV) today. More sources are on our roadmap.</p>,
+              a: <p>Exports from Apple Health, Garmin, Strava and Oura, and spreadsheets (CSV).</p>,
             },
           ]}
         />
@@ -78,7 +78,7 @@ export default function Help() {
           items={[
             {
               q: "Can I change what the daily check-in asks?",
-              a: <p>Yes. Go to <strong>Settings &gt; Daily check-in</strong> to manage your fields, or start from the POTS set.</p>,
+              a: <p>Yes. Go to <strong>Settings &gt; Daily check-in</strong> to manage your fields, or start from a pre-built set of symptoms to track. There are sets for fibromyalgia, POTS, type 1 diabetes and other conditions.</p>,
             },
             {
               q: "What does the readiness score mean?",
@@ -91,6 +91,10 @@ export default function Help() {
       <Section title="Your data and account" muted>
         <Faq
           items={[
+            {
+              q: "How do I report a problem or suggest something?",
+              a: <p>When you&apos;re logged in, choose <strong>Send feedback</strong> in the menu. On a phone, it&apos;s the speech bubble at the top.</p>,
+            },
             {
               q: "How do I download my data?",
               a: <p>Go to <strong>Settings &gt; Your data &gt; Download my records</strong> for a file with every day, activity and check-in.</p>,

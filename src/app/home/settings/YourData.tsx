@@ -1,12 +1,12 @@
 /**
  * Settings > Data & privacy (T081): what Baseline+ keeps, what the download holds, what each kind of
- * deletion removes, and how long the database host's restore history can hold deleted data.
+ * deletion removes, and how long backups can hold deleted data.
  * Keep this in step with docs/guide/your-data-and-privacy.md and src/app/privacy-guide/page.tsx.
  */
 import Link from "next/link";
 import styles from "./YourData.module.css";
 
-export const RESTORE_HISTORY = "6 hours";
+export const BACKUPS_KEPT = "14 days";
 
 export function YourData() {
   return (
@@ -49,6 +49,7 @@ export function YourData() {
               Your check-ins, and your check-in setup: the fields, what each
               score means and the units you chose.
             </li>
+            <li>Which parts of Baseline+ you used on which days, unless you turn off usage counts below.</li>
           </ul>
           <p>
             An Apple Health export file stays on your device. Baseline+ reads it
@@ -58,7 +59,7 @@ export function YourData() {
           <p>
             Download my records gives you one JSON file with every saved day,
             activity, reading and check-in, including days older than the
-            dashboard shows, and your About you answers. It also lists your check-in fields, what their
+            dashboard shows, your About you answers and your usage counts. It also lists your check-in fields, what their
             scores mean and their units, so the file makes sense on its own. It
             holds your health data, so keep it somewhere private.
           </p>
@@ -71,7 +72,7 @@ export function YourData() {
             <li>
               <strong>Delete all data:</strong> removes every saved day,
               activity, import, reading and check-in, clears your About you
-              answers, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
+              answers and usage counts, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
               and check-in setup stay.
             </li>
             <li>
@@ -81,10 +82,10 @@ export function YourData() {
           </ul>
           <h3>Backups</h3>
           <p>
-            Baseline+ doesn&apos;t make copies of your data. The database host
-            keeps a restore history of up to {RESTORE_HISTORY} so a mistake can
-            be undone. Anything you delete can stay in that history for up to{" "}
-            {RESTORE_HISTORY}, then it&apos;s gone for good. Files you&apos;ve
+            Baseline+ makes an encrypted backup once a day, in case something
+            goes wrong, and deletes each one after {BACKUPS_KEPT}. Anything you
+            delete leaves the app right away and can stay in backups for up to{" "}
+            {BACKUPS_KEPT}, then it&apos;s gone for good. Files you&apos;ve
             already downloaded are yours to delete.
           </p>
           <p>

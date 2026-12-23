@@ -1,5 +1,6 @@
 import { apiError, ok, requestedDate, requireOwner, unavailable } from "@/lib/apiSession";
 import { validDay } from "@/lib/journal";
+import { countUseSoon } from "@/lib/usageCounts";
 import { readTodaySummary } from "@/lib/todaySummary";
 
 export const runtime = "nodejs";
@@ -14,7 +15,10 @@ export async function GET(request: Request) {
   const date = requestedDate(request);
   if (!validDay(date)) return apiError(400, "Use a real calendar date in YYYY-MM-DD format.");
   try {
-    return ok(await readTodaySummary(owner, date));
+    const summary = await readTodaySummary(owner, date);
+    // Only the phone app asks for this, on its Today screen.
+    countUseSoon(owner, "iphone_app", "dashboard");
+    return ok(summary);
   } catch {
     console.error("Unable to read today's summary.");
     return unavailable();

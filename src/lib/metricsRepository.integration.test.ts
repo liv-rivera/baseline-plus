@@ -38,6 +38,7 @@ const migrationFiles = [
   "017_about_you.sql",
   "018_analysis_results.sql",
   "019_beta_requests.sql",
+  "020_usage_counts.sql",
 ];
 
 const makeMetric = (
@@ -2093,5 +2094,102 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(await listConnections(userId)).toEqual([]);
       expect(await days()).toHaveLength(1);
     });
+  });
+
+  // Last, because it clears out every account but the demo one.
+  it("counts use only once started, never for people who said no, and reports totals", async () => {
+    const usage = await import("./usageCounts");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const days = async (owner: string) =>
+      (await pool.query("SELECT day::text AS day, feature FROM usage_days WHERE user_id = $1 ORDER BY day, feature", [owner])).rows;
+    const daysAgo = async (n: number) =>
+      (await pool.query("SELECT ((now() AT TIME ZONE 'utc')::date - $1::int)::text AS day", [n])).rows[0].day as string;
+    const today = await daysAgo(0);
+    const tester = async (joinedDaysAgo: number, verified = true) => {
+      const id = randomUUID();
+      await pool.query(
+        "INSERT INTO users (id, email, display_name, email_verified, created_at) VALUES ($1, $2, 'Tester', $3, now() - make_interval(days => $4))",
+        [id, `${id}@example.com`, verified, joinedDaysAgo],
+      );
+      return id;
+    };
+    const used = (owner: string, ago: number, feature: string) =>
+      pool.query("INSERT INTO usage_days VALUES ($1, (now() AT TIME ZONE 'utc')::date - $2::int, $3)", [owner, ago, feature]);
+
+    const kept = process.env.BASELINE_OWNER_EMAIL;
+    await pool.query("DELETE FROM users WHERE email <> 'demo@baseline.example'");
+    const ownerId = await tester(100);
+    process.env.BASELINE_OWNER_EMAIL = `${ownerId}@example.com`;
+    try {
+      const back = await tester(30);
+      const gone = await tester(30);
+      const fresh = await tester(3);
+      await tester(3, false);
+
+      // Off until the owner starts it: no use and no errors are kept.
+      await usage.countUse(back, "dashboard");
+      await usage.countError("/home", "Error");
+      expect(await usage.isCounted(back)).toBe(false);
+      expect(await days(back)).toEqual([]);
+      expect(await usage.readUsageReport()).toMatchObject({ enabled: false, since: null, accounts: 4, errors: [] });
+
+      await usage.setCounting(true);
+      await usage.countUse(back, "dashboard", "check_in");
+      await usage.countUse(back, "dashboard");
+      expect(await days(back)).toEqual([{ day: today, feature: "check_in" }, { day: today, feature: "dashboard" }]);
+      const demo = (await pool.query("SELECT id FROM users WHERE email = 'demo@baseline.example'")).rows[0].id;
+      for (const skipped of [ownerId, demo]) {
+        await usage.countUse(skipped, "dashboard");
+        expect(await days(skipped)).toEqual([]);
+      }
+
+      // Pretend counting has been on for 40 days: one person came back in week 2, one never did.
+      await pool.query("UPDATE usage_counting SET since = (now() AT TIME ZONE 'utc')::date - 40");
+      await used(back, 16, "journal"); // day 14, the last of week 2
+      await used(gone, 23, "import"); // day 7 is still week 1
+      await usage.countError("/home/journal", "Error");
+      await usage.countError("/home/journal", "Error");
+      const report = await usage.readUsageReport();
+      expect(report).toMatchObject({
+        enabled: true,
+        since: await daysAgo(40),
+        accounts: 4,
+        optedOut: 0,
+        testers: 3,
+        week2: { returned: 1, of: 2 },
+        features: { dashboard: 1, check_in: 1, journal: 1, import: 1 },
+        errors: [{ place: "/home/journal", kind: "Error", times: 2 }],
+      });
+      // Days 0-6, 7-13, 14-20, 21-27, 28-34 and 35-41 ago, oldest first.
+      expect(report.weeks.map((week) => week.active)).toEqual([0, 0, 1, 1, 0, 1]);
+      expect(report.weeks.at(-1)!.from).toBe(await daysAgo(6));
+
+      // Turning it off deletes the counts and stops new ones.
+      await usage.saveUsageChoice(back, false);
+      await usage.countUse(back, "dashboard");
+      expect(await days(back)).toEqual([]);
+      expect(await usage.readUsageChoice(back)).toBe(false);
+      expect(await usage.readUsageReport()).toMatchObject({ optedOut: 1, testers: 2 });
+      // Delete all data removes counts too, and doesn't turn counting back on for someone who said no.
+      await usage.countUse(fresh, "journal");
+      await deleteAllRecords(fresh);
+      await deleteAllRecords(back);
+      expect(await days(fresh)).toEqual([]);
+      expect(await usage.readUsageChoice(fresh)).toBe(true);
+      expect(await usage.readUsageChoice(back)).toBe(false);
+
+      // Old counts go after 12 months.
+      await used(gone, 400, "journal");
+      await usage.tidyUsage();
+      expect(await days(gone)).toEqual([{ day: await daysAgo(23), feature: "import" }]);
+
+      // Deleting the account takes the rest.
+      await pool.query("DELETE FROM users WHERE id = $1", [gone]);
+      expect(await days(gone)).toEqual([]);
+    } finally {
+      await usage.setCounting(false);
+      if (kept === undefined) delete process.env.BASELINE_OWNER_EMAIL;
+      else process.env.BASELINE_OWNER_EMAIL = kept;
+    }
   });
 });
