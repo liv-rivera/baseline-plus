@@ -127,6 +127,8 @@ const sections = [
             suggest check-in questions that fit the conditions you tell us about;</li>
           <li>create and secure your account and authenticate you when you sign in;</li>
           <li>send service emails, such as invitations, email verification and password resets;</li>
+          <li>send you updates about how Baseline+ is improving, only if you ask for them. You can unsubscribe at any
+            time;</li>
           <li>respond to your requests, including requests for beta access, and support inquiries;</li>
           <li>learn, from usage and error counts, whether people keep using the Service, which parts they use and what
             needs fixing; and</li>
@@ -244,7 +246,9 @@ const sections = [
         We keep your information for as long as your account is active. We make an encrypted backup of our
         database once a day and delete each backup after 14 days. Our database provider also retains a restore history of
         up to 6 hours. Data you delete is removed from the Service right away, and can remain in backups for up to 14 days
-        before it is permanently removed. We use backups only to recover from a fault or mistake. Invitation records remain on the sending account owner&apos;s invitation
+        before it is permanently removed. We use backups only to recover from a fault or mistake. If you ask for product updates, we keep your email address on our update list with our email provider until you
+        ask us to remove it. If you unsubscribe, it stays there marked as unsubscribed, so that we don&apos;t email you again.
+        Deleting your account does not take you off this list, so unsubscribe or contact us as well. Invitation records remain on the sending account owner&apos;s invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
         or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation. Usage
         counts and error counts are deleted after 12 months. Your usage counts are deleted sooner if you turn them off, delete

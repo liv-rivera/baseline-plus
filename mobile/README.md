@@ -41,6 +41,10 @@ Then tap Connect Apple Health on Today. If Xcode says your team doesn't support 
 
 Use these scripts and not `npx expo run:ios`. They refresh the `ios/` folder first, and iOS closes an app that asks for Health without the wording in `app.json`.
 
+### For TestFlight
+
+`npm run ios:beta` opens the project in Xcode, ready to archive with Apple Health access. It needs the paid Apple Developer Program. The steps are in `docs/testflight.md` in the repo root.
+
 ### Pointing at a local server
 
 The app talks to https://baselineplus.app by default. To use `npm run dev` on your Mac instead, create `mobile/.env.local` with your Mac's network address (not `localhost`, which on a phone means the phone):
