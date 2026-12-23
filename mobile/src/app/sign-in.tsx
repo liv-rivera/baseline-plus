@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { openWebPage } from '@/components/external-link';
+import { GoogleButton } from '@/components/google-button';
 import { TextField } from '@/components/text-field';
 import { Colors, Spacing } from '@/constants/theme';
 import { OFFLINE_MESSAGE } from '@/lib/api';
@@ -29,11 +30,15 @@ function explain({ status, code = '', message = '' }: SignInError): string {
   return "That email and password don't match. Check them and try again.";
 }
 
+// Closing Google's window and coming back without a linked account look the same from here.
+const GOOGLE_UNFINISHED =
+  "Google didn't log you in. If you haven't linked it to your account yet, log in with your password, then link it on the website under Settings > Account.";
+
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<'password' | 'google' | null>(null);
   const [error, setError] = useState('');
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -44,7 +49,7 @@ export default function SignInScreen() {
       setError('Enter your email and password.');
       return;
     }
-    setPending(true);
+    setPending('password');
     setError('');
     try {
       const result = await authClient.signIn.email({ email: address, password });
@@ -53,7 +58,42 @@ export default function SignInScreen() {
     } catch {
       setError(OFFLINE_MESSAGE);
     } finally {
-      setPending(false);
+      setPending(null);
+    }
+  };
+
+  const continueWithGoogle = async () => {
+    if (pending) return;
+    setPending('google');
+    setError('');
+    try {
+      // Opens Google in the system's log-in window and waits until it closes. Without an
+      // errorCallbackURL a failed log-in would leave the person on a web page in that window.
+      const result = await authClient.signIn.social({
+        provider: 'google',
+        callbackURL: '/',
+        errorCallbackURL: '/',
+      });
+      if (result.error) {
+        const { status } = result.error;
+        setError(
+          status === 429
+            ? 'Too many attempts. Wait a minute and try again.'
+            : !status || status >= 500
+              ? OFFLINE_MESSAGE
+              : "Google log-in isn't available right now. Use your email and password."
+        );
+        return;
+      }
+      // The web preview leaves this page for Google's instead.
+      if (Platform.OS === 'web') return;
+      const session = await authClient.getSession();
+      if (session.error) setError(OFFLINE_MESSAGE);
+      else if (!session.data) setError(GOOGLE_UNFINISHED);
+    } catch {
+      setError(OFFLINE_MESSAGE);
+    } finally {
+      setPending(null);
     }
   };
 
@@ -116,7 +156,16 @@ export default function SignInScreen() {
                 {error}
               </AppText>
             ) : null}
-            <Button label={pending ? 'Logging in…' : 'Log in'} disabled={pending} onPress={submit} />
+            <Button
+              label={pending === 'password' ? 'Logging in…' : 'Log in'}
+              disabled={pending !== null}
+              onPress={submit}
+            />
+            <GoogleButton
+              label={pending === 'google' ? 'Waiting for Google…' : 'Continue with Google'}
+              disabled={pending !== null}
+              onPress={continueWithGoogle}
+            />
             <Button
               variant="secondary"
               label="Forgot password?"
