@@ -1,6 +1,6 @@
 # Baseline+ for iPhone
 
-The Baseline+ phone app, and the main way to use Baseline+ day to day. You log in with the same account as the website, see where you stand on Today, fill in the daily check-in and sync Apple Health. Trends and training come next (see `docs/mobile-app.md` in the repo root). Until then the More tab links to the website for the rest.
+The Baseline+ phone app, and the main way to use Baseline+ day to day. You log in with the same account as the website, see where you stand on Today, fill in the daily check-in, look back at your symptoms and sync Apple Health. The Steps, Move, Rest and Breathwork cards on Today open their history. What comes next is in `docs/mobile-app.md` in the repo root. The More tab links to the website for the rest.
 
 It's built with Expo (SDK 58, React Native, TypeScript) and Expo Router. Screens live in `src/app/`, the parts behind each one in `src/features/`, shared pieces in `src/components/`, and the colours come from `src/constants/theme.ts`, which copies the web app's design tokens.
 
@@ -60,7 +60,7 @@ The native splash screen before it is the same plain green. Its image, `splash-b
 ```bash
 npm run lint
 npm run typecheck
-npm test             # date, headline, check-in saving and Apple Health rules
+npm test             # dates, headline, check-in saving, charts and Apple Health rules
 npm run doctor       # Expo's dependency and config check
 ```
 

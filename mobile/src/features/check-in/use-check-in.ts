@@ -1,9 +1,8 @@
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
 
 import { api, errorMessage } from '@/lib/api';
 import type { CheckInDay, CheckInSettings } from '@/lib/types';
+import { useLoadOnShow } from '@/lib/use-load-on-show';
 
 import { CheckInSaver, type CheckInApi, type SaveStatus } from './saver';
 
@@ -72,17 +71,7 @@ export function useCheckIn(date: string) {
     await load();
   }, [load]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void refresh();
-    }, [refresh])
-  );
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void refresh();
-    });
-    return () => subscription.remove();
-  }, [refresh]);
+  useLoadOnShow(refresh);
 
   return { loaded, error, status, load };
 }

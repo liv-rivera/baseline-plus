@@ -39,7 +39,20 @@ export default function RootLayout() {
         {ready ? (
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Protected guard={session !== null}>
-              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="(tabs)" options={{ title: 'Today' }} />
+              <Stack.Screen
+                name="details/[metric]"
+                options={{
+                  headerShown: true,
+                  title: '',
+                  // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
+                  fullScreenGestureEnabled: false,
+                  headerBackButtonDisplayMode: 'minimal',
+                  headerShadowVisible: false,
+                  headerTintColor: Colors.ink,
+                  headerStyle: { backgroundColor: Colors.bg },
+                }}
+              />
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
