@@ -59,7 +59,7 @@ export default async function Journal({
             </p>
           )}
           <CheckInForm
-            key={date + "check-in"}
+            key={date + "check-in" + JSON.stringify(fields)}
             date={date}
             owner={session.user.id}
             fields={fields}

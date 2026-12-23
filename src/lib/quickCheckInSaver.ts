@@ -14,7 +14,8 @@ const FAILED = "Not saved. Check your connection and try again.";
 export class QuickCheckInSaver {
   private pending = new Map<string, QuickAnswer>();
   private running = false;
-  private revision: string | undefined;
+  /** The revision this saver last saw. It moves with every save. */
+  revision: string | undefined;
   /** Fields that have a saved answer, including ones the quick card doesn't show. */
   private answered: Set<string>;
 
@@ -31,6 +32,19 @@ export class QuickCheckInSaver {
   save(fieldId: string, value: QuickAnswer) {
     this.pending.set(fieldId, value);
     return this.flush();
+  }
+
+  /** True while an answer is on its way or still waiting to be sent. */
+  get busy() {
+    return this.running || this.pending.size > 0;
+  }
+
+  /**
+   * Forgets answers waiting for questions that were hidden since. The server refuses them,
+   * and they would hold up every other answer.
+   */
+  dropHidden(shown: string[]) {
+    for (const id of this.pending.keys()) if (!shown.includes(id)) this.pending.delete(id);
   }
 
   /** Sends whatever is waiting. Also the "Try again" action after a failure. */
