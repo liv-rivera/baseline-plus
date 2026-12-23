@@ -1,6 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
+import { knownDirection } from "../checkInNote";
+import { listCheckInFields } from "../checkIns";
 import { getDatabasePool } from "../database";
 import { readImportedDetails } from "../importedDetails";
 import { recentCheckIns } from "../journal";
@@ -32,7 +34,9 @@ export async function readAnalysisInput(owner: string): Promise<AnalysisInput> {
 
 /** The current answer to every analysis: the saved one when nothing changed, a new one (then saved) when something did. */
 export async function readAnalyses(owner: string, records: AnalysisInput): Promise<Analyses> {
-  const input = recentDays(records);
+  const fields = await listCheckInFields(owner, { includeRetired: true });
+  const unclearFields = fields.filter((f) => f.kind === "score" && !knownDirection(f)).map((f) => f.label).sort();
+  const input = recentDays({ ...records, unclearFields });
   const asOf = newestCheckIn(input);
   const fingerprint = createHash("sha256").update(JSON.stringify(input)).digest("hex");
   try {
