@@ -40,10 +40,6 @@ It's TypeScript throughout, hosted on Vercel with a Neon database. Everything bu
 
 **Blank and zero are different.** A day with no recorded sleep isn't a day with zero sleep. Missing values stay blank from import to chart and are left out of averages. That makes many of the queries and types more awkward, but the numbers stay honest.
 
-## How I used AI
-
-I built this with Claude Code, and it wrote much of the code, which is why Claude shows up on so many commits. I decide what gets built, make the product and design calls, and merge every change through a pull request.
-
 ## Running it
 
 You'll need Node 22.12 or newer, `psql` and a PostgreSQL database. The database, auth secret and migrations are covered step by step in [Setup and development](docs/setup.md). After that:
