@@ -37,7 +37,7 @@ export default function Contact() {
                 </>
               ),
             },
-            { title: "Beta and feedback", body: <>Ideas, feature requests or joining the beta: {mailto("Feedback")}</> },
+            { title: "Feedback", body: <>Ideas, questions and feature requests: {mailto("Feedback")}</> },
             { title: "Everything else", body: mailto("Hello") },
           ]}
         />

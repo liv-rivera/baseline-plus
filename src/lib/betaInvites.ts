@@ -18,6 +18,8 @@ export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export const isEmailAddress = (email: string) => email.length <= 254 && EMAIL_SHAPE.test(email);
+
 export function ownerEmail(): string | null {
   const owner = normalizeEmail(process.env.BASELINE_OWNER_EMAIL ?? "");
   return owner || null;
@@ -38,7 +40,7 @@ export async function mayRegister(email: string): Promise<boolean> {
 export function validateInviteEmail(raw: string): { ok: true; email: string } | { ok: false; message: string } {
   const email = normalizeEmail(raw);
   if (!email) return { ok: false, message: "Enter an email address." };
-  if (email.length > 254 || !EMAIL_SHAPE.test(email))
+  if (!isEmailAddress(email))
     return { ok: false, message: "That doesn't look like an email address." };
   if (isOwnerEmail(email)) return { ok: false, message: "That's your own address. You can already sign in." };
   return { ok: true, email };

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { averageMetrics, generateSampleMetrics, isSampleFlareDay, SAMPLE_DAYS } from "./sampleData";
+import { averageMetrics, generateSampleMetrics, isSampleFlareDay, SAMPLE_DAYS, sampleVitals } from "./sampleData";
 import { sportOf } from "./dashboardStats";
 import { findPreset } from "./checkInPresets";
+import { symptomInsights } from "./symptomInsights";
+import { addDays } from "./trainingResponse";
 
 describe("sample data", () => {
   const rows = generateSampleMetrics("2026-11-27");
@@ -31,6 +33,16 @@ describe("sample data", () => {
     const flare = rows.filter((_, i) => isSampleFlareDay(i)).map((row) => row.readinessScore ?? 0);
     const other = rows.filter((_, i) => !isSampleFlareDay(i)).map((row) => row.readinessScore ?? 0);
     expect(Math.max(...flare)).toBeLessThan(Math.min(...other));
+  });
+
+  // The sample weeks move with the calendar, so check a full cycle of end dates.
+  it("always gives /demo a pattern with HRV to show", () => {
+    for (let i = 0; i < 28; i++) {
+      const metrics = generateSampleMetrics(addDays("2026-12-01", i));
+      const checkIns = metrics.flatMap(({ date, checkIn }) => (checkIn ? [{ date, checkIn }] : []));
+      const result = symptomInsights({ metrics, checkIns, vitals: sampleVitals(metrics) });
+      expect(result.status === "ready" && result.insights.map((found) => `${found.factor} ${found.field}`)).toContain("hrv Energy");
+    }
   });
 
   it("averages whole-history values like the metrics API", () => {

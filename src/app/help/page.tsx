@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonStyles, CallToAction, Faq, Hero, PublicPage, Section } from "@/components/site/PublicPage";
-import { CONTACT_EMAIL } from "@/components/site/siteLinks";
+import { CONTACT_EMAIL, REQUEST_ACCESS } from "@/components/site/siteLinks";
 
 export const metadata: Metadata = { title: "Help & FAQ · Baseline+" };
 
@@ -17,14 +17,14 @@ export default function Help() {
           items={[
             {
               q: "How do I get an account?",
-              a: <p>Baseline+ is invite-only during the beta. Use the link in your invitation email to create an account with that address.</p>,
+              a: <p>Baseline+ is a personal project, so new accounts are by invitation. <Link href={REQUEST_ACCESS}>Request beta access</Link> on the homepage. If you&apos;re approved, you&apos;ll get an email with a link to create your account.</p>,
             },
             {
               q: "I didn’t get my verification email.",
               a: (
                 <p>
                   Check your spam folder, then use <strong>Resend verification email</strong> on the{" "}
-                  <Link href="/">sign-in page</Link>. Verification links expire after an hour.
+                  <Link href="/log-in">log-in page</Link>. Verification links expire after an hour.
                 </p>
               ),
             },
@@ -32,7 +32,7 @@ export default function Help() {
               q: "I forgot my password.",
               a: (
                 <p>
-                  Choose <strong>Forgot password?</strong> on the <Link href="/">sign-in page</Link>. Reset links expire
+                  Choose <strong>Forgot password?</strong> on the <Link href="/log-in">log-in page</Link>. Reset links expire
                   after 30 minutes, and resetting signs you out on other devices.
                 </p>
               ),

@@ -1,8 +1,9 @@
 import { it, expect, vi, beforeEach, afterEach } from "vitest";
-const { session, db, send } = vi.hoisted(() => ({
+const { session, db, send, requests } = vi.hoisted(() => ({
   session: vi.fn(),
   db: { add: vi.fn(), exists: vi.fn(), remove: vi.fn(), emailed: vi.fn() },
   send: vi.fn(),
+  requests: { approve: vi.fn(), exists: vi.fn(), remove: vi.fn() },
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -15,6 +16,11 @@ vi.mock("@/lib/betaInvites", async (importOriginal) => ({
   inviteExists: db.exists,
   removeInvite: db.remove,
   markInviteEmailed: db.emailed,
+}));
+vi.mock("@/lib/betaRequests", () => ({
+  approveRequest: requests.approve,
+  requestExists: requests.exists,
+  removeRequest: requests.remove,
 }));
 import { manageInvite } from "./betaInviteActions";
 
@@ -34,6 +40,9 @@ beforeEach(() => {
   db.add.mockResolvedValue(true);
   db.exists.mockResolvedValue(true);
   db.remove.mockResolvedValue(true);
+  requests.approve.mockReset().mockResolvedValue(true);
+  requests.exists.mockReset().mockResolvedValue(true);
+  requests.remove.mockReset().mockResolvedValue(undefined);
   send.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -90,4 +99,35 @@ it("removes and re-sends only invites that exist", async () => {
   db.exists.mockResolvedValueOnce(false);
   expect((await manageInvite(initial, form({ op: "resend", email: "gone@example.test" }))).ok).toBe(false);
   expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("approves a request by inviting the person and emailing their link", async () => {
+  const result = await manageInvite(initial, form({ op: "approve", email: "sam@example.test" }));
+  expect(requests.approve).toHaveBeenCalledWith("sam@example.test", "owner-1");
+  expect(send).toHaveBeenCalledWith("approved", "sam@example.test", expect.stringContaining("/?join=sam%40example.test"));
+  expect(result.ok).toBe(true);
+});
+
+it("dismisses a request without inviting or emailing anyone", async () => {
+  expect((await manageInvite(initial, form({ op: "dismiss", email: "sam@example.test" }))).ok).toBe(true);
+  expect(requests.remove).toHaveBeenCalledWith("sam@example.test");
+  expect(db.add).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("won't approve an address nobody asked for, or let anyone but the owner answer", async () => {
+  requests.approve.mockResolvedValueOnce(false);
+  expect((await manageInvite(initial, form({ op: "approve", email: "sam@example.test" }))).ok).toBe(false);
+  session.mockResolvedValueOnce({ user: { id: "u2", email: "beta@example.test", emailVerified: true } });
+  expect((await manageInvite(initial, form({ op: "approve", email: "sam@example.test" }))).ok).toBe(false);
+  expect(requests.approve).toHaveBeenCalledTimes(1);
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("says so when the approval email doesn't send, and keeps the approval", async () => {
+  send.mockRejectedValueOnce(new Error("nope"));
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  const result = await manageInvite(initial, form({ op: "approve", email: "sam@example.test" }));
+  expect(result).toMatchObject({ ok: true, message: expect.stringContaining("didn't send") });
+  expect(db.emailed).not.toHaveBeenCalled();
 });

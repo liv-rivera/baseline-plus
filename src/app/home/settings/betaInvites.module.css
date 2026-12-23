@@ -38,6 +38,12 @@
   font-weight: 600;
 }
 
+.message {
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
 .meta {
   color: var(--muted);
   font-size: 13px;

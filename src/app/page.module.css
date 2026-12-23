@@ -8,109 +8,22 @@
   font-family: var(--font-text);
 }
 
-.main {
-  width: min(100%, 1040px);
+.logIn {
+  display: grid;
+  width: min(100%, 440px);
+  gap: 24px;
+  justify-items: center;
   margin: 0 auto;
-  padding: 56px 40px 40px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
-  align-items: center;
-  gap: clamp(40px, 8vw, 100px);
+  padding: 48px 20px 40px;
 }
 
-.intro {
-  max-width: 520px;
-  padding-bottom: 18px;
-}
-
-
-.kicker {
-  margin: 0 0 14px;
-  color: var(--highlight);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.intro h1 {
-  color: var(--ink);
-  font-size: 72px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.description {
-  max-width: 360px;
-  margin: 18px 0 0;
-  color: var(--muted);
-  font-size: 20px;
-  line-height: 1.5;
-}
-
-.photoFrame {
-  position: relative;
-  margin: 32px 0 0;
-}
-
-.photo {
-  display: block;
+.logIn > section {
   width: 100%;
-  aspect-ratio: 5 / 4;
-  border-radius: 24px;
-  background: var(--surface-muted);
 }
 
-.sampleCard {
-  position: absolute;
-  bottom: -22px;
-  left: -18px;
-  display: grid;
-  gap: 4px;
-  min-width: 196px;
-  padding: 14px 18px 16px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-pop);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.sampleCard strong {
-  color: var(--good);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.sampleLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.sampleRow {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-}
-
-.sampleRow b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.sampleRow span {
-  font-size: 12px;
-}
-
-.caption {
-  max-width: 320px;
-  margin: 40px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+.logIn h1 {
+  color: var(--brand);
+  font-size: 44px;
 }
 
 .page .footer {
@@ -125,58 +38,6 @@
     padding-right: 20px;
     padding-left: 20px;
   }
-}
-
-@media (max-width: 600px) {
-  .main {
-    width: min(100%, 500px);
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding: 34px 20px 24px;
-  }
-
-  .intro {
-    padding: 0 2px;
-  }
-
-  .intro h1 {
-    font-size: 48px;
-  }
-
-  .description {
-    font-size: 16px;
-  }
-
-  .photoFrame {
-    margin-top: 24px;
-  }
-
-  .sampleCard {
-    left: 12px;
-    bottom: -18px;
-  }
-
-  .caption {
-    max-width: 360px;
-    font-size: 13px;
-  }
-}
-
-@media (min-width: 601px) and (max-height: 720px) {
-  .main {
-    padding-top: 30px;
-    padding-bottom: 24px;
-  }
-
-  .photo {
-    aspect-ratio: 16 / 10;
-  }
-}
-
-.demoLink {
-  margin-top: 16px;
-  text-align: center;
-  font-size: 14px;
 }
 
 .recoverPage {

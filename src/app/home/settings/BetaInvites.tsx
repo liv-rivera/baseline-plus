@@ -12,6 +12,15 @@ export interface InviteRow {
   link: string;
 }
 
+export interface RequestRow {
+  email: string;
+  message: string | null;
+  hasIphone: boolean;
+  createdAt: string;
+  invited: boolean;
+  joined: boolean;
+}
+
 const initial: InviteState = { ok: false, message: "" };
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -21,7 +30,7 @@ function status(invite: InviteRow) {
   return `Added ${day(invite.createdAt)}, not emailed`;
 }
 
-export function BetaInvites({ invites, canEmail }: { invites: InviteRow[]; canEmail: boolean }) {
+export function BetaInvites({ requests, iphones, invites, canEmail }: { requests: RequestRow[]; iphones: { people: number; goal: number }; invites: InviteRow[]; canEmail: boolean }) {
   const [state, act, pending] = useActionState(manageInvite, initial);
   const [copied, setCopied] = useState("");
 
@@ -36,6 +45,59 @@ export function BetaInvites({ invites, canEmail }: { invites: InviteRow[]; canEm
   }
 
   return (
+    <>
+    <section id="access-requests" className={styles.section}>
+      <h2>Requests for access</h2>
+      <p>
+        <strong>{iphones.people} of {iphones.goal}</strong> people with iPhones have asked to test the app, counting everyone waiting or approved.
+        {iphones.people >= iphones.goal && " That's enough to start TestFlight."}
+      </p>
+      {requests.length === 0 ? (
+        <p className={styles.empty}>Nobody is waiting. Requests from the homepage form show up here.</p>
+      ) : (
+        <>
+          <p>
+            {canEmail
+              ? "Approving emails them that they're in, with a link to create their account."
+              : "Approving adds the address to your invites. Copy their sign-up link from there and send it yourself."}{" "}
+            Dismissing deletes the request, and they aren&apos;t told.
+          </p>
+          <ul className={styles.list} aria-label="People asking for access">
+            {requests.map((request) => (
+              <li key={request.email}>
+                <div className={styles.who}>
+                  <span className={styles.email}>{request.email}</span>
+                  {request.message && <span className={styles.message}>{request.message}</span>}
+                  <span className={styles.meta}>
+                    Asked {day(request.createdAt)}
+                    {request.hasIphone && ", has an iPhone"}
+                    {request.joined ? ", already has an account" : request.invited ? ", already invited" : ""}
+                  </span>
+                </div>
+                <div className={styles.row}>
+                  {!request.joined && (
+                    <form action={act}>
+                      <input type="hidden" name="op" value="approve" />
+                      <input type="hidden" name="email" value={request.email} />
+                      <button disabled={pending} aria-label={`Approve ${request.email}`}>Approve</button>
+                    </form>
+                  )}
+                  <form action={act}>
+                    <input type="hidden" name="op" value="dismiss" />
+                    <input type="hidden" name="email" value={request.email} />
+                    <button className={styles.quiet} disabled={pending} aria-label={`Dismiss ${request.email}`}>Dismiss</button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p role="status" className={state.ok ? styles.ok : styles.problem}>
+        {state.message}
+      </p>
+    </section>
+
     <section id="beta-invites" className={styles.section}>
       <h2>Beta invites</h2>
       <p>
@@ -64,10 +126,6 @@ export function BetaInvites({ invites, canEmail }: { invites: InviteRow[]; canEm
       {!canEmail && (
         <p>Invite emails are off until outside email is set up. Copy each person&apos;s sign-up link and send it yourself.</p>
       )}
-
-      <p role="status" className={state.ok ? styles.ok : styles.problem}>
-        {state.message}
-      </p>
 
       {invites.length === 0 ? (
         <p className={styles.empty}>No invites yet.</p>
@@ -110,5 +168,6 @@ export function BetaInvites({ invites, canEmail }: { invites: InviteRow[]; canEm
         </ul>
       )}
     </section>
+    </>
   );
 }

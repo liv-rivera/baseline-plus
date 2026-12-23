@@ -1,0 +1,56 @@
+.card {
+  padding: 30px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.card h3 {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.card div p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.note textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 400;
+  resize: vertical;
+}
+
+/* Off screen rather than display: none, which some bots skip. */
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.card .privacy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.iphone {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.iphone input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
