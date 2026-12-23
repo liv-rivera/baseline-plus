@@ -21,7 +21,7 @@ export default function Security() {
           items={[
             { title: "You control your data", body: "Download all of it, delete a day, delete everything, or close your account, any time, from Settings." },
             { title: "We never sell it", body: "No selling, renting or sharing with advertisers, data brokers, employers or insurers." },
-            { title: "No ads, no trackers", body: "There’s no advertising or analytics in the app, and the only cookies keep you signed in." },
+            { title: "No ads, no outside trackers", body: "There’s no advertising and no outside analytics, and the only cookies keep you signed in. We count which parts of the app get used, never what you enter, and you can turn that off." },
             { title: "We collect only what we need", body: "Apple Health exports are read on your device, and only daily totals are saved." },
             { title: "Not used to train AI", body: "Your records and notes are never used to train AI models." },
           ]}

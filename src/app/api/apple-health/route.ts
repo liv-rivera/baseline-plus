@@ -4,6 +4,7 @@ import { connectAppleHealth, disconnectAppleHealth, saveAppleHealth } from "@/li
 import { HRV_RANGE, MAX_INTEGER, MAX_MINUTES, RESTING_HR_RANGE, type ImportedDay } from "@/lib/fileImports/types";
 import { isDay, isObject, parseList, parseWorkout, wholeNumber } from "@/lib/importedDetailsPayload";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
+import { countUseSoon } from "@/lib/usageCounts";
 import type { DayVitals } from "@/types/metrics";
 
 export const runtime = "nodejs";
@@ -52,6 +53,7 @@ export async function PUT(request: Request) {
   if (typeof owner !== "string") return owner;
   try {
     await connectAppleHealth(owner);
+    countUseSoon(owner, "import");
     return ok({ connected: true });
   } catch {
     console.error("Unable to connect Apple Health.");

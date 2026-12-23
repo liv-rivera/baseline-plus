@@ -80,6 +80,16 @@ const sections = [
             Session cookies, and the limited technical data (such as IP address and browser type) that our hosting
             and infrastructure providers process to deliver and secure the Service.
           </li>
+          <li>
+            <strong>Usage counts:</strong> the days on which you opened the dashboard, the Symptoms page or the journal,
+            saved a check-in, imported data or connected a device, or used the iPhone app. We record only that you used
+            that part of the Service on that day. We do not record what you entered or saw there, such as symptoms,
+            scores, notes, conditions or health readings.
+          </li>
+          <li>
+            <strong>Error counts:</strong> how many times a page or request failed each day, where it failed and the
+            type of error. These counts are not linked to you or your account.
+          </li>
         </ul>
       </>
     ),
@@ -116,12 +126,14 @@ const sections = [
             suggest check-in questions that fit the conditions you tell us about;</li>
           <li>create and secure your account and authenticate you when you sign in;</li>
           <li>send service emails, such as invitations, email verification and password resets;</li>
-          <li>respond to your requests, including requests for beta access, and support inquiries; and</li>
+          <li>respond to your requests, including requests for beta access, and support inquiries;</li>
+          <li>learn, from usage and error counts, whether people keep using the Service, which parts they use and what
+            needs fixing; and</li>
           <li>comply with legal obligations and enforce our Terms of Use.</li>
         </ul>
         <p>
-          We do not send marketing emails, display advertising, or use analytics or tracking tools in the Service. We do
-          not record your health data or check-in notes in application logs, and we do not use your data to train AI
+          We review usage counts as totals across everyone, and keep them in our own database. We do not send marketing
+          emails, display advertising, or use third-party analytics or tracking tools in the Service. We do not record your health data or check-in notes in application logs, and we do not use your data to train AI
           models.
         </p>
       </>
@@ -203,6 +215,10 @@ const sections = [
             account. This also disconnects Oura and Garmin.
           </li>
           <li>
+            <strong>Turn off usage counts</strong> from <strong>Settings &gt; Data &amp; privacy</strong>, which also
+            deletes the counts we have for you.
+          </li>
+          <li>
             <strong>Disconnect a device</strong> from <strong>Settings &gt; Connected devices</strong>, which deletes the
             stored access credentials. Days already saved stay until you delete them.
           </li>
@@ -229,7 +245,9 @@ const sections = [
         up to 6 hours. Data you delete is removed from the Service right away, and can remain in backups for up to 14 days
         before it is permanently removed. We use backups only to recover from a fault or mistake. Invitation records remain on the sending account owner&apos;s invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
-        or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation.
+        or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation. Usage
+        counts and error counts are deleted after 12 months. Your usage counts are deleted sooner if you turn them off, delete
+        all your data or delete your account.
       </p>
     ),
   },
