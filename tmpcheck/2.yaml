@@ -1,7 +1,27 @@
 appId: app.baselineplus.mobile
 ---
 - tapOn: {point: "83%,43%"}
-- extendedWaitUntil: {visible: "Allow", timeout: 15000}
+- extendedWaitUntil: {visible: "Allow", timeout: 8000, optional: true}
+- takeScreenshot: 2a-after-tap
+- runFlow:
+    when: {notVisible: "Allow"}
+    commands:
+      - tapOn: {point: "87%,43%", retryTapIfNoChange: true}
+      - extendedWaitUntil: {visible: "Allow", timeout: 5000, optional: true}
+      - takeScreenshot: 2b-second-tap
+- runFlow:
+    when: {notVisible: "Allow"}
+    commands:
+      - swipe: {start: "77%,43%", end: "95%,43%", duration: 600}
+      - extendedWaitUntil: {visible: "Allow", timeout: 5000, optional: true}
+      - takeScreenshot: 2c-swipe
+- runFlow:
+    when: {notVisible: "Allow"}
+    commands:
+      - tapOn: {text: "Daily reminder", index: 1}
+      - extendedWaitUntil: {visible: "Allow", timeout: 5000, optional: true}
+      - takeScreenshot: 2d-by-name
+- extendedWaitUntil: {visible: "Allow", timeout: 5000}
 - tapOn: "Allow"
 - extendedWaitUntil: {visible: "Next one today.*", timeout: 15000}
 - takeScreenshot: 3-on

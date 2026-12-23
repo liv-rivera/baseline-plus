@@ -7,7 +7,7 @@ permissions:
   actions: read
 jobs:
   check:
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-14] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     env: { EXPO_PUBLIC_API_URL: 'http://localhost:8099', MAESTRO_CLI_NO_ANALYTICS: '1' }
@@ -46,14 +46,14 @@ jobs:
           shots day3 & P=$!
           maestro test $T/4.yaml || FAIL=1
           wait $P
-          xcrun simctl spawn $U log show --last 20m --style compact --predicate 'process == "usernotificationsd" OR (process == "SpringBoard" AND eventMessage CONTAINS "baselineplus" AND eventMessage CONTAINS "otification")' 2>/dev/null | grep baselineplus | tail -400 > un.log
+          xcrun simctl spawn $U log show --style compact --info --predicate 'eventMessage CONTAINS "baselineplus" AND (process == "usernotificationsd" OR process == "SpringBoard" OR subsystem CONTAINS "UserNotifications")' > un.log 2>&1 || true
           exit ${FAIL:-0}
       - if: always()
         run: |
           sudo sntp -sS time.apple.com || true; date
           cd /tmp/shots; cp /tmp/server.log . || true
           grep -E "COMPLETED|FAILED|WARNED|Flow|UTC" log.txt | tail -60 | sed 's/^/::notice::/' || true
-          find ~/.maestro/tests -name 'step-*.png' -exec cp {} . \; || true
+          find ~/.maestro/tests \( -name '*.png' -o -path '*step-*.json' \) -exec cp {} . \; || true
           for f in *.png; do sips -Z 1100 "$f" >/dev/null || true; done
           tail -c 3000000 un.log > u && mv u un.log || true; ls -la
           rm -rf .git; git init -q -b out; git add -A
