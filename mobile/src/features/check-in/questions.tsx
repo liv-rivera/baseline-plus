@@ -270,7 +270,8 @@ function Fluid({
   const { type, flush, cancel } = useTyped<string>((typed) => {
     const value = readAmount(typed, max);
     setProblem(value === undefined);
-    if (value !== undefined) onChange(value);
+    // The unit goes along, in case it was switched on another screen since this one loaded.
+    if (value !== undefined) onChange(value === null ? null : { number: value, unit: field.unit });
   });
   const amount = readAmount(text, max);
   const selected = typeof amount === 'number' ? matchingRange(ranges, amount) : range;

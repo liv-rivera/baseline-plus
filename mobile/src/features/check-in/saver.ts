@@ -1,6 +1,6 @@
 import type { SavedCheckIn } from '../../lib/types.ts';
 
-export type Answer = number | boolean | string | { tags: string[]; note: string } | { range: number } | null;
+export type Answer = number | boolean | string | { tags: string[]; note: string } | { number: number; unit: string | null } | { range: number } | null;
 export type SaveStatus = { state: 'idle' | 'saving' | 'saved' } | { state: 'error'; message: string };
 
 /** The three calls the saver makes. A failed call throws, with `status` when the server answered. */

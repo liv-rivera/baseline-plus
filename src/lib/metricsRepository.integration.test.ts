@@ -1664,6 +1664,11 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect((await pool.query("SELECT number::text, score FROM check_in_answers WHERE field_id = $1", [id])).rows).toEqual([{ number: "40.00", score: null }]);
       expect(await symptoms()).toEqual([{ label: "Water", kind: "number", value: 40, unit: "oz" }]);
 
+      // Typed on a form that was still showing litres.
+      saved = await saveCheckIn(owner, day, { [id]: { number: "1.5", range: "", unit: "L" } }, saved.revision);
+      if (!saved.ok) throw new Error(saved.message);
+      expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "number", number: 50.72 });
+
       saved = await saveCheckIn(owner, day, { [id]: { range: 3 } }, saved.revision);
       expect(saved.ok).toBe(true);
       expect((await readCheckIn(owner, day))!.answers[id]).toEqual({ kind: "range", range: 3 });

@@ -25,7 +25,12 @@ async function readSubmittedAnswers(owner: string, form: FormData) {
       field.kind === "notes"
         ? { tags: form.getAll(`tag_${field.id}`).map(String), note: String(form.get(`note_${field.id}`) ?? "") }
         : fluidRanges(field)
-          ? { number: String(form.get(`field_${field.id}`) ?? ""), range: String(form.get(`range_${field.id}`) ?? "") }
+          ? {
+              number: String(form.get(`field_${field.id}`) ?? ""),
+              range: String(form.get(`range_${field.id}`) ?? ""),
+              // The unit the form was showing, which may have been switched since.
+              unit: form.get(`unit_${field.id}`),
+            }
           : String(form.get(`field_${field.id}`) ?? "");
   }
   return submitted;

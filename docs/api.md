@@ -45,7 +45,7 @@ What the app needs to draw the check-in form.
 | `number` | 0 to 999999.99, up to two decimals, in the field's `unit`. Fields in `L` or `oz` also take a range, below |
 | `notes` | `{ "tags": ["…"], "note": "…" }` |
 
-A number field measured in `L` or `oz` can be answered with an exact number or with one of the four `fluidRanges` for its unit, sent as `{ "range": 2 }` (1 to 4, in order). If both are sent, as `{ "number": 40, "range": 1 }`, the number is kept and the range is ignored. A saved range comes back as `{ "kind": "range", "range": 2 }`, and a saved number as `{ "kind": "number", "number": 40 }`. A range is never turned into a number.
+A number field measured in `L` or `oz` can be answered with an exact number or with one of the four `fluidRanges` for its unit, sent as `{ "range": 2 }` (1 to 4, in order). If both are sent, as `{ "number": 40, "range": 1 }`, the number is kept and the range is ignored. Send the unit that was on screen with a number, as `{ "number": 1.5, "unit": "L" }`, and it's converted if the field has been switched to the other unit since. Without `unit` the number is read in the field's current unit. A saved range comes back as `{ "kind": "range", "range": 2 }`, and a saved number as `{ "kind": "number", "number": 40 }`. A range is never turned into a number.
 
 ## GET /api/check-ins/fields
 

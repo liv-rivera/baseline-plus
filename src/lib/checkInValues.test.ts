@@ -108,3 +108,24 @@ describe("convertFluid", () => {
     expect(convertFluid(convertFluid(2.4, "L", "oz"), "oz", "L")).toBeCloseTo(2.4, 2);
   });
 });
+
+describe("a fluid amount typed before the unit was switched", () => {
+  const water = (unit: string) => ({ kind: "number" as const, label: "Water", unit });
+
+  it("is converted to the field's unit", () => {
+    expect(parseCheckInAnswer(water("oz"), { number: "1.5", range: "", unit: "L" })).toEqual({ kind: "number", number: 50.72 });
+    expect(parseCheckInAnswer(water("L"), { number: 40, unit: "oz" })).toEqual({ kind: "number", number: 1.18 });
+  });
+
+  it("is kept as typed when the unit matches, is missing or isn't a fluid unit", () => {
+    for (const unit of ["oz", undefined, null, "", "cups"])
+      expect(parseCheckInAnswer(water("oz"), { number: "40", unit })).toEqual({ kind: "number", number: 40 });
+    expect(parseCheckInAnswer(water("g"), { number: "3", unit: "L" })).toEqual({ kind: "number", number: 3 });
+  });
+
+  it("leaves ranges, empty boxes and the limit alone", () => {
+    expect(parseCheckInAnswer(water("oz"), { number: "", range: "2", unit: "L" })).toEqual({ kind: "range", range: 2 });
+    expect(parseCheckInAnswer(water("oz"), { number: "", unit: "L" })).toBeNull();
+    expect(parseCheckInAnswer(water("oz"), { number: "999999", unit: "L" })).toEqual({ kind: "number", number: 999_999.99 });
+  });
+});
