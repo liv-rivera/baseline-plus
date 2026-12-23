@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { apiError, ok, readJsonObject, requireOwner, unavailable } from "@/lib/apiSession";
+import { apiError, ok, readJsonObject, requireOwner } from "@/lib/apiSession";
 import { deletedMessage, deleteAllRecords } from "@/lib/deleteAllData";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 

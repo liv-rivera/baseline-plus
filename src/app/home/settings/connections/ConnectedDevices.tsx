@@ -35,6 +35,7 @@ export function ConnectedDevices({
         {/* A plain link, not a Next link or a form: the approval page is on Oura's site. */}
         {ouraReady ? (
           <div className={styles.actions}>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that redirects to Oura, not a page */}
             <a className="button" href="/api/connections/oura/start">{oura ? "Connect again" : "Connect Oura"}</a>
           </div>
         ) : (
