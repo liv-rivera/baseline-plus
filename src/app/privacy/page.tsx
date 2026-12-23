@@ -72,7 +72,7 @@ const sections = [
           </li>
           <li>
             <strong>Invitations:</strong> if you were invited, the email address the invitation was sent to, the date
-            it was sent, and any private note added by the account owner who sent it.
+            it was sent, and any private note we added.
           </li>
         </ul>
         <h3>Information collected automatically</h3>
@@ -248,7 +248,7 @@ const sections = [
         up to 6 hours. Data you delete is removed from the Service right away, and can remain in backups for up to 14 days
         before it is permanently removed. We use backups only to recover from a fault or mistake. If you ask for product updates, we keep your email address on our update list with our email provider until you
         ask us to remove it. If you unsubscribe, it stays there marked as unsubscribed, so that we don&apos;t email you again.
-        Deleting your account does not take you off this list, so unsubscribe or contact us as well. Invitation records remain on the sending account owner&apos;s invitation
+        Deleting your account does not take you off this list, so unsubscribe or contact us as well. Invitation records remain on our invitation
         list until removed; you may ask us to remove yours by contacting us. A request for beta access is deleted when we approve
         or dismiss it. If we approve it, your email address and whether you have an iPhone are kept with your invitation. Usage
         counts and error counts are deleted after 12 months. Your usage counts are deleted sooner if you turn them off, delete
