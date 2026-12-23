@@ -7,6 +7,7 @@ import { EVIDENCE, researchLink } from "@/lib/research/library";
 import { INSIGHT_RULES, symptomRows, type InsightInput, type InsightResult, type SymptomInsight, type SymptomRow } from "@/lib/symptomInsights";
 import { addDays } from "@/lib/trainingResponse";
 import { AfterTraining } from "./AfterTraining";
+import { Flares } from "./Flares";
 import dashboard from "./Dashboard.module.css";
 import styles from "./SymptomPanel.module.css";
 
@@ -24,6 +25,8 @@ export function SymptomPanel({ analyses, checkIns, vitals, end, days, demo = fal
         {!demo && <Link href="/home/symptoms">All symptoms and sessions</Link>}
       </div>
       <SymptomDays checkIns={checkIns} vitals={vitals} end={end} days={days} demo={demo} />
+      <h3 className={styles.subheading}>Flares</h3>
+      <Flares result={analyses.flares} checkIns={checkIns} limit={3} />
       <h3 className={styles.subheading}>After training</h3>
       <AfterTraining response={analyses.afterTraining} checkIns={checkIns} limit={3} demo={demo} />
       <h3 className={styles.subheading}>What lines up</h3>

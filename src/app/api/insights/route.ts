@@ -2,6 +2,7 @@ import { newestCheckIn } from "@/lib/analysis/analyses";
 import { readAnalyses, readAnalysisInput } from "@/lib/analysis/analysisResults";
 import { ok, requireOwner, unavailable } from "@/lib/apiSession";
 import { evidenceFor } from "@/lib/research/library";
+import { EARLY_SIGN_RULES, FLARE_RULES } from "@/lib/flares";
 import { INSIGHT_RULES } from "@/lib/symptomInsights";
 import { tracksCrashes } from "@/lib/symptomStatus";
 import { RESPONSE_RULES } from "@/lib/trainingResponse";
@@ -19,8 +20,8 @@ export async function GET(request: Request) {
       asOf,
       ...(await readAnalyses(owner, input)),
       tracksCrashes: asOf !== null && tracksCrashes(input.checkIns, asOf),
-      evidence: { afterTraining: evidenceFor("afterTraining"), linesUp: evidenceFor("linesUp") },
-      needs: { checkInDays: INSIGHT_RULES.minDays, biggerDays: RESPONSE_RULES.minPairs, sessionsPerGroup: RESPONSE_RULES.minSessions },
+      evidence: { afterTraining: evidenceFor("afterTraining"), linesUp: evidenceFor("linesUp"), flares: evidenceFor("flares") },
+      needs: { checkInDays: INSIGHT_RULES.minDays, biggerDays: RESPONSE_RULES.minPairs, sessionsPerGroup: RESPONSE_RULES.minSessions, usualDays: FLARE_RULES.minUsual, pastFlares: EARLY_SIGN_RULES.minFlares },
     });
   } catch {
     console.error("Unable to read analysis results.");

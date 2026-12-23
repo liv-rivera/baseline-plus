@@ -1824,7 +1824,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(first.afterTraining.curves.length).toBeGreaterThan(0);
       expect(first).toEqual(JSON.parse(JSON.stringify(runAnalyses(await readAnalysisInput(userId)))));
       const rows = await saved();
-      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "linesUp"]);
+      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "flares", "linesUp"]);
       expect(rows[0].result).toEqual(first.afterTraining);
 
       expect(await current()).toEqual(first);
@@ -1852,7 +1852,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       const { current, readAnalyses, readAnalysisInput } = await records();
       const before = await readAnalysisInput(userId);
       await current();
-      expect(await saved()).toHaveLength(2);
+      expect(await saved()).toHaveLength(3);
       await deleteAllRecords(userId);
       expect(await saved()).toEqual([]);
       await readAnalyses(userId, before);
