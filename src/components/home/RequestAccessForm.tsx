@@ -46,7 +46,7 @@ export function RequestAccessForm() {
           <label className={`${form.field} ${styles.note}`}>
             What do you train for? (optional)
             <textarea name="note" rows={3} maxLength={300} aria-describedby="request-note-hint" defaultValue={state.note} />
-            <small id="request-note-hint">A line or two is plenty. No need to share anything medical.</small>
+            <small id="request-note-hint">A line or two is plenty. No need to share medical details.</small>
           </label>
           <label className={styles.trap} aria-hidden="true">
             Leave this empty
