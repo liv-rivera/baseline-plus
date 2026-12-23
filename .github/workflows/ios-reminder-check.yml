@@ -26,11 +26,12 @@ jobs:
           at() { sudo date "$1"; date; }
           at "${D}1930${Y}.00"
           U=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot $U; xcrun simctl bootstatus $U -b; xcrun simctl install $U /tmp/app.app
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U /tmp/app.app
           mkdir -p /tmp/shots; cd /tmp/shots; T=$GITHUB_WORKSPACE/tmpcheck
           maestro test $T/1.yaml || FAIL=1
           xcrun simctl terminate $U app.baselineplus.mobile
-          at "${D}1959${Y}.35"
+          at "${D}1959${Y}.10"
+          (sleep 48; for i in 1 2 3 4 5 6 7 8; do xcrun simctl io $U screenshot at-8pm-$i.png; sleep 1; done) >/dev/null 2>&1 &
           maestro test $T/2.yaml || FAIL=1
           xcrun simctl io $U screenshot after2.png
           at "$(date -v+1d +%m%d)1900${Y}.00"

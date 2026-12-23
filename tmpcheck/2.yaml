@@ -6,6 +6,6 @@ appId: app.baselineplus.mobile
 - extendedWaitUntil: {visible: "Energy", timeout: 30000}
 - waitForAnimationToEnd
 - takeScreenshot: 5-tapped-opens-check-in
-- tapOn: "4.*"
+- tapOn: "4: Good"
 - extendedWaitUntil: {visible: "Saved", timeout: 15000}
 - takeScreenshot: 6-checked-in

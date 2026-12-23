@@ -3,7 +3,7 @@ appId: app.baselineplus.mobile
 - launchApp: {stopApp: false}
 - tapOn: "Check-in"
 - extendedWaitUntil: {visible: "Energy", timeout: 30000}
-- tapOn: "4.*"
+- tapOn: "4: Good"
 - extendedWaitUntil: {visible: "Saved", timeout: 15000}
 - tapOn: "More"
 - extendedWaitUntil: {visible: "Next one tomorrow.*", timeout: 15000}
