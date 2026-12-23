@@ -32,6 +32,18 @@ const backBar = {
   headerStyle: { backgroundColor: Colors.bg },
 } as const;
 
+/** The screens in settings/. Each has to be named here, so that only someone logged in can open it. */
+const SETTINGS_SCREENS = [
+  'account',
+  'password',
+  'about-you',
+  'check-in',
+  'connections',
+  'data',
+  'delete-data',
+  'plan',
+];
+
 export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
@@ -60,6 +72,9 @@ export default function RootLayout() {
               />
               <Stack.Screen name="delete-account" options={backBar} />
               <Stack.Screen name="check-in-questions" options={backBar} />
+              {SETTINGS_SCREENS.map((name) => (
+                <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
+              ))}
             </Stack.Protected>
             <Stack.Protected guard={session === null}>
               <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />

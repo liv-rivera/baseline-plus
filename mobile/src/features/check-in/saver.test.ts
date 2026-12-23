@@ -34,7 +34,7 @@ function server(start: Record<string, Answer> | null = null) {
         id,
         label: id,
         kind: 'score' as const,
-        scoreLabels: null,
+        scoreLabels: null, systemKey: null,
         unit: null,
         position,
       }));

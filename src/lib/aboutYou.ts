@@ -75,27 +75,80 @@ export function birthYearError(raw: string, currentYear = new Date().getFullYear
   return null;
 }
 
-/** Reads the form's answers. Choices that aren't on the lists are refused, not saved. */
-export function parseAboutYou(
-  form: FormData,
-  currentYear = new Date().getFullYear(),
-): { answers: AboutYou } | { error: string } {
-  const birthYear = String(form.get("birthYear") ?? "").trim();
+type Parsed = { answers: AboutYou } | { error: string };
+
+/** What was sent, before any of it is checked. */
+interface SentAboutYou {
+  birthYear: string;
+  conditions: string[];
+  otherConditions: string;
+  goals: string[];
+  activities: string[];
+  exerciseFrequency: string[];
+}
+
+/** Reads the website form's answers. */
+export function parseAboutYou(form: FormData, currentYear = new Date().getFullYear()): Parsed {
+  const text = (name: string) => String(form.get(name) ?? "");
+  const all = (name: string) => form.getAll(name).map(String);
+  return checkAboutYou(
+    {
+      birthYear: text("birthYear"),
+      conditions: all("conditions"),
+      otherConditions: text("otherConditions"),
+      goals: all("goals"),
+      activities: all("activities"),
+      exerciseFrequency: all("exerciseFrequency"),
+    },
+    currentYear,
+  );
+}
+
+/** Reads the phone app's answers. All of them have to be there, so a missing one is never taken as cleared. */
+export function parseAboutYouJson(body: Record<string, unknown>, currentYear = new Date().getFullYear()): Parsed {
+  const { birthYear, conditions, otherConditions, goals, activities, exerciseFrequency } = body;
+  const isList = (value: unknown): value is string[] =>
+    Array.isArray(value) && value.every((item) => typeof item === "string");
+  if (
+    !(birthYear === null || typeof birthYear === "number") ||
+    !(exerciseFrequency === null || typeof exerciseFrequency === "string") ||
+    typeof otherConditions !== "string" ||
+    !isList(conditions) ||
+    !isList(goals) ||
+    !isList(activities)
+  )
+    return { error: "Send every answer, with null or an empty list for the blank ones." };
+  return checkAboutYou(
+    {
+      birthYear: birthYear === null ? "" : String(birthYear),
+      conditions,
+      otherConditions,
+      goals,
+      activities,
+      exerciseFrequency: exerciseFrequency === null ? [] : [exerciseFrequency],
+    },
+    currentYear,
+  );
+}
+
+/** Choices that aren't on the lists are refused, not saved. */
+function checkAboutYou(sent: SentAboutYou, currentYear: number): Parsed {
+  const birthYear = sent.birthYear.trim();
   const problem = birthYearError(birthYear, currentYear);
   if (problem) return { error: problem };
 
-  const picked = (name: string, choices: Choice[]) => {
-    const ids = [...new Set(form.getAll(name).map(String).filter(Boolean))];
+  const picked = (values: string[], choices: Choice[]) => {
+    const ids = [...new Set(values.filter(Boolean))];
     return ids.every((id) => choices.some((choice) => choice.id === id)) ? ids : null;
   };
-  const conditions = picked("conditions", CONDITIONS);
-  const goals = picked("goals", GOALS);
-  const activities = picked("activities", ACTIVITIES);
-  const frequency = picked("exerciseFrequency", EXERCISE_FREQUENCIES);
+  const conditions = picked(sent.conditions, CONDITIONS);
+  const goals = picked(sent.goals, GOALS);
+  const activities = picked(sent.activities, ACTIVITIES);
+  const frequency = picked(sent.exerciseFrequency, EXERCISE_FREQUENCIES);
   if (!conditions || !goals || !activities || !frequency || frequency.length > 1)
     return { error: "One of the choices has changed. Reload and try again." };
 
-  const otherConditions = String(form.get("otherConditions") ?? "").trim();
+  const otherConditions = sent.otherConditions.trim();
   if (otherConditions.length > OTHER_CONDITIONS_MAX)
     return { error: `Keep other conditions under ${OTHER_CONDITIONS_MAX} characters.` };
 

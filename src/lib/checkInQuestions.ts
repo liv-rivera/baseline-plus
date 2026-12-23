@@ -4,7 +4,7 @@ import { refreshAnalysesSoon } from "./analysis/analysisResults";
 import { ok } from "./apiSession";
 import { CHECK_IN_PRESETS, missingPresetFields } from "./checkInPresets";
 import { listCheckInFields } from "./checkIns";
-import { LIMITS } from "./checkInValues";
+import { FACES, LIMITS } from "./checkInValues";
 
 /** Everything the app's "Check-in questions" screen shows. */
 export async function readCheckInQuestions(owner: string) {
@@ -21,7 +21,8 @@ export async function readCheckInQuestions(owner: string) {
       description: preset.description,
       adds: missingPresetFields(preset, labels).map((field) => field.label),
     })).filter((set) => set.adds.length > 0),
-    limits: { label: LIMITS.label, unit: LIMITS.unit },
+    faces: FACES,
+    limits: { label: LIMITS.label, scoreLabel: LIMITS.scoreLabel, unit: LIMITS.unit },
   };
 }
 

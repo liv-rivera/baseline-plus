@@ -10,7 +10,7 @@ const field = (id: string, kind: CheckInField['kind'], unit: string | null = nul
   id,
   label: id,
   kind,
-  scoreLabels: null,
+  scoreLabels: null, systemKey: null,
   unit,
   position: 0,
 });

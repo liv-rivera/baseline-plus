@@ -16,10 +16,15 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: 'GET' | 'PUT' | 'POST' | 'DELETE'; body?: unknown };
+type Options = {
+  method?: 'GET' | 'PUT' | 'POST' | 'DELETE';
+  body?: unknown;
+  /** For answers that take the server a while. */
+  timeoutMs?: number;
+};
 
 /** Calls the signed-in JSON API (docs/api.md) with the session cookie from the Keychain. */
-export async function api<T>(path: string, { method = 'GET', body }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = 'GET', body, timeoutMs = TIMEOUT_MS }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   // The web preview is a browser, which looks after its own cookies.
@@ -27,7 +32,7 @@ export async function api<T>(path: string, { method = 'GET', body }: Options = {
   if (!isWeb) headers.Cookie = await authClient.getCookie();
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     let response: Response;
     let payload: unknown;

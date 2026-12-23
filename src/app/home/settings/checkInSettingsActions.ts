@@ -16,7 +16,7 @@ import {
   updateCheckInField,
 } from "@/lib/checkIns";
 import { describePresetResult } from "@/lib/checkInPresets";
-import { CHECK_IN_FIELD_KINDS, type CheckInFieldKind } from "@/lib/checkInValues";
+import { CHECK_IN_FIELD_KINDS, CHECK_IN_TIME_SAVED, type CheckInFieldKind, FLUID_UNIT_SAVED } from "@/lib/checkInValues";
 
 export interface ManageState {
   message: string;
@@ -41,13 +41,13 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
         const time = form.get("time");
         if (time !== "morning" && time !== "evening") return { ok: false, message: "Choose morning or evening." };
         await setCheckInTime(owner, time);
-        return done(time === "morning" ? "Check-ins now describe last night and today." : "Check-ins now describe the day just finished.");
+        return done(CHECK_IN_TIME_SAVED[time]);
       }
       case "fluid-unit": {
         const unit = form.get("fluidUnit");
         if (unit !== "L" && unit !== "oz") return { ok: false, message: "Choose litres or ounces." };
         await setFluidUnit(owner, unit);
-        return done(unit === "oz" ? "Fluids are now in US fluid ounces. Saved amounts were converted." : "Fluids are now in litres. Saved amounts were converted.");
+        return done(FLUID_UNIT_SAVED[unit]);
       }
       case "labels": {
         const labels = form.getAll("scoreLabel").map(String);

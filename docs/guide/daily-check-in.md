@@ -61,7 +61,7 @@ HRV and resting heart rate come from your Apple Health, Garmin or Oura import. S
 
 Go to **Settings > Daily check-in**.
 
-In the phone app, tap **Choose questions** at the bottom of the Check-in tab, or **Check-in questions** under More. You can add your own questions or a starter set, hide ones you don't use and change the order there. The website has the rest: names, descriptions, units, and deleting a question with its answers.
+In the phone app, tap **Choose questions** at the bottom of the Check-in tab, or go to **More > Daily check-in > Check-in questions**. You can add your own questions or a starter set, rename them, hide ones you don't use and change the order there. To delete a question with its answers, hide it first. When you check in and the fluid unit are under **More > Daily check-in** too.
 
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 

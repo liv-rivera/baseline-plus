@@ -2,7 +2,7 @@
 
 The phone app is the main Baseline+ product, for iPhone only (Android is on hold). It started on 19 December 2026 as a small companion to the website. On 21 December that turned around: the app is where people use Baseline+ every day, and the website is for importing old data, looking at a big screen and managing the account.
 
-Where things stand: you can create an account, log in, see Today, fill in the check-in, look back at your readings, symptoms and daily totals, and sync Apple Health. Sync hasn't run on a real iPhone yet.
+Where things stand: you can create an account, log in, see Today, fill in the check-in, look back at your readings, symptoms and daily totals, change your settings, and sync Apple Health. Sync hasn't run on a real iPhone yet.
 
 ## Why an app
 
@@ -18,7 +18,8 @@ Done:
 - The daily check-in, with the same questions, starter sets and prompts as the website. Every answer saves as you tap, for today or any earlier day
 - Check-ins without a connection. Answers are kept on the phone and sent later (`mobile/src/features/check-in/outbox.ts`)
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
-- Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More. Renaming a question, deleting one with its answers, and the check-in time and fluid unit stay on the website (`mobile/src/features/choose-questions/`)
+- Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More > Daily check-in. Questions can be renamed there, and deleted with their answers once they're hidden (`mobile/src/features/choose-questions/`)
+- Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
 - Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
@@ -31,7 +32,7 @@ Before other people get it:
 - A daily check-in reminder, sent by the phone itself
 - Symptoms logged in the Health app, and syncing in the background
 
-Importing export files, downloading data and beta invites stay on the website.
+Importing export files, connecting Oura or Garmin, the profile photo, beta invites and usage counts stay on the website.
 
 ## How it's built
 
@@ -94,7 +95,7 @@ export const authClient = createAuthClient({
 
 Neither link opens the app directly. The app only has a `baselineplus://` address, and iOS lets any other app claim the same one, so a link like that could hand someone's session or reset key to the wrong app. Universal links fix that, but they need the paid Apple membership.
 
-**Delete account**, at the bottom of More, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes and check-ins the phone kept for that account, sent or not (`forget-account.ts`). Anything new the app stores per account needs adding there.
+**Delete account**, under More > Account, asks for the password and for DELETE to be typed. It uses the same server check as the website, then clears the notes and check-ins the phone kept for that account, sent or not (`forget-account.ts`). Anything new the app stores per account needs adding there.
 
 ### Google
 
