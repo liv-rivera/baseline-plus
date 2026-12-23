@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Your data and privacy · Baseline+" 
 
 export default function PrivacyGuide() {
   return (
-    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 22, 2026">
+    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 23, 2026">
       <p>
         This guide explains in plain language what Baseline+ stores, how to download it and how to delete it. The formal
         versions are our <Link href="/privacy">Privacy Policy</Link>, <Link href="/terms">Terms of Use</Link> and{" "}
@@ -107,9 +107,10 @@ export default function PrivacyGuide() {
 
       <h2>Backups</h2>
       <p>
-        Baseline+ doesn&apos;t make its own copies of your data. The company that hosts the database (Neon) keeps a
-        restore history of up to 6 hours, so a mistake can be undone. Anything you delete can stay in that history for up
-        to 6 hours, then it&apos;s gone for good.
+        Baseline+ makes an encrypted backup of its database once a day, so your records can be recovered if something
+        goes wrong. Backups are stored privately with GitHub, and each one is deleted after 14 days. The company that
+        hosts the database (Neon) also keeps a restore history of up to 6 hours. Anything you delete disappears from the
+        app right away, and can stay in backups for up to 14 days, then it&apos;s gone for good.
       </p>
 
       <h2>Keeping your account safe</h2>
