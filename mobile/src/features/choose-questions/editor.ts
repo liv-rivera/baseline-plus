@@ -3,8 +3,8 @@ import type { CheckInField, CheckInQuestions } from '../../lib/types.ts';
 /** What a change answers with: the new questions and a line saying what happened. */
 export type Changed = CheckInQuestions & { message: string };
 
-/** A new name, new descriptions, or both. */
-export type QuestionEdits = { label?: string; scoreLabels?: string[] };
+/** A new name, new descriptions, or a daily goal (null for none) with the unit it was typed in. */
+export type QuestionEdits = { label?: string; scoreLabels?: string[]; goal?: number | null; unit?: string };
 
 /** The calls the editor makes. A failed call throws. */
 export type QuestionsApi = {

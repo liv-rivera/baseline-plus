@@ -11,6 +11,7 @@ const field = (label: string, position: number, extra: Partial<CheckInField> = {
   kind: "score",
   scoreLabels: null,
   unit: null,
+  goal: null,
   position,
   systemKey: null,
   preset: null,
@@ -40,4 +41,17 @@ it("hides a set once every one of its fields is on the form", () => {
   );
   expect(screen.getByText("Starter sets (15)")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Add Asthma and breathing starter set" })).toBeNull();
+});
+
+it("offers a daily goal on fluids only, and never fills one in", () => {
+  const fields = [
+    field("Energy", 0),
+    field("Tablets", 1, { kind: "number", unit: "g" }),
+    field("Water", 2, { kind: "number", unit: "oz" }),
+    field("Tea", 3, { kind: "number", unit: "oz", goal: 20 }),
+  ];
+  render(<CheckInSettings owner="u1" time="evening" fluidUnit="oz" fields={fields} />);
+  expect(screen.getByLabelText("Daily goal for Water in oz")).toHaveValue(null);
+  expect(screen.getByLabelText("Daily goal for Tea in oz")).toHaveValue(20);
+  expect(screen.getAllByLabelText(/^Daily goal for/)).toHaveLength(2);
 });

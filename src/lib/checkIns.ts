@@ -20,7 +20,7 @@ import { findPreset } from "./checkInPresets";
 // The legacy energy/soreness/note columns on daily_check_ins are kept in step with the
 // Energy, Soreness and Notes fields until the old journal form is retired (T258).
 
-const FIELD_COLUMNS = `id, label, kind, score_labels AS "scoreLabels", unit, position, system_key AS "systemKey",
+const FIELD_COLUMNS = `id, label, kind, score_labels AS "scoreLabels", unit, goal::float8 AS goal, position, system_key AS "systemKey",
   preset, prompt_metrics AS "promptMetrics", retired_at IS NOT NULL AS retired`;
 
 type AnswerRow = {
@@ -264,13 +264,13 @@ export async function addCheckInField(owner: string, draft: FieldDraft): Promise
 }
 
 /**
- * Rename a field, edit its score descriptions, unit or linked metrics. The type never changes:
+ * Rename a field, edit its score descriptions, unit, goal or linked metrics. The type never changes:
  * retire the field and add a new one instead, so past answers keep their meaning.
  */
 export async function updateCheckInField(
   owner: string,
   fieldId: string,
-  changes: Partial<Pick<FieldDraft, "label" | "scoreLabels" | "unit" | "promptMetrics">>,
+  changes: Partial<Pick<FieldDraft, "label" | "scoreLabels" | "unit" | "promptMetrics">> & { goal?: number | null },
 ): Promise<FieldResult> {
   const [current] = (await listCheckInFields(owner, { includeRetired: true })).filter((f) => f.id === fieldId);
   if (!current) return { ok: false, message: "That field no longer exists." };
@@ -283,17 +283,21 @@ export async function updateCheckInField(
   };
   const problem = fieldDraftError(next);
   if (problem) return { ok: false, message: problem };
+  const unit = next.kind === "number" ? next.unit?.trim() || null : null;
+  // A goal only makes sense in the unit it was set in.
+  const goal = changes.goal !== undefined ? changes.goal : unit === current.unit ? current.goal : null;
   try {
     const result = await getDatabasePool().query<CheckInField>(
-      `UPDATE check_in_fields SET label = $3, score_labels = $4, unit = $5, prompt_metrics = $6
+      `UPDATE check_in_fields SET label = $3, score_labels = $4, unit = $5, prompt_metrics = $6, goal = $7
        WHERE user_id = $1 AND id = $2 RETURNING ${FIELD_COLUMNS}`,
       [
         owner,
         fieldId,
         next.label.trim(),
         storedLabels(next.kind, next.scoreLabels),
-        next.kind === "number" ? next.unit?.trim() || null : null,
+        unit,
         next.promptMetrics,
+        goal,
       ],
     );
     return { ok: true, field: result.rows[0] };
@@ -395,7 +399,7 @@ export async function getFluidUnit(owner: string): Promise<FluidUnit> {
 
 /**
  * Switch fluid amounts between litres and US fluid ounces. Every number field measured in the
- * other unit changes its unit, and its saved answers are converted (to two decimals), so the
+ * other unit changes its unit, and its goal and saved answers are converted (to two decimals), so the
  * history, charts and export all read in one unit. Range answers stay on the same step, which
  * covers about the same amount in either unit.
  */
@@ -411,9 +415,10 @@ export async function setFluidUnit(owner: string, unit: FluidUnit): Promise<void
       [owner, unit],
     );
     const fields = await client.query<{ id: string }>(
-      `UPDATE check_in_fields SET unit = $3
+      `UPDATE check_in_fields SET unit = $3, goal = CASE WHEN goal IS NOT NULL
+         THEN LEAST(GREATEST(round(goal * $4::numeric, 2), 0.01), 999999.99) END
        WHERE user_id = $1 AND kind = 'number' AND unit = $2 RETURNING id`,
-      [owner, from, unit],
+      [owner, from, unit, factor],
     );
     if (!fields.rows.length) return;
     await client.query(
