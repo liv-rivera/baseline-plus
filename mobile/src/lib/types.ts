@@ -255,6 +255,18 @@ export type Flares =
       earlySigns: ({ status: 'collecting' } | { status: 'tested'; reliable: boolean; now: boolean }) & { text: string };
     };
 
+/** Workouts in a flare next to similar ones on other days. Often empty. */
+export type SameEffort = {
+  groups: {
+    label: string;
+    gap: number;
+    clear: boolean;
+    text: string;
+    flares: number;
+    workouts: { date: string; name: string; minutes: number; heartRate: number; usual: number; similar: number }[];
+  }[];
+};
+
 /** GET /api/insights */
 export type Insights = {
   asOf: string | null;
@@ -262,7 +274,12 @@ export type Insights = {
   linesUp: LinesUp;
   /** Missing from an answer the phone kept from before flares were added. */
   flares?: Flares;
+  /** Missing from an answer kept from before it was added. */
+  sameEffort?: SameEffort;
   tracksCrashes: boolean;
-  evidence: Record<'afterTraining' | 'linesUp', { link: string }[]> & { flares?: { link: string }[] };
+  evidence: Record<'afterTraining' | 'linesUp', { link: string }[]> & {
+    flares?: { link: string }[];
+    sameEffort?: { link: string }[];
+  };
   needs: { checkInDays: number; biggerDays: number; sessionsPerGroup: number; usualDays?: number };
 };

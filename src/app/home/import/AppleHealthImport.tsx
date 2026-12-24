@@ -274,7 +274,7 @@ export function AppleHealthImport({ ownerId, ownerEmail, savedDates, disabled, o
           Heart readings, workouts and symptoms are the exception: they&apos;re filled in for saved days too.
         </p>
         <p>
-          Workouts bring their type, start time and length, for the training chart. Symptoms you log in the Health app bring their name and
+          Workouts bring their type, start time, length, distance and average heart rate, for the training chart and the Symptoms page. Symptoms you log in the Health app bring their name and
           severity for the day, and never replace your own check-in answers. High heart rate alerts from your Watch are counted per day.
         </p>
       </details>

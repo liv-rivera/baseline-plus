@@ -23,6 +23,12 @@ beforeEach(() => {
   mocks.workouts.mockReset().mockImplementation(async (_owner, list) => list.length);
 });
 
+it("passes on a workout's distance and heart rate", async () => {
+  const run = { ...workout, distanceMeters: 5000, averageHeartRate: 151.3 };
+  expect((await post({ workouts: [run] })).status).toBe(201);
+  expect(mocks.workouts).toHaveBeenCalledWith("owner-1", [run]);
+});
+
 it("saves symptoms and workouts for the signed-in owner", async () => {
   const response = await post(
     { symptoms: [symptom, { ...symptom, symptom: "Nausea", severity: null }], workouts: [workout] },
@@ -51,6 +57,8 @@ it.each([
   [{ symptoms: [symptom, symptom] }],
   [{ workouts: [{ ...workout, minutes: 0 }] }],
   [{ workouts: [{ ...workout, name: " " }] }],
+  [{ workouts: [{ ...workout, averageHeartRate: 400 }] }],
+  [{ workouts: [{ ...workout, distanceMeters: "5000" }] }],
   [{ workouts: [{ ...workout, startedAt: "2026-11-09T17:00:00.000Z" }] }],
   [{ symptoms: [symptom], workouts: [{ ...workout, minutes: "32" }] }],
 ])("saves nothing when any item is invalid %#", async (body) => {

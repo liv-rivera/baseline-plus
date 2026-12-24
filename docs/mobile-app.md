@@ -23,7 +23,7 @@ Done:
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
 - Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
 - Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
-- Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
+- Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts with their distance and average heart rate. The last 90 days on connect, then the past week each time the app opens
 - A daily check-in reminder, off until you turn it on under More (`mobile/src/features/reminder/`)
 
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.

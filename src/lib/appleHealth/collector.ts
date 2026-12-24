@@ -2,6 +2,7 @@
 // Runs in the browser: the export itself never leaves the person's computer.
 
 import type { ImportedSymptom, ImportedWorkout } from "@/types/metrics";
+import { WORKOUT_DISTANCE_RANGE, WORKOUT_HR_RANGE } from "@/lib/fileImports/types";
 import { appleSeverity, appleSymptom, appleWorkoutName } from "./symptoms";
 
 export type MetricKey = "steps" | "moveCalories" | "restMinutes" | "breatheMinutes";
@@ -67,6 +68,10 @@ const MAX_INTEGER = 2147483647;
 
 type Instant = { date: string; ms: number };
 type WorkoutSpan = ImportedWorkout & { start: number; end: number; device: string };
+const HEART_RATE = "HKQuantityTypeIdentifierHeartRate";
+const DISTANCE = /^HKQuantityTypeIdentifierDistance(WalkingRunning|Cycling|Swimming)$/;
+const METERS: Record<string, number> = { m: 1, km: 1000, mi: 1609.344, yd: 0.9144, ft: 0.3048 };
+
 type Interval = { start: number; end: number; endDate: string };
 
 const timestampPattern = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) ([+-])(\d{2})(\d{2})$/;
@@ -127,6 +132,12 @@ function mergeIntervals(intervals: Interval[]): Interval[] {
   return merged;
 }
 
+/** A distance in whole meters, or null when it's missing or not believable. */
+function toMeters(value: string | undefined, unit: string | undefined): number | null {
+  const meters = Math.round(Number(value) * (METERS[unit ?? ""] ?? NaN));
+  return meters >= WORKOUT_DISTANCE_RANGE[0] && meters <= WORKOUT_DISTANCE_RANGE[1] ? meters : null;
+}
+
 const minutes = (interval: Interval) => (interval.end - interval.start) / 60_000;
 
 function addTo<K>(map: Map<K, Map<string, number>>, key: K, label: string, amount: number) {
@@ -174,7 +185,7 @@ const isSpace = (char: string | undefined) => char === " " || char === "\n" || c
 
 /**
  * Reads export.xml text a piece at a time. Only the `<Record>`, `<Workout>` and
- * `<ActivitySummary>` tags Baseline uses are kept, so memory
+ * `<ActivitySummary>` tags Baseline uses are kept, plus the `<WorkoutStatistics>` inside a workout, so memory
  * stays small even for exports of several hundred megabytes.
  */
 export class AppleHealthCollector {
@@ -194,6 +205,9 @@ export class AppleHealthCollector {
   // "date|symptom" -> worst severity, or null when it was only logged as present
   private symptoms = new Map<string, number | null>();
   private workouts: WorkoutSpan[] = [];
+  // The workout whose tags are being read, and whether we're inside one leg of it.
+  private workout: WorkoutSpan | null = null;
+  private inLeg = false;
 
   private addReading(map: Map<string, Map<string, [number, number]>>, date: string, label: string, value: number) {
     let byDevice = map.get(date);
@@ -212,7 +226,7 @@ export class AppleHealthCollector {
         break;
       }
       // Keep a short tail until we can tell which tag it is.
-      if (buffer.length - open < 18) {
+      if (buffer.length - open < 20) {
         position = open;
         break;
       }
@@ -220,7 +234,12 @@ export class AppleHealthCollector {
       const isSummary = !isRecord && buffer.startsWith("<ActivitySummary", open) && isSpace(buffer[open + 16]);
       // Not <WorkoutStatistics>, <WorkoutEvent> or <WorkoutRoute>, which sit inside a workout.
       const isWorkout = !isRecord && !isSummary && buffer.startsWith("<Workout", open) && isSpace(buffer[open + 8]);
-      if (!isRecord && !isSummary && !isWorkout) {
+      const isStatistics = buffer.startsWith("<WorkoutStatistics", open) && isSpace(buffer[open + 18]);
+      // The legs of a multisport workout have statistics of their own. The workout's are outside them.
+      if (buffer.startsWith("<WorkoutActivity", open) && isSpace(buffer[open + 16])) this.inLeg = true;
+      else if (buffer.startsWith("</WorkoutActivity>", open)) this.inLeg = false;
+      else if (buffer.startsWith("</Workout>", open)) this.workout = null;
+      if (!isRecord && !isSummary && !isWorkout && !isStatistics) {
         position = open + 1;
         continue;
       }
@@ -232,6 +251,7 @@ export class AppleHealthCollector {
       const tag = buffer.slice(open, close + 1);
       if (isRecord) this.handleRecord(tag);
       else if (isWorkout) this.handleWorkout(tag);
+      else if (isStatistics) this.handleStatistics(tag);
       else this.handleSummary(tag);
       position = close + 1;
     }
@@ -297,7 +317,21 @@ export class AppleHealthCollector {
     this.recordsUsed++;
   }
 
+  private handleStatistics(tag: string) {
+    if (!this.workout || this.inLeg) return;
+    const { type = "", average, sum, unit } = parseAttributes(tag);
+    if (type === HEART_RATE && unit === "count/min") {
+      const bpm = Math.round(Number(average) * 10) / 10;
+      if (bpm >= WORKOUT_HR_RANGE[0] && bpm <= WORKOUT_HR_RANGE[1]) this.workout.averageHeartRate = bpm;
+    } else if (DISTANCE.test(type)) {
+      const meters = toMeters(sum, unit);
+      if (meters !== null) this.workout.distanceMeters = meters;
+    }
+  }
+
   private handleWorkout(tag: string) {
+    this.workout = null;
+    this.inLeg = false;
     const attributes = parseAttributes(tag);
     const start = parseTimestamp(attributes.startDate);
     const end = parseTimestamp(attributes.endDate);
@@ -307,7 +341,9 @@ export class AppleHealthCollector {
     const given = factor ? Number(attributes.duration) * factor : NaN;
     const minutes = Math.round(Number.isFinite(given) && given > 0 ? given : (end.ms - start.ms) / 60_000);
     if (minutes < 1 || minutes > MAX_MINUTES) return;
-    this.workouts.push({
+    // Exports from before iOS 16 have the distance here instead of in WorkoutStatistics.
+    const meters = toMeters(attributes.totalDistance, attributes.totalDistanceUnit);
+    const workout: WorkoutSpan = {
       date: start.date,
       startedAt: new Date(start.ms).toISOString(),
       name: appleWorkoutName(attributes.workoutActivityType),
@@ -315,7 +351,10 @@ export class AppleHealthCollector {
       start: start.ms,
       end: end.ms,
       device: deviceLabel(attributes),
-    });
+      ...(meters !== null && { distanceMeters: meters }),
+    };
+    this.workouts.push(workout);
+    if (!tag.endsWith("/>")) this.workout = workout;
     this.recordsUsed++;
   }
 
@@ -337,7 +376,14 @@ export class AppleHealthCollector {
     }
     return kept
       .sort((a, b) => a.start - b.start)
-      .map(({ date, startedAt, name, minutes }) => ({ date, startedAt, name, minutes }));
+      .map(({ date, startedAt, name, minutes, distanceMeters, averageHeartRate }) => ({
+        date,
+        startedAt,
+        name,
+        minutes,
+        ...(distanceMeters !== undefined && { distanceMeters }),
+        ...(averageHeartRate !== undefined && { averageHeartRate }),
+      }));
   }
 
   private handleSummary(tag: string) {

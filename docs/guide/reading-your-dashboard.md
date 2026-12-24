@@ -66,6 +66,8 @@ Yes/no answers such as **Meds taken** or **Compression worn** are never compared
 
 **All symptoms and sessions** opens a page with every symptom's chart, plus **Sessions and what followed**: how often your symptoms went up within two days of no training, a smaller session or a bigger one, and what happened after each of your latest sessions. "Went up" means your scores rose by three quarters of a point or more on average, or a flare started. If you did a bigger session the very next day, what came after it counts towards that one. Soreness is left out, because two or three days of it after training is normal.
 
+**Same pace, in a flare** takes the runs, rides, walks and swims you happened to do in a flare and puts each one next to your own at a similar pace and length, from days outside a flare within two months. It shows how your heart rate compared. It needs workouts from Apple Health with a distance and a heart rate, and says there's a clear difference only when it's at least 3 bpm and unlikely to be luck. Heat, hills and medication change heart rate too. If you rest in a flare this stays empty, and that's fine. Workouts imported before 24 December 2026 don't have their heart rate, so import a newer Apple Health export to fill it in.
+
 All of this looks back. It isn't a target or a safe amount, and it can't tell you what caused a flare. If you have ME/CFS or crash after activity, [NICE guidance](https://www.nice.org.uk/guidance/ng206/chapter/Recommendations) is to stay within your energy limits. The research behind these charts is weaker for some conditions than others.
 
 ## Recent

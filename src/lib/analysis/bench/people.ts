@@ -1,4 +1,4 @@
-import type { DailyMetrics, DatedCheckIn, DayVitals } from "@/types/metrics";
+import type { DailyMetrics, DatedCheckIn, DayVitals, ImportedWorkout } from "@/types/metrics";
 import type { AnalysisInput } from "../analyses";
 import { addDays } from "../../trainingResponse";
 
@@ -36,6 +36,10 @@ export type Person = {
   flareMovesReadings: boolean;
   /** Heart readings start to move this many days before symptoms do, `strength` times as far as in a flare. */
   warning: { days: number; strength: number };
+  /** Average bpm a flare adds to a run at the same pace. Runs are slower in a flare either way. */
+  flareHeartRate: number;
+  /** Answers "Flare today" in every check-in, and gets it right. */
+  marksFlares: boolean;
   /** Points a planted cause adds to the first symptom. */
   planted: { cause: "none" | "training" | "short sleep" | "low HRV"; points: number; daysLater?: number };
 };
@@ -49,6 +53,8 @@ export const TYPICAL: Person = {
   trainsOnGoodDays: true,
   flareMovesReadings: true,
   warning: { days: 0, strength: 0 },
+  flareHeartRate: 0,
+  marksFlares: false,
   planted: { cause: "none", points: 0 },
 };
 
@@ -65,6 +71,10 @@ export function makePersonWithFlares(seed: number, options: Partial<Person> = {}
   const checkIns: DatedCheckIn[] = [];
   const vitals: DayVitals[] = [];
   const minutes: number[] = [];
+  // The runs have their own random numbers, so adding them left the rest of each person as it was.
+  const run = randomFrom(seed + 1_000_003);
+  const workouts: ImportedWorkout[] = [];
+  let heartDrift = 0;
   const spread = Math.sqrt(1 - p.carryOver ** 2);
   const own = p.fields.map(() => normal());
   let shared = normal();
@@ -105,6 +115,20 @@ export function makePersonWithFlares(seed: number, options: Partial<Person> = {}
     const trains = next() < (p.trainsOnGoodDays ? clamp(0.6 - 0.35 * (feeling - 2.5), 0.05, 0.9) : 0.5);
     minutes.push(trains ? 20 + Math.floor(next() * 50) : 0);
 
+    // Heart rate follows pace, drifts over days (heat, tiredness) and falls slowly as fitness changes.
+    heartDrift = 0.7 * heartDrift + 2.5 * run.normal();
+    const speed = 9.5 + 0.7 * run.normal() - (flare ? 1 : 0) + (0.8 * i) / 365;
+    const heartRate = 150 + 7 * (speed - 9.5) + heartDrift + 3 * run.normal() - (10 * i) / 365 + (flare ? p.flareHeartRate : 0);
+    if (trains)
+      workouts.push({
+        date,
+        startedAt: `${date}T17:00:00.000Z`,
+        name: "Run",
+        minutes: minutes[i],
+        distanceMeters: Math.round((speed * 1000 * minutes[i]) / 60),
+        averageHeartRate: Math.round(heartRate),
+      });
+
     metrics.push({
       date,
       source: "apple_health",
@@ -126,9 +150,12 @@ export function makePersonWithFlares(seed: number, options: Partial<Person> = {}
       checkIn: {
         energy: score(5.6 - feeling + 0.4 * normal()),
         soreness: null,
-        symptoms: p.fields.map((label, f) => ({ label, kind: "score" as const, value: score(levels[f]) })),
+        symptoms: [
+          ...p.fields.map((label, f) => ({ label, kind: "score" as const, value: score(levels[f]) })),
+          ...(p.marksFlares ? [{ label: "Flare today", kind: "yes_no" as const, value: flare }] : []),
+        ],
       },
     });
   }
-  return { input: { metrics, checkIns, vitals }, flareDays };
+  return { input: { metrics, checkIns, vitals, workouts }, flareDays };
 }

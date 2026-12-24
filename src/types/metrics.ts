@@ -72,7 +72,15 @@ export type DayVitals = {
 export type ImportedSymptom = { date: string; symptom: string; severity: number | null };
 
 /** A workout from an export. startedAt is an ISO instant; date is the local day it started. */
-export type ImportedWorkout = { date: string; startedAt: string; name: string; minutes: number };
+export type ImportedWorkout = {
+  date: string;
+  startedAt: string;
+  name: string;
+  minutes: number;
+  /** Left out when the export or the phone didn't have them. */
+  distanceMeters?: number;
+  averageHeartRate?: number;
+};
 
 export type MetricSource = "demo" | "import" | "manual" | "apple_health" | "garmin" | "strava" | "oura";
 

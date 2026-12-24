@@ -181,19 +181,20 @@ Saves what the app read from Apple Health on the phone. All three lists are requ
 {
   "days": [{ "date": "2026-12-19", "steps": 8123, "moveCalories": 410, "restMinutes": 445, "breatheMinutes": null }],
   "vitals": [{ "date": "2026-12-19", "hrv": 48.2, "restingHeartRate": 61, "highHeartRateAlerts": 1 }],
-  "workouts": [{ "date": "2026-12-19", "startedAt": "2026-12-19T17:00:00.000Z", "name": "Run", "minutes": 42 }]
+  "workouts": [{ "date": "2026-12-19", "startedAt": "2026-12-19T17:00:00.000Z", "name": "Run", "minutes": 42, "distanceMeters": 6400, "averageHeartRate": 151.3 }]
 }
 ```
 
 - Send `null` for a total Apple Health didn't have. Leave `highHeartRateAlerts` out when there were none.
 - At most 400 days, each once. Everything is saved together or not at all.
 - Sending a day again updates the numbers an earlier sync wrote. Totals from another source, days corrected by hand and deleted days are left alone. Another source's heart readings are kept as well.
+- Leave out a workout's `distanceMeters` or `averageHeartRate` when Health doesn't have it. Sending it again without them keeps what's saved.
 - A workout with the same start and name replaces the saved one, so days also imported from an export file don't double up.
 - The answer is `{ "changedDays": 2 }`, or 409 when sync isn't on. The app then stops until the person connects again.
 
 ## GET /api/insights
 
-What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and covers the 90 days up to the newest check-in, or the last year for flares.
+What the server found in the person's own records: the same results as the dashboard's "Symptoms and training" panel. It takes no parameters and covers the 90 days up to the newest check-in, or the last year for flares and the workouts in them.
 
 ```json
 {
@@ -214,11 +215,19 @@ What the server found in the person's own records: the same results as the dashb
     "usualLength": 5,
     "earlySigns": { "status": "collecting", "flares": 1, "text": "Testing for early signs takes at least 5 past flares. …" }
   },
+  "sameEffort": {
+    "groups": [{
+      "label": "Runs", "gap": 7.8, "clear": true, "flares": 3,
+      "text": "At a similar pace, your average heart rate on a run was about 8 bpm higher in a flare than on other days.",
+      "workouts": [{ "date": "2026-12-04", "name": "Run", "minutes": 35, "heartRate": 158, "usual": 150.2, "similar": 4 }]
+    }]
+  },
   "tracksCrashes": false,
   "evidence": {
     "afterTraining": [{ "id": "delayed-symptoms", "finding": "In ME/CFS, symptoms typically get worse …", "strength": "Clinical guideline", "link": "/research#delayed-symptoms" }],
     "linesUp": [{ "id": "morning-readings", "finding": "Lower morning HRV …", "strength": "Weak evidence", "link": "/research#morning-readings" }],
-    "flares": [{ "id": "warnings-are-often-wrong", "finding": "A model reading …", "strength": "Weak evidence", "link": "/research#warnings-are-often-wrong" }]
+    "flares": [{ "id": "warnings-are-often-wrong", "finding": "A model reading …", "strength": "Weak evidence", "link": "/research#warnings-are-often-wrong" }],
+    "sameEffort": [{ "id": "heart-rate-varies", "finding": "When the same short running test …", "strength": "Moderate evidence", "link": "/research#heart-rate-varies" }]
   },
   "needs": { "checkInDays": 28, "biggerDays": 6, "sessionsPerGroup": 4, "usualDays": 10, "pastFlares": 5 }
 }
@@ -228,6 +237,7 @@ What the server found in the person's own records: the same results as the dashb
 - `curves` are average points above or below the 3 days before, for the training day and the 3 days after. `rise` is `null` when nothing stands out. `curves` and `groups` are empty until there are enough days.
 - `linesUp.status` is `collecting` until there are `needs.checkInDays` days of check-ins, and then has no `insights` list. An empty list means nothing stood out.
 - `flares.flares` is newest first. `marked` means the person marked it themselves, and otherwise it was found from their scores. `earlySigns.status` is `tested` once there are enough past flares, and then has `reliable`, `times`, `followed`, `caught` and `now`. Show `earlySigns.text` as it is: it says how often the signs were wrong. [flares.md](flares.md) has the method.
+- `sameEffort.groups` has one entry for each kind of workout with at least 5 in 2 or more flares, and is often empty. Show `text` as it is. Never ask for more workouts in a flare to fill it.
 - `evidence` is the published research each analysis rests on. `link` is a path on the website. The entries are in `src/lib/research/library.ts`.
 - Show these as what happened, never as a cause, a target or a promise about what comes next. When `tracksCrashes` is true, point to staying within energy limits, as the dashboard does.
 

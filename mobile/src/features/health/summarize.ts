@@ -17,7 +17,14 @@ export type HealthVitals = {
   restingHeartRate: number | null;
   highHeartRateAlerts?: number;
 };
-export type HealthWorkout = { date: string; startedAt: string; name: string; minutes: number };
+export type HealthWorkout = {
+  date: string;
+  startedAt: string;
+  name: string;
+  minutes: number;
+  distanceMeters?: number;
+  averageHeartRate?: number;
+};
 export type HealthBatch = { days: HealthDay[]; vitals: HealthVitals[]; workouts: HealthWorkout[] };
 
 /** `device` groups records by what made them, so two copies of one night aren't added together. */
@@ -25,7 +32,13 @@ export type Span = { start: Date; end: Date; device: string };
 export type Reading = { start: Date; value: number; device: string };
 export type DayTotal = { start: Date; value: number };
 /** `type` is Apple's name for the activity, such as "traditionalStrengthTraining". */
-export type Workout = Span & { type: string; seconds: number };
+export type Workout = Span & {
+  type: string;
+  seconds: number;
+  meters?: number;
+  /** Average for the workout, in bpm. */
+  heartRate?: number;
+};
 
 export type HealthSamples = {
   steps: DayTotal[];
@@ -48,6 +61,8 @@ const MAX_INTEGER = 2147483647;
 // Readings outside these are sensor glitches, not physiology.
 const HRV_RANGE = [1, 300] as const;
 const RESTING_HR_RANGE = [20, 250] as const;
+const WORKOUT_HR_RANGE = [30, 250] as const;
+const WORKOUT_DISTANCE_RANGE = [1, 1_000_000] as const;
 
 export function deviceLabel(source: string, productType = '', model = ''): string {
   if (/watch/i.test(`${productType} ${model}`) || /apple\s*watch/i.test(source)) return WATCH;
@@ -149,6 +164,9 @@ export function workoutName(type: string): string {
   return words ? words[0].toUpperCase() + words.slice(1) : 'Workout';
 }
 
+const within = (value: number | undefined, [min, max]: readonly [number, number]): value is number =>
+  value !== undefined && value >= min && value <= max;
+
 /** Another app often saves a copy of the Watch's session. Keeps one of each overlapping pair. */
 function distinctWorkouts(workouts: Workout[]): HealthWorkout[] {
   const rank = (workout: Workout) => (workout.device === WATCH ? 0 : 1);
@@ -167,13 +185,15 @@ function distinctWorkouts(workouts: Workout[]): HealthWorkout[] {
   }
   return kept
     .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .map(({ start, end, type, seconds }) => ({
+    .map(({ start, end, type, seconds, meters, heartRate }) => ({
       date: localDay(start),
       // The export file has whole seconds. Matching it keeps an imported workout from being saved twice.
       startedAt: new Date(Math.floor(start.getTime() / 1000) * 1000).toISOString(),
       name: workoutName(type),
       // Time spent paused is already left out of `seconds`.
       minutes: Math.round((seconds > 0 ? seconds : (end.getTime() - start.getTime()) / 1000) / 60),
+      ...(within(meters, WORKOUT_DISTANCE_RANGE) && { distanceMeters: Math.round(meters) }),
+      ...(within(heartRate, WORKOUT_HR_RANGE) && { averageHeartRate: Math.round(heartRate * 10) / 10 }),
     }))
     .filter(({ minutes }) => minutes >= 1 && minutes <= MAX_MINUTES);
 }

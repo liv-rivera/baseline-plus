@@ -128,6 +128,16 @@ export const RESEARCH = [
     sources: [{ title: "Preprint on smartwatches and migraine", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12687821/" }],
   },
   {
+    id: "heart-rate-varies",
+    topic: "flares",
+    finding: "When the same short running test was repeated, heart rate typically differed by about 1.6 percentage points of maximum.",
+    covers: "Team sport players, mostly male footballers, in a review of 30 studies",
+    strength: "moderate",
+    limits: "Those were controlled tests. Outdoors, heat and hills add to the difference. We haven’t found a study that compares one person’s heart rate at the same pace in and out of a flare.",
+    appDoes: "Compares each workout in a flare with several of your own at a similar pace, and calls a difference clear only when it’s at least 3 bpm and unlikely to be luck.",
+    sources: [{ title: "Review of heart rate in repeated running tests", url: "https://link.springer.com/article/10.1186/s40798-023-00564-w" }],
+  },
+  {
     id: "no-cause",
     topic: "what the app leaves out",
     finding: "People with steadier activity had fewer symptoms, but the study couldn't show which came first.",
@@ -256,6 +266,7 @@ export const EVIDENCE: Record<AnalysisName, [ResearchId, ...ResearchId[]]> = {
   afterTraining: ["delayed-symptoms", "session-effort", "normal-soreness", "no-cause"],
   linesUp: ["morning-readings", "carry-over", "no-cause"],
   flares: ["warnings-are-often-wrong", "readings-before-flares", "differs-by-person", "carry-over"],
+  sameEffort: ["heart-rate-varies", "session-effort", "differs-by-person", "no-cause"],
 };
 
 /** Where an entry is on the research page. */

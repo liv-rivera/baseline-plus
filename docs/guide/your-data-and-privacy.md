@@ -12,7 +12,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Activities that came with your data, such as runs or rides.
 - Daily HRV and resting heart rate, if you import them from Apple Health, Garmin or Oura.
 - If you connect Oura or Garmin, the access they gave Baseline+, encrypted. Disconnecting deletes it.
-- Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
+- Symptoms, workouts (with distance and average heart rate) and the number of high heart rate alerts per day, if your Apple Health export has them.
 - Your check-ins and your check-in setup.
 - The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training. They're worked out again when your records change, and **Delete all data** removes them.
 - If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.

@@ -15,6 +15,8 @@ export type HealthState = {
 /** Everything the sync needs from outside. `send` throws with `status` when the server answered. */
 export type HealthCalls = {
   ask: () => Promise<unknown>;
+  /** Asks for anything the app has started reading since this phone connected. True when it asked. */
+  askForAdded: () => Promise<boolean>;
   read: (from: string, to: string) => Promise<HealthBatch>;
   connect: () => Promise<unknown>;
   disconnect: () => Promise<unknown>;
@@ -129,8 +131,10 @@ export class HealthSync {
     const today = localDay(new Date(now));
     const { lastSyncedAt } = this.state;
     const earliest = firstDay(today, FIRST_SYNC_DAYS);
+    // Anything just asked for is missing from the days already sent, so they're read again.
+    const added = lastSyncedAt !== null && (await this.calls.askForAdded().catch(() => false));
     let from = earliest;
-    if (lastSyncedAt !== null) {
+    if (lastSyncedAt !== null && !added) {
       const again = addDays(localDay(new Date(lastSyncedAt)), 1 - REPEAT_DAYS);
       if (again > earliest) from = again;
     }

@@ -18,6 +18,7 @@ function setUp(saved: number | null, overrides: Partial<HealthCalls> = {}) {
   const sync = new HealthSync(
     {
       ask: async () => log.push('ask'),
+      askForAdded: async () => false,
       connect: async () => log.push('connect'),
       disconnect: async () => log.push('disconnect'),
       read: async (from, to) => {
@@ -63,6 +64,17 @@ test('connecting asks first, then brings in 90 days', async () => {
     foundNothing: false,
     error: null,
   });
+});
+
+test('reads all 90 days again after asking for something new', async () => {
+  const saved = new Date('2026-12-18T09:00:00').getTime();
+  const { sync, reads } = setUp(saved, { askForAdded: async () => true });
+  await sync.start();
+  assert.deepEqual(reads, ['2026-09-22 2026-12-20']);
+  // If the question itself fails, the usual sync still runs.
+  const failed = setUp(saved, { askForAdded: failing(new Error('no')) });
+  await failed.sync.start();
+  assert.deepEqual(failed.reads, ['2026-12-12 2026-12-20']);
 });
 
 test('opening the app syncs the past week again, at most every 15 minutes', async () => {
