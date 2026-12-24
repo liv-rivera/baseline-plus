@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { SavedCheckIn } from '../../lib/types.ts';
-import type { Answer } from './answers.ts';
+import type { Answer, Sent } from './answers.ts';
 import { CheckInSaver, type SaveStatus } from './saver.ts';
 
 /** A pretend server that keeps one day and refuses stale revisions, like the real one. */
-function server(start: Record<string, Answer> | null = null) {
+function server(start: Record<string, Sent> | null = null) {
   let answers = start;
   let version = start ? 1 : 0;
   const log: string[] = [];
@@ -34,7 +34,8 @@ function server(start: Record<string, Answer> | null = null) {
         id,
         label: id,
         kind: 'score' as const,
-        scoreLabels: null, systemKey: null,
+        scoreLabels: null,
+        systemKey: null,
         unit: null,
         position,
       }));
@@ -43,7 +44,7 @@ function server(start: Record<string, Answer> | null = null) {
       log.push('read');
       return this.day();
     },
-    async save(_date: string, batch: Record<string, Answer>, revision?: string) {
+    async save(_date: string, batch: Record<string, Sent>, revision?: string) {
       log.push(`save ${Object.keys(batch).join(',')}`);
       await new Promise((resolve) => setTimeout(resolve, 5));
       if (this.fail) throw new Error('Offline.');

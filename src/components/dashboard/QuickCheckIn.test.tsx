@@ -66,7 +66,7 @@ it("saves a tapped fluid range, then the exact number typed over it", async () =
   expect(lastSaved()).toEqual({ w: { range: 3 } });
   await userEvent.type(screen.getByLabelText("Water, exact amount in oz"), "40{Enter}");
   expect(within(ranges).getByRole("radio", { name: "32 to 64 oz" })).toHaveAttribute("aria-checked", "true");
-  await waitFor(() => expect(lastSaved()).toEqual({ w: "40" }));
+  await waitFor(() => expect(lastSaved()).toEqual({ w: { number: "40", unit: "oz" } }));
 });
 
 it("points to the journal when the questions can't load", async () => {
@@ -138,4 +138,11 @@ describe("coming back after the questions changed somewhere else", () => {
     await waitFor(() => expect(screen.queryByRole("radiogroup", { name: "Flare today" })).toBeNull());
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
+});
+
+it("sends the unit on screen with an exact fluid amount", async () => {
+  render(<QuickCheckIn />);
+  await userEvent.type(await screen.findByLabelText("Fluids, exact amount in L"), "1.5{Enter}");
+  await waitFor(() => expect(fetchMock.mock.calls.at(-1)![1]?.method).toBe("PUT"));
+  expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body)).toEqual({ answers: { w: { number: "1.5", unit: "L" } } });
 });

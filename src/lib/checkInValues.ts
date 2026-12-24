@@ -125,12 +125,21 @@ export const LIMITS = {
   number: 999_999.99,
 } as const;
 
+const isFluidUnit = (unit: unknown): unit is FluidUnit => FLUID_UNITS.includes(unit as FluidUnit);
+
+/** An amount typed in the unit `shown`, as an answer in the unit the field has now. */
+function inFieldUnit(number: number, shown: unknown, unit: string | null | undefined): CheckInAnswer {
+  const amount = isFluidUnit(shown) && isFluidUnit(unit) ? convertFluid(number, shown, unit) : number;
+  return { kind: "number", number: Math.min(amount, LIMITS.number) };
+}
+
 /**
  * Parse one submitted value for a field. Returns null when the field was left empty,
  * an answer when it is valid, or an error message.
  * Empty always means "not recorded": never the lowest score, "no" or zero.
  * Fluid amounts also take `{ number, range }`: an exact number always wins, and the range counts
- * only when there isn't one.
+ * only when there isn't one. Add `unit`, the unit that was on screen, and a number typed before a
+ * switch between litres and ounces is converted instead of being read in the new unit.
  */
 export function parseCheckInAnswer(
   field: Pick<CheckInField, "kind" | "label"> & { unit?: string | null },
@@ -160,8 +169,9 @@ export function parseCheckInAnswer(
     }
     case "number": {
       if (typeof text === "object" && text !== null) {
-        const { number, range } = text as { number?: unknown; range?: unknown };
-        const exact = typeof number === "object" && number !== null ? { error: `${field.label}: enter a number.` } : parseCheckInAnswer(field, number);
+        const { number, range, unit } = text as { number?: unknown; range?: unknown; unit?: unknown };
+        const typed = typeof number === "object" && number !== null ? { error: `${field.label}: enter a number.` } : parseCheckInAnswer(field, number);
+        const exact = typed && "kind" in typed && typed.kind === "number" ? inFieldUnit(typed.number, unit, field.unit) : typed;
         if (exact || range === "" || range === null || range === undefined) return exact;
         const step = Number(range);
         if (!fluidRanges(field) || !Number.isInteger(step) || step < 1 || step > 4)

@@ -1,5 +1,15 @@
 import type { CheckInField, SavedCheckIn } from '../../lib/types.ts';
-import { answersOf, inUnit, isEmptyAnswer, sameAnswer, sameAnswers, type Answer, type Answers } from './answers.ts';
+import {
+  answersOf,
+  inUnit,
+  isEmptyAnswer,
+  sameAnswer,
+  sameAnswers,
+  withUnit,
+  type Answer,
+  type Answers,
+  type Sent,
+} from './answers.ts';
 
 export type SaveStatus =
   /** `waiting` means the answers are on this phone and go out once the server can be reached. */
@@ -9,7 +19,7 @@ export type SaveStatus =
 export type CheckInApi = {
   fields: () => Promise<CheckInField[]>;
   read: (date: string) => Promise<SavedCheckIn | null>;
-  save: (date: string, answers: Answers, revision?: string) => Promise<string>;
+  save: (date: string, answers: Record<string, Sent>, revision?: string) => Promise<string>;
   clear: (date: string, revision: string) => Promise<void>;
 };
 
@@ -249,7 +259,7 @@ export class CheckInSaver {
     }
     this.store();
     if (Object.keys(left).length) {
-      const answers = Object.fromEntries([...batch].map(([id, { value }]) => [id, value]));
+      const answers = Object.fromEntries([...batch].map(([id, { value, unit }]) => [id, withUnit(value, unit)]));
       this.revision = await this.calls.save(this.date, answers, this.revision);
     } else {
       // The last answer was taken back: a day can't be saved empty, so remove it instead.

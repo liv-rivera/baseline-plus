@@ -1,6 +1,6 @@
 import type { SavedCheckIn } from "./checkIns";
 
-export type QuickAnswer = number | boolean | string | { range: number } | null;
+export type QuickAnswer = number | boolean | string | { number: string; unit: string | null } | { range: number } | null;
 export type SaveStatus = { state: "idle" | "saving" | "saved" } | { state: "error"; message: string };
 
 const FAILED = "Not saved. Check your connection and try again.";

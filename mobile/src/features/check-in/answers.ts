@@ -4,6 +4,9 @@ import type { CheckInField, SavedAnswer, SavedCheckIn } from '../../lib/types.ts
 export type Answer = number | boolean | string | { tags: string[]; note: string } | { range: number } | null;
 export type Answers = Record<string, Answer>;
 
+/** What goes to the server: a fluid amount has the unit it's in, so it can't be read in another one. */
+export type Sent = Answer | { number: number; unit: string };
+
 export const isEmptyAnswer = (value: Answer) =>
   value === null ||
   value === '' ||
@@ -64,3 +67,7 @@ export function inUnit(value: Answer, from: string | null, to: string | null): A
     from === 'L' && to === 'oz' ? 1 / LITRES_PER_FL_OZ : from === 'oz' && to === 'L' ? LITRES_PER_FL_OZ : 1;
   return factor === 1 ? value : Math.round(value * factor * 100) / 100;
 }
+
+/** An answer ready to send, given the unit it's in now. The server converts if the question's unit has changed. */
+export const withUnit = (value: Answer, unit: string | null): Sent =>
+  typeof value === 'number' && (unit === 'L' || unit === 'oz') ? { number: value, unit } : value;

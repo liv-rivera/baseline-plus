@@ -108,7 +108,7 @@ export function FluidField({
   field: CheckInField;
   ranges: readonly FluidRange[];
   saved?: CheckInAnswer;
-  onChange?: (value: string | { range: number } | null) => void;
+  onChange?: (value: { number: string; unit: string | null } | { range: number } | null) => void;
 }) {
   const [number, setNumber] = useState(saved?.kind === "number" ? String(saved.number) : "");
   const [range, setRange] = useState<number | null>(saved?.kind === "range" ? saved.range : null);
@@ -128,11 +128,12 @@ export function FluidField({
   const commit = (input: HTMLInputElement) => {
     if (input.value === sent || !input.validity.valid) return;
     setSent(input.value);
-    onChange?.(input.value);
+    onChange?.(input.value ? { number: input.value, unit: field.unit } : null);
   };
   return (
     <fieldset className={styles.field}>
       <legend className={styles.label}>{field.label}</legend>
+      <input type="hidden" name={`unit_${field.id}`} value={field.unit ?? ""} />
       <input type="hidden" name={`range_${field.id}`} value={number ? "" : (range ?? "")} />
       <FaceButtons name={field.label} labels={ranges.map((r) => r.label)} value={selected} onPick={pick} />
       <label className={styles.exact}>

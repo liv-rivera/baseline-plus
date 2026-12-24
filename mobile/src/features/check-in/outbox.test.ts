@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { CheckInField, CheckInSettings, SavedAnswer } from '../../lib/types.ts';
-import type { Answer, Answers } from './answers.ts';
+import { inUnit, type Answer, type Answers, type Sent } from './answers.ts';
 import { CheckInOutbox, type PhoneFiles } from './outbox.ts';
 import type { CheckInApi } from './saver.ts';
 
@@ -10,7 +10,8 @@ const field = (id: string, kind: CheckInField['kind'], unit: string | null = nul
   id,
   label: id,
   kind,
-  scoreLabels: null, systemKey: null,
+  scoreLabels: null,
+  systemKey: null,
   unit,
   position: 0,
 });
@@ -33,6 +34,11 @@ function world() {
     const merged = Object.entries({ ...day?.answers, ...answers }).filter(([, value]) => value !== null);
     days.set(date, { answers: Object.fromEntries(merged), version: (day?.version ?? 0) + 1, at: clock });
   };
+  /** Stores a number in the question's own unit, like parseCheckInAnswer on the real server. */
+  const stored = (id: string, value: Sent): Answer =>
+    typeof value === 'object' && value && 'number' in value
+      ? inUnit(value.number, value.unit, fields.find((one) => one.id === id)?.unit ?? null)
+      : value;
   const revision = (date: string) => (days.has(date) ? `r${days.get(date)!.version}` : undefined);
   const saved = (id: string, value: Answer): SavedAnswer =>
     fields.find((one) => one.id === id)?.kind === 'number'
@@ -57,7 +63,7 @@ function world() {
       const unknown = Object.keys(answers).some((id) => !fields.some((one) => one.id === id));
       if (unknown || given !== revision(date)) throw Object.assign(new Error('Changed.'), { status: 409 });
       sent++;
-      write(date, answers);
+      write(date, Object.fromEntries(Object.entries(answers).map(([id, value]) => [id, stored(id, value)])));
       if (connection === 'drops answers') throw Object.assign(new Error('No connection.'), { status: 0 });
       return revision(date)!;
     },
@@ -214,6 +220,17 @@ test('questions hidden and units switched while offline are followed', async () 
   await w.outbox.sendAll();
   assert.deepEqual(w.server(DAY), { water: 67.63 });
   assert.equal(saver.stale, true);
+});
+
+test('an amount typed just before the unit was switched elsewhere is saved as the same amount', async () => {
+  const w = world();
+  const saver = w.outbox.open(DAY);
+  await saver.save('energy', 3);
+  w.setFields([field('energy', 'score'), field('water', 'number', 'oz')]);
+  await saver.save('water', 1.5, 'L');
+  assert.deepEqual(w.server(DAY), { energy: 3, water: 50.72 });
+  await saver.save('water', null, 'L');
+  assert.deepEqual(w.server(DAY), { energy: 3 });
 });
 
 test('nothing is sent after logging out, and it is still there at the next log-in', async () => {
