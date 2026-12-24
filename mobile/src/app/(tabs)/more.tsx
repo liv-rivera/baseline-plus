@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 import { useOutbox, useOutboxState } from '@/features/check-in/outbox-provider';
 import { HealthSettingsCard } from '@/features/health/health-card';
+import { ReminderCard } from '@/features/reminder/reminder-card';
 import { authClient } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
 
@@ -50,6 +51,8 @@ export default function MoreScreen() {
           />
         </View>
       </Card>
+
+      <ReminderCard />
 
       <HealthSettingsCard />
 

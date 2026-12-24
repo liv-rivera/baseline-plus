@@ -51,9 +51,12 @@ export class CheckInOutbox {
   private sending: Promise<void> | null = null;
   private readonly calls: CheckInApi;
   private readonly files: PhoneFiles;
+  private readonly onDay: (date: string, has: boolean) => void;
 
-  constructor(calls: CheckInApi, files: PhoneFiles) {
+  /** `onDay` hears whether a day has a check-in, sent or still waiting here. */
+  constructor(calls: CheckInApi, files: PhoneFiles, onDay: (date: string, has: boolean) => void = () => {}) {
     this.files = files;
+    this.onDay = onDay;
     this.days = this.readUnsent();
     this.copied = this.readCopy();
     const waiting = Object.keys(this.days).sort();
@@ -80,6 +83,7 @@ export class CheckInOutbox {
 
   start() {
     this.active = true;
+    this.state.waiting.forEach((date) => this.tell(date));
     return this.sendAll();
   }
 
@@ -127,6 +131,7 @@ export class CheckInOutbox {
   remember(settings: CheckInSettings, date: string) {
     this.copied = { settings, days: this.copied?.days ?? [] };
     this.copyDay(date);
+    this.tell(date);
   }
 
   /** Clears the copies when someone logs out. Unsent answers stay for their next log-in. */
@@ -147,7 +152,10 @@ export class CheckInOutbox {
       // Days no one opened since the app started have no saver yet.
       for (const date of Object.keys(this.days)) this.open(date);
       this.waited.clear();
-      this.savers.forEach((saver) => saver.forget());
+      this.savers.forEach((saver, date) => {
+        saver.forget();
+        this.tell(date);
+      });
       if (this.copied) this.copied = { ...this.copied, days: [] };
       this.writeCopy();
       return result;
@@ -167,12 +175,17 @@ export class CheckInOutbox {
   private heard(date: string, status: SaveStatus) {
     if (status.state === 'waiting') this.waited.add(date);
     if (status.state === 'saved') this.copyDay(date);
+    if (status.state === 'saved' || status.state === 'waiting') this.tell(date);
     // Answers from an earlier time the app was open were waiting from the start.
     const delivered = status.state === 'saved' && this.waited.delete(date);
     this.set({
       statuses: { ...this.state.statuses, [date]: status },
       delivered: this.state.delivered + (delivered ? 1 : 0),
     });
+  }
+
+  private tell(date: string) {
+    if (this.active) this.onDay(date, Object.keys(this.open(date).answers()).length > 0);
   }
 
   private copyDay(date: string) {

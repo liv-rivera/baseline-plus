@@ -85,6 +85,7 @@ function world() {
     disk,
     files,
     outbox: new CheckInOutbox(api, files),
+    listening: (onDay: (date: string, has: boolean) => void) => new CheckInOutbox(api, files, onDay),
     /** Closes the app and opens it again: only what's on the phone is left. */
     reopen: () => new CheckInOutbox(api, files),
     go: (next: typeof connection) => void (connection = next),
@@ -290,4 +291,25 @@ test('when deleting fails, waiting answers are kept and sent', async () => {
   );
   await w.outbox.sendAll();
   assert.deepEqual(w.server(DAY), { energy: 3, dizzy: 2 });
+});
+
+test('says which days have a check-in, also while it waits and after it is taken back', async () => {
+  const w = world();
+  const has: Record<string, boolean> = {};
+  const outbox = w.listening((date, answered) => void (has[date] = answered));
+  w.go('off');
+  await outbox.open(DAY).save('energy', 3);
+  assert.deepEqual(has, { [DAY]: true });
+
+  // The app is opened again, still without a connection.
+  const later: Record<string, boolean> = {};
+  await w.listening((date, answered) => void (later[date] = answered)).start();
+  assert.deepEqual(later, { [DAY]: true });
+
+  w.go('on');
+  await outbox.open(DAY).save('energy', null);
+  assert.deepEqual(has, { [DAY]: false });
+  await outbox.open(DAY).save('energy', 4);
+  await outbox.deleteAll(async () => {});
+  assert.deepEqual(has, { [DAY]: false });
 });

@@ -14,6 +14,7 @@ import type { SaveStatus } from '@/features/check-in/saver';
 import { useCheckIn } from '@/features/check-in/use-check-in';
 import { PatternsCard } from '@/features/progress/patterns-card';
 import { useProgress } from '@/features/progress/use-progress';
+import { useReminderTaps } from '@/features/reminder/reminder-provider';
 import { addDays, dayName, longDay } from '@/lib/dates';
 import type { CheckInProgress } from '@/lib/types';
 import { useLocalDay } from '@/lib/use-local-day';
@@ -26,6 +27,13 @@ export default function CheckInScreen() {
   // How many days back, so an app left open overnight moves on with the calendar.
   const [back, setBack] = useState(0);
   const date = addDays(today, -back);
+  // The reminder is about today, whichever day was left open here.
+  const taps = useReminderTaps();
+  const [seenTaps, setSeenTaps] = useState(taps);
+  if (taps !== seenTaps) {
+    setSeenTaps(taps);
+    setBack(0);
+  }
   return <Day key={date} date={date} today={today} onMove={(days) => setBack((n) => Math.max(0, n - days))} />;
 }
 

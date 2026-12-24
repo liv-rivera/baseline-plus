@@ -2,10 +2,11 @@ import { InstrumentSerif_400Regular } from '@expo-google-fonts/instrument-serif/
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, usePathname, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Colors } from '@/constants/theme';
 import { Opening, OpeningProvider } from '@/features/opening/opening';
+import { clearReminders } from '@/features/reminder/phone';
 import { authClient } from '@/lib/auth';
 
 SplashScreen.preventAutoHideAsync();
@@ -45,13 +46,19 @@ const SETTINGS_SCREENS = [
 ];
 
 export default function RootLayout() {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, error } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
   // The opening screen stays up until we know who's signed in, so the log-in screen never
   // flashes by. Only the first answer counts: later checks must not blank the screen.
   const known = (session !== null || !isPending) && (fontsLoaded || fontError !== null);
   const [ready, setReady] = useState(known);
   if (known && !ready) setReady(true);
+
+  // The session ran out while the app was closed. Logging in brings the reminder back.
+  const loggedOut = session === null && !isPending && !error;
+  useEffect(() => {
+    if (loggedOut) clearReminders().catch(() => {});
+  }, [loggedOut]);
 
   const onToday = usePathname() === '/' && session !== null;
 

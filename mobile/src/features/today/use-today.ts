@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 
+import { useReminder } from '@/features/reminder/reminder-provider';
 import { api, errorMessage } from '@/lib/api';
 import type { TodaySummary } from '@/lib/types';
 import { useLoadOnShow } from '@/lib/use-load-on-show';
@@ -11,6 +12,7 @@ import { useLoadOnShow } from '@/lib/use-load-on-show';
 export function useToday(date: string) {
   const [summary, setSummary] = useState<TodaySummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { reminder } = useReminder();
   const latestRequest = useRef(0);
 
   const load = useCallback(async () => {
@@ -18,12 +20,14 @@ export function useToday(date: string) {
     try {
       const next = await api<TodaySummary>(`/api/today?date=${date}`);
       if (request !== latestRequest.current) return;
+      // Checked in on the website, perhaps.
+      if (next.checkIn) void reminder?.checkedIn(date);
       setSummary(next);
       setError(null);
     } catch (caught) {
       if (request === latestRequest.current) setError(errorMessage(caught));
     }
-  }, [date]);
+  }, [date, reminder]);
 
   useLoadOnShow(load);
 
