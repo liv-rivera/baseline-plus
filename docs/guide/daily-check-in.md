@@ -65,7 +65,9 @@ In the phone app, tap **Choose questions** at the bottom of the Check-in tab, or
 
 **When do you usually check in?** Choose evening (about the day you just had) or morning (about last night and today). Evening is the default.
 
-**Daily reminder.** Turn this on to get one notification a day on that device, at a time you pick. It only comes if you haven't checked in yet, and tapping it opens today's card. It arrives within the hour after your time, so 8 PM means some time between 8 and 9.
+**Daily reminder in the iPhone app.** Go to More and turn on **Daily reminder**, then pick a time. You get one notification a day, and none on a day you've already checked in. Tapping it opens today's check-in. If you checked in on the website instead, open the app once that day so your phone knows. If you don't open the app for two weeks the reminder goes quiet, and it starts again when you come back.
+
+**Daily reminder from the website.** Turn this on to get one notification a day on that device, at a time you pick. It only comes if you haven't checked in yet, and tapping it opens today's card. It arrives within the hour after your time, so 8 PM means some time between 8 and 9.
 
 On an iPhone or iPad, add Baseline+ to your Home Screen first: open the site in Safari, tap Share, then **Add to Home Screen**. Open it from the new icon, sign in, and turn the reminder on there. That icon is also the fastest way to check in. You need iOS 16.4 or later. On Android and on computers it works straight from the browser.
 

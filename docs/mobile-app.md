@@ -24,12 +24,12 @@ Done:
 - Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
 - Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts. The last 90 days on connect, then the past week each time the app opens
+- A daily check-in reminder, off until you turn it on under More (`mobile/src/features/reminder/`)
 
 Apple Health has no readiness score, so on a day without one the headline says how the day's readings compare with your usual range (`mobile/src/features/today/headline.ts`). When symptoms are up, that comes first. It describes what was measured and never says what to do about it.
 
 Before other people get it:
 
-- A daily check-in reminder, sent by the phone itself
 - Symptoms logged in the Health app, and syncing in the background
 
 Importing export files, connecting Oura or Garmin, the profile photo, beta invites and usage counts stay on the website.
@@ -61,6 +61,21 @@ Every answer is written to the phone before it's sent. If the server can't be re
 - A save whose reply got lost isn't mistaken for a change made on the website, because the phone remembers what it tried to send.
 - Unsent answers live in the app's documents folder, one file per account. It's part of the phone's own backups, if those are on. The questions and the last 14 days opened are copied to the cache, to show the form with, and that copy goes when you log out.
 - After logging out nothing is sent. Unsent answers wait for the same person to log in on that phone again.
+
+## How the daily reminder works
+
+The phone schedules the reminder itself with `expo-notifications`. Nothing goes through our server or Apple's push service, so it needs no paid account, and the time you pick stays on the phone.
+
+- iOS can't check anything when a repeating notification comes up. So the app schedules the next 14 days one by one, and takes away a day once it has a check-in. Every time the app opens it tops them up.
+- That also means someone who doesn't open the app for two weeks stops being reminded until they come back.
+- A check-in made on the website only counts once the app has been opened that day. Until then the phone doesn't know about it. A check-in still waiting on the phone to be sent does count.
+- It's at most one a day: picking a later time after today's reminder came starts tomorrow.
+- Reminders follow the phone's clock, also in another time zone. Logging out clears them, and logging back in brings them back.
+- The text says nothing about health or missed days, because it can show on a locked screen.
+
+`app.json` sets `enableRemoteNotifications` to `false`. Without that, the package asks for Apple's push entitlement, which a free account can't sign.
+
+The website has its own reminder, which isn't switched on yet ([how-it-works.md](how-it-works.md)). The two don't know about each other's times, so someone who turns on both on one iPhone gets two on a day without a check-in.
 
 ## How the app signs in
 

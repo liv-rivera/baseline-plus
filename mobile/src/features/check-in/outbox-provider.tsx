@@ -2,6 +2,7 @@ import { addNetworkStateListener } from 'expo-network';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { useReminder } from '@/features/reminder/reminder-provider';
 import { api } from '@/lib/api';
 import type { CheckInDay, CheckInSettings } from '@/lib/types';
 
@@ -40,7 +41,10 @@ const OutboxContext = createContext<CheckInOutbox | null>(null);
 
 /** Sends check-ins that had to wait: when the app opens, when the connection is back, and each minute. */
 export function OutboxProvider({ userId, children }: { userId: string; children: ReactNode }) {
-  const [outbox] = useState(() => new CheckInOutbox(calls, phoneFiles(userId)));
+  const { reminder } = useReminder();
+  const [outbox] = useState(
+    () => new CheckInOutbox(calls, phoneFiles(userId), (date, has) => void reminder?.checkedIn(date, has))
+  );
 
   useEffect(() => {
     live = outbox;
