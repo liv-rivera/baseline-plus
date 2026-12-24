@@ -202,6 +202,27 @@ describe("symptoms, alerts and workouts", () => {
     ]);
   });
 
+  it("reads each workout's own heart rate and distance", () => {
+    const tag = (attributes: string, inside: string) =>
+      `<Workout workoutActivityType="HKWorkoutActivityTypeRunning" ${attributes} sourceName="Apple Watch" startDate="${at("07:00:00")}" endDate="${at("07:40:00")}">${inside}</Workout>`;
+    const heart = (average: string) => `<WorkoutStatistics type="HKQuantityTypeIdentifierHeartRate" average="${average}" minimum="90" maximum="180" unit="count/min"/>`;
+    const distance = (sum: string, unit: string) => `<WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" sum="${sum}" unit="${unit}"/>`;
+    const leg = `<WorkoutActivity uuid="1" duration="10">${heart("120")}${distance("1", "km")}</WorkoutActivity>`;
+    const read = (xml: string) => collectAppleHealthXml(xml).workouts.map((w) => [w.distanceMeters, w.averageHeartRate]);
+    expect(read(tag("", heart("151.26") + distance("4", "mi")))).toEqual([[6437, 151.3]]);
+    // A leg of a multisport workout has its own numbers, before or after the workout's.
+    expect(read(tag("", leg + heart("150") + distance("5", "km")))).toEqual([[5000, 150]]);
+    expect(read(tag("", heart("150") + distance("5", "km") + leg))).toEqual([[5000, 150]]);
+    // Exports from before iOS 16.
+    expect(read(tag('totalDistance="5.2" totalDistanceUnit="km"', ""))).toEqual([[5200, undefined]]);
+    // Sensor glitches and units it doesn't know.
+    expect(read(tag("", heart("400") + distance("5", "furlong")))).toEqual([[undefined, undefined]]);
+    // Read a few characters at a time, as it arrives from a big file.
+    const collector = new AppleHealthCollector();
+    for (const piece of `<HealthData>${tag("", leg + heart("150") + distance("5", "km"))}</HealthData>\n`.match(/[^]{1,7}/g)!) collector.push(piece);
+    expect(collector.finish().workouts).toMatchObject([{ distanceMeters: 5000, averageHeartRate: 150 }]);
+  });
+
   it("counts a session saved by two apps once, using the Watch's copy", () => {
     const { workouts } = collectAppleHealthXml(
       workout("Running", "07:01:00", "07:39:00", "Strava") +

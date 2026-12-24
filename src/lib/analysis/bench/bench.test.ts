@@ -1,7 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { METHODS, type AnalysisInput } from "../analyses";
 import { percent } from "./measure";
-import { makePersonWithFlares, type Person } from "./people";
+import { makePerson, makePersonWithFlares, type Person } from "./people";
+import type { FlareResult } from "../../flares";
+import { sameEffort } from "../../sameEffort";
 import { addDays } from "../../trainingResponse";
 
 // The test bench: how often each analysis reports a pattern that isn't there, and how often it
@@ -119,6 +121,37 @@ describe("flares", () => {
   }, 120_000);
   it("shows them when heart readings clearly move first", () => {
     limit("early signs, readings move 3 days before", shown({ warning: { days: 3, strength: 2 } }), "%", { min: 40 });
+  }, 120_000);
+});
+
+// A year of runs, because few of them fall in a flare.
+describe("same pace, in a flare and not", () => {
+  const YEAR_PEOPLE = Math.ceil(PEOPLE / 2);
+  // Heart rate doesn't change which days are flares, so each person's flares are only worked out once.
+  const flares = new Map<string, FlareResult>();
+  const marked = { marksFlares: true };
+  it.each([
+    { people: "no difference", options: marked, max: 6 },
+    { people: "no difference, flares found from scores", options: { trainsOnGoodDays: false }, max: 6 },
+    { people: "8 bpm higher", options: marked, planted: 8, min: 70 },
+    { people: "8 bpm lower", options: marked, planted: -8, min: 70 },
+  ])("$people", ({ people, options, planted = 0, min = 0, max = 100 }: { people: string; options: Partial<Person>; planted?: number; min?: number; max?: number }) => {
+    let compared = 0;
+    let found = 0;
+    for (let seed = 1; seed <= YEAR_PEOPLE; seed++) {
+      const input = makePerson(seed, { days: 365, ...options, flareHeartRate: planted });
+      const key = `${seed} ${JSON.stringify(options)}`;
+      if (!flares.has(key)) flares.set(key, METHODS.flares.run(input));
+      const [group] = sameEffort(input, flares.get(key)).groups;
+      if (!group) continue;
+      compared++;
+      if (group.clear && (planted === 0 || group.gap > 0 === planted > 0)) found++;
+    }
+    const percent = Math.round((1000 * found) / compared) / 10;
+    table.push({ analysis: "Same pace", people: `${people} (${compared} of ${YEAR_PEOPLE} with enough runs)`, found: `${percent}%`, limit: min ? `at least ${min}%` : `at most ${max}%` });
+    expect(compared).toBeGreaterThan(YEAR_PEOPLE / 2);
+    expect(percent).toBeGreaterThanOrEqual(min);
+    expect(percent).toBeLessThanOrEqual(max);
   }, 120_000);
 });
 

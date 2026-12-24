@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       asOf,
       ...(await readAnalyses(owner, input)),
       tracksCrashes: asOf !== null && tracksCrashes(input.checkIns, asOf),
-      evidence: { afterTraining: evidenceFor("afterTraining"), linesUp: evidenceFor("linesUp"), flares: evidenceFor("flares") },
+      evidence: { afterTraining: evidenceFor("afterTraining"), linesUp: evidenceFor("linesUp"), flares: evidenceFor("flares"), sameEffort: evidenceFor("sameEffort") },
       needs: { checkInDays: INSIGHT_RULES.minDays, biggerDays: RESPONSE_RULES.minPairs, sessionsPerGroup: RESPONSE_RULES.minSessions, usualDays: FLARE_RULES.minUsual, pastFlares: EARLY_SIGN_RULES.minFlares },
     });
   } catch {

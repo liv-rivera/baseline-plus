@@ -11,7 +11,7 @@ import { AppState } from 'react-native';
 
 import { api, errorMessage } from '@/lib/api';
 
-import { askForHealth, hasAppleHealth, readHealth } from './apple-health';
+import { askForAddedHealth, askForHealth, hasAppleHealth, readHealth } from './apple-health';
 import { HealthSync, type HealthState } from './health-sync';
 
 const PATH = '/api/apple-health';
@@ -23,6 +23,7 @@ function createSync(userId: string) {
   const key = healthNoteKey(userId);
   return new HealthSync({
     ask: askForHealth,
+    askForAdded: askForAddedHealth,
     read: readHealth,
     connect: () => api(PATH, { method: 'PUT' }),
     disconnect: () => api(PATH, { method: 'DELETE' }),

@@ -131,7 +131,7 @@ const spreadOf = (values: number[]) => {
 const isNumber = (value: number | null | undefined): value is number => typeof value === "number";
 
 /** "yes" or "no" when the person answered a flare or crash question that day. */
-function ownWord(checkIn: DatedCheckIn): "yes" | "no" | null {
+export function ownWord(checkIn: DatedCheckIn): "yes" | "no" | null {
   if (flaresOf(checkIn).length) return "yes";
   // A "no" to a migraine attack isn't a "no" to a flare.
   return checkIn.checkIn.symptoms?.some((s) => s.kind === "yes_no" && !s.value && ["flare today", "crash today"].includes(s.label.toLowerCase())) ? "no" : null;

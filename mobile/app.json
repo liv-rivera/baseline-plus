@@ -15,7 +15,7 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSHealthShareUsageDescription": "Baseline+ reads your sleep, steps, active energy, heart readings, mindful minutes and workouts, so your days fill in by themselves."
+        "NSHealthShareUsageDescription": "Baseline+ reads your sleep, steps, active energy, heart readings, mindful minutes and workouts with their distance and heart rate, so your days fill in by themselves."
       }
     },
     "android": {

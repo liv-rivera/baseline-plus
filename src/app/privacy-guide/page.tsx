@@ -36,7 +36,7 @@ export default function PrivacyGuide() {
           If you connect Oura or Garmin, the access they gave Baseline+, encrypted. Disconnecting deletes it.
         </li>
         <li>
-          Symptoms, workouts and the number of high heart rate alerts per day, if your Apple Health export has them.
+          Symptoms, workouts (with distance and average heart rate) and the number of high heart rate alerts per day, if your Apple Health export has them.
         </li>
         <li>Your check-ins and your check-in setup.</li>
         <li>

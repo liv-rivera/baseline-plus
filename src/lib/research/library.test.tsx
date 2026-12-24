@@ -4,6 +4,7 @@ import HowItWorks from "@/app/how-it-works/page";
 import Research from "@/app/research/page";
 import { AfterTraining, SessionsHandled } from "@/components/dashboard/AfterTraining";
 import { Flares } from "@/components/dashboard/Flares";
+import { SameEffort } from "@/components/dashboard/SameEffort";
 import { LinesUp } from "@/components/dashboard/SymptomPanel";
 import { NO_ANALYSES, runAnalyses, type AnalysisInput } from "../analysis/analyses";
 import { makePerson, type Person } from "../analysis/bench/people";
@@ -71,10 +72,11 @@ describe("the safety rules", () => {
     return text;
   };
   const screens = (input: AnalysisInput) => {
-    const { afterTraining, linesUp, flares } = runAnalyses(input);
+    const { afterTraining, linesUp, flares, sameEffort } = runAnalyses(input);
     return [
-      JSON.stringify({ afterTraining, linesUp, flares }),
+      JSON.stringify({ afterTraining, linesUp, flares, sameEffort }),
       everything(<Flares result={flares} checkIns={input.checkIns} />),
+      everything(<SameEffort result={sameEffort} checkIns={input.checkIns} />),
       everything(<LinesUp result={linesUp} />),
       everything(<AfterTraining response={afterTraining} checkIns={input.checkIns} />),
       everything(<SessionsHandled response={afterTraining} checkIns={input.checkIns} />),
@@ -90,6 +92,8 @@ describe("the safety rules", () => {
       { planted: { cause: "short sleep", points: 2 } },
       { planted: { cause: "low HRV", points: 2 } },
       { days: 365, warning: { days: 3, strength: 2 } },
+      { days: 365, marksFlares: true },
+      { days: 365, marksFlares: true, flareHeartRate: 10 },
     ];
     const texts = patterns.flatMap((options) => [1, 2, 3].flatMap((seed) => screens(makePerson(seed, options))));
     // Make sure there was something to check.
@@ -98,8 +102,10 @@ describe("the safety rules", () => {
     expect(texts.join()).toMatch(/higher than after similar lighter days/);
     expect(texts.join()).toMatch(/found from your scores/);
     expect(texts.join()).toMatch(/have come before some of your flares/);
+    expect(texts.join()).toMatch(/bpm higher in a flare than on other days/);
+    expect(texts.join()).toMatch(/no clear difference in heart rate/);
     for (const text of texts) expect(brokenRules(text), text.slice(0, 400)).toEqual([]);
-  });
+  }, 60_000);
 
   it("pass when crashes are tracked, and with nothing to show", () => {
     const input = makePerson(1);

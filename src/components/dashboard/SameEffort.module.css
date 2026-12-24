@@ -1,0 +1,13 @@
+.group + .group {
+  margin-top: 20px;
+}
+
+.result {
+  margin-top: 6px;
+}
+
+.based {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}

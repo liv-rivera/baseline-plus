@@ -45,6 +45,9 @@ export const MAX_MINUTES = 1440;
 export const MAX_INTEGER = 2147483647;
 export const HRV_RANGE = [1, 300] as const;
 export const RESTING_HR_RANGE = [20, 250] as const;
+/** A workout's average heart rate in bpm and distance in meters. Anything outside is a glitch. */
+export const WORKOUT_HR_RANGE = [30, 250] as const;
+export const WORKOUT_DISTANCE_RANGE = [1, 1_000_000] as const;
 
 export const isDate = (value: unknown): value is string =>
   typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));

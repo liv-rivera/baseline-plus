@@ -47,7 +47,7 @@ Three more things feed the **Symptoms and training** panel and the training char
 
 - **Symptoms.** Anything you log in the Health app, such as Dizziness, Fatigue or Nausea. Apple's Mild, Moderate and Severe become 2, 3 and 5 on the check-in's scale, using the worst entry of the day. A symptom logged without a severity is kept as "yes", with no number. If you also answered that symptom in Baseline+, your own answer is the one shown.
 - **High heart rate alerts.** How many your Watch gave you that day, if you have those notifications turned on. They're shown as a count, never as a symptom.
-- **Workouts.** The type, start time and length. If two apps saved the same session, it's counted once. Workout calories aren't added to Move, which already includes them.
+- **Workouts.** The type, start time, length, distance and average heart rate. If two apps saved the same session, it's counted once. Workout calories aren't added to Move, which already includes them.
 
 Your Watch can't tell that you're dizzy or tired, so those still need you to log them, in Health or in Baseline+.
 

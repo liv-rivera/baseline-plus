@@ -214,7 +214,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         { date: today, symptom: "Dizziness", severity },
         { date: today, symptom: "Fatigue", severity: null },
       ]);
-      await saveImportedWorkouts(userId, [{ ...workout, minutes: 30 + severity }]);
+      // The second copy has no heart rate or distance, and doesn't clear the first one's.
+      await saveImportedWorkouts(userId, [{ ...workout, minutes: 30 + severity, ...(severity === 2 && { distanceMeters: 5000, averageHeartRate: 151.3 }) }]);
       await saveVitals(userId, [{ ...vitals, highHeartRateAlerts: severity }], "apple_health");
     }
     expect(await readImportedDetails(userId)).toEqual({
@@ -222,7 +223,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         { date: today, symptom: "Dizziness", severity: 5 },
         { date: today, symptom: "Fatigue", severity: null },
       ],
-      workouts: [{ ...workout, minutes: 35 }],
+      workouts: [{ ...workout, minutes: 35, distanceMeters: 5000, averageHeartRate: 151.3 }],
     });
     expect(await readImportedSymptoms(userId, today)).toEqual([
       { symptom: "Dizziness", severity: 5 },
@@ -1950,7 +1951,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect(first.afterTraining.curves.length).toBeGreaterThan(0);
       expect(first).toEqual(JSON.parse(JSON.stringify(runAnalyses(await readAnalysisInput(userId)))));
       const rows = await saved();
-      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "flares", "linesUp"]);
+      expect(rows.map((r) => r.analysis)).toEqual(["afterTraining", "flares", "linesUp", "sameEffort"]);
       expect(rows[0].result).toEqual(first.afterTraining);
 
       expect(await current()).toEqual(first);
@@ -1978,7 +1979,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       const { current, readAnalyses, readAnalysisInput } = await records();
       const before = await readAnalysisInput(userId);
       await current();
-      expect(await saved()).toHaveLength(3);
+      expect(await saved()).toHaveLength(4);
       await deleteAllRecords(userId);
       expect(await saved()).toEqual([]);
       await readAnalyses(userId, before);

@@ -11,6 +11,7 @@ import { Colors } from '@/constants/theme';
 import { AfterTraining } from '@/features/symptoms/after-training';
 import { Flares } from '@/features/symptoms/flares';
 import { LinesUp } from '@/features/symptoms/lines-up';
+import { SameEffort } from '@/features/symptoms/same-effort';
 import { Sessions } from '@/features/symptoms/sessions';
 import { SymptomDays } from '@/features/symptoms/symptom-days';
 import type { Insights, Records } from '@/lib/types';
@@ -71,6 +72,11 @@ function Sections({ records: { checkIns, vitals }, insights }: { records: Record
       {insights.flares ? (
         <Section title="Flares">
           <Flares result={insights.flares} insights={insights} />
+        </Section>
+      ) : null}
+      {insights.sameEffort ? (
+        <Section title="Same pace, in a flare">
+          <SameEffort result={insights.sameEffort} insights={insights} />
         </Section>
       ) : null}
       <Section title="After training">

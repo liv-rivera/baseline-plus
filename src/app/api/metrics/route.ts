@@ -186,7 +186,7 @@ export async function GET(request: Request) {
       checkIns: days,
       vitals,
       workouts: imported.workouts,
-      analyses: await readAnalyses(userId, { metrics: mergeWorkouts(metrics, imported.workouts), checkIns: days, vitals }),
+      analyses: await readAnalyses(userId, { metrics: mergeWorkouts(metrics, imported.workouts), checkIns: days, vitals, workouts: imported.workouts }),
     });
   } catch (error) {
     if (error instanceof DatabaseConfigurationError) {

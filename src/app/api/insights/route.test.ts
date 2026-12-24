@@ -33,6 +33,7 @@ it("returns the signed-in person's results, uncached", async () => {
       afterTraining: expect.arrayContaining([expect.objectContaining({ id: "delayed-symptoms", link: "/research#delayed-symptoms" })]),
       linesUp: expect.arrayContaining([expect.objectContaining({ id: "morning-readings" })]),
       flares: expect.arrayContaining([expect.objectContaining({ id: "warnings-are-often-wrong" })]),
+      sameEffort: expect.arrayContaining([expect.objectContaining({ id: "heart-rate-varies" })]),
     },
     needs: { checkInDays: 28, biggerDays: 6, sessionsPerGroup: 4, usualDays: 10, pastFlares: 5 },
   });

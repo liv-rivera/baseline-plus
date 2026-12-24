@@ -102,14 +102,14 @@ const sections = [
       <>
         <p>
           When you import an Apple Health export, the export file is processed in your browser on your own device. Only
-          the results are sent to our servers: daily totals and heart readings, your workouts (type, start time and
-          length), and the symptoms you logged in the Health app. The original export file is never uploaded to or stored
+          the results are sent to our servers: daily totals and heart readings, your workouts (type, start time,
+          length, distance and average heart rate), and the symptoms you logged in the Health app. The original export file is never uploaded to or stored
           by Baseline+.
         </p>
         <p>
           If you connect Apple Health in the Baseline+ iPhone app, the app reads your steps, active energy, sleep, mindful
           minutes, heart rate variability, resting heart rate, high heart rate alerts and workouts on your phone, and sends
-          us the daily results and your workouts (type, start time and length). It asks for your permission first, never
+          us the daily results and your workouts (type, start time, length, distance and average heart rate). It asks for your permission first, never
           changes anything in Apple Health, and stops when you turn it off in the app. We don&apos;t use Apple Health data
           for advertising.
         </p>
@@ -309,7 +309,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 23, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 24, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );

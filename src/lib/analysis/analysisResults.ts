@@ -29,7 +29,7 @@ export async function readAnalysisInput(owner: string): Promise<AnalysisInput> {
     readVitals(owner),
     readImportedDetails(owner),
   ]);
-  return { metrics: mergeWorkouts(metrics, imported.workouts), checkIns: mergeSymptoms(checkIns, imported.symptoms), vitals };
+  return { metrics: mergeWorkouts(metrics, imported.workouts), checkIns: mergeSymptoms(checkIns, imported.symptoms), vitals, workouts: imported.workouts };
 }
 
 /** The current answer to every analysis: the saved one when nothing changed, a new one (then saved) when something did. */

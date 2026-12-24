@@ -115,13 +115,13 @@ test("keeps the Watch's copy of a workout, with the time paused left out", () =>
   const { workouts } = run({
     workouts: [
       { ...span(at(10, '07:00'), at(10, '08:00'), 'Strava'), type: 'running', seconds: 3600 },
-      { ...span(start, at(10, '08:00')), type: 'running', seconds: 50 * 60 },
-      { ...span(at(10, '18:00'), at(10, '18:30')), type: 'yoga', seconds: 0 },
+      { ...span(start, at(10, '08:00')), type: 'running', seconds: 50 * 60, meters: 8046.7, heartRate: 151.26 },
+      { ...span(at(10, '18:00'), at(10, '18:30')), type: 'yoga', seconds: 0, meters: 0, heartRate: 400 },
       { ...span(at(10, '19:00'), at(10, '19:00:10')), type: 'walking', seconds: 10 },
     ],
   });
   assert.deepEqual(workouts, [
-    { date: '2026-12-10', startedAt: at(10, '07:00').toISOString(), name: 'Run', minutes: 50 },
+    { date: '2026-12-10', startedAt: at(10, '07:00').toISOString(), name: 'Run', minutes: 50, distanceMeters: 8047, averageHeartRate: 151.3 },
     { date: '2026-12-10', startedAt: at(10, '18:00').toISOString(), name: 'Yoga', minutes: 30 },
   ]);
 });
