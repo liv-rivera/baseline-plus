@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookOpen, LayoutDashboard, MessageSquare, Settings, Upload } from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { UserDetailsPopup } from "@/components/UserDetailsPopup";
 import { dashboardPages, isDashboardPath } from "./dashboardPages";
@@ -34,7 +35,7 @@ export function AppShell({ children, demo = false }: { children: ReactNode; demo
       </a>
       <aside className={styles.sidebar}>
         <Link className={styles.brand} href={demo ? "/" : "/home"}>
-          <span className={styles.mark} aria-hidden="true">B</span>
+          <BrandMark className={styles.mark} />
           Baseline+
         </Link>
         {/* In the demo the items are plain text, so give the scrolling strip its own tab stop. */}
