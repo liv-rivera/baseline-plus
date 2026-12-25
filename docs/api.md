@@ -26,7 +26,7 @@ What the app needs to draw the check-in form.
   "fluidUnit": "L",
   "fields": [
     { "id": "…", "label": "Energy", "kind": "score", "scoreLabels": ["…5 descriptions…"], "unit": null,
-      "position": 0, "systemKey": "energy", "preset": null, "promptMetrics": ["hrv"], "retired": false }
+      "goal": null, "position": 0, "systemKey": "energy", "preset": null, "promptMetrics": ["hrv"], "retired": false }
   ],
   "recentTags": ["travel"],
   "faces": ["😞", "😐", "🙂", "😃"],
@@ -35,7 +35,7 @@ What the app needs to draw the check-in form.
 }
 ```
 
-`fields` lists the active fields in form order. Field kinds and the values they take:
+`fields` lists the active fields in form order. `goal` is the person's own daily goal for a fluid, in `unit`, or null. It's only for showing back to them. Field kinds and the values they take:
 
 | kind | value |
 | --- | --- |
@@ -71,6 +71,7 @@ The changes below all answer with the same shape plus a `message` to show, such 
 | `PUT /api/check-ins/fields` | `{ "order": ["<field id>", "…"] }` | Sets the order. It has to name every question on the check-in once, or it's a 409: read again |
 | `PUT /api/check-ins/fields/{id}` | `{ "hidden": true }` | Hides a question, or shows it again with `false`. 404 when it doesn't exist |
 | `PUT /api/check-ins/fields/{id}` | `{ "label": "Salt", "scoreLabels": ["…"] }` | Renames a question, changes what its scores or faces mean, or both |
+| `PUT /api/check-ins/fields/{id}` | `{ "goal": 64, "unit": "oz" }` | Sets an optional daily goal on a fluid question, or removes it with `null`. `unit` is the one on screen, and the goal is converted if the question has switched. Can go with a new `label` |
 | `DELETE /api/check-ins/fields/{id}` | none | Deletes a question and all its answers. Energy, Soreness and Notes answer 400: they can only be hidden |
 | `POST /api/check-ins/starter-sets` | `{ "id": "migraine" }` | Adds the set's missing questions. One that was hidden comes back with its answers |
 

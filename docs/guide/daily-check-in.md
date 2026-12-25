@@ -22,12 +22,14 @@ Some fields use four faces instead: 😞 😐 🙂 😃. Each face has a short d
 
 Fluids work both ways. Tap a range if you only have a rough idea, or type the exact amount. Typing 40 oz lights up **32 to 64 oz** for you, and the 40 is what's saved. Tapping a different range replaces the number. This works for any number field measured in litres or ounces:
 
-| | 😞 | 😐 | 🙂 | 😃 |
+| | 1 | 2 | 3 | 4 |
 | --- | --- | --- | --- | --- |
 | Ounces | Under 32 | 32 to 64 | 64 to 96 | 96 or more |
 | Litres | Under 1 | 1 to 2 | 2 to 3 | 3 or more |
 
-An amount right on a line goes in the higher range, so 64 oz counts as 64 to 96.
+An amount right on a line goes in the higher range, so 64 oz counts as 64 to 96. The ranges are only there to make logging quick. They aren't targets, and more isn't better for everyone.
+
+If you have a daily goal, such as one from your doctor, you can add it. On the website, go to **Settings > Daily check-in** and open **Set a daily goal** under the question. In the phone app, go to **More > Daily check-in > Check-in questions** and tap the question. The goal shows on your check-in as a reminder. It's optional, Baseline+ never suggests one, and it doesn't change your patterns or scores.
 
 In the journal, press **Save check-in** when you're done. You can come back and change it any time, and the button then says **Save changes**. To wipe a day's answers, open **Clear this day**, tick the box and press **Clear day**.
 
@@ -73,7 +75,7 @@ On an iPhone or iPad, add Baseline+ to your Home Screen first: open the site in 
 
 Each device is turned on or off separately, and they share one time. If you move to a new time zone, open the setting there, pick your time and save it again.
 
-**Measure fluids in.** Choose litres or US fluid ounces. Switching converts the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. If you tapped a range, it becomes the matching range in the other unit. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
+**Measure fluids in.** Choose litres or US fluid ounces. Switching converts your daily goal and the fluid amounts you've already saved (to two decimals), so last month's 2 L shows up as 67.63 oz and your history still lines up. If you tapped a range, it becomes the matching range in the other unit. It applies to every number field measured in L or oz, and a starter set you add later uses the same unit.
 
 **Fields on your check-in.** You can rename fields, move them up or down, and hide ones you don't use. To add your own, give it a name and pick a type:
 

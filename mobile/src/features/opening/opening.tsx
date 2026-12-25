@@ -29,8 +29,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Colors, Radius } from '@/constants/theme';
 
 import {
-  letterDrop,
-  LETTER_PATH,
   linePath,
   lineThickness,
   LOGO_MS,
@@ -38,10 +36,11 @@ import {
   panelOpacity,
   panelRect,
   placeLogo,
+  plusPath,
+  plusThickness,
   progress,
   REVEAL_MS,
   riseShare,
-  uprightPath,
   type Rect,
 } from './timeline';
 
@@ -118,8 +117,8 @@ type Props = {
 };
 
 /**
- * Plays once, when the app starts from closed: a line settles flat, the B rises off it, and
- * the line becomes the plus. It covers the time the app needs to load, and starts from the
+ * Plays once, when the app starts from closed: a line settles flat, then curls up into the b,
+ * and the plus grows in its bowl. It covers the time the app needs to load, and starts from the
  * same plain green as the native splash screen (app.json).
  */
 export function Opening({ ready, toCard }: Props) {
@@ -217,7 +216,7 @@ export function Opening({ ready, toCard }: Props) {
     const to = target.get();
     const rect = panelRect(now, screen, to);
     const share = 1 - rect.height / screen.height;
-    if (!to) return { opacity: 1, transform: [{ translateY: -share * logo.baseline }] };
+    if (!to) return { opacity: 1, transform: [{ translateY: -share * logo.bottom }] };
     const landed = progress(rect.top, 0, to.top || 1);
     return {
       opacity: 1 - progress(landed, 0.15, 0.7),
@@ -228,14 +227,14 @@ export function Opening({ ready, toCard }: Props) {
       ],
     };
   });
-  const letter = useAnimatedStyle(() => ({
-    transform: [{ translateY: letterDrop(time.get(), logo) }],
-  }));
   const line = useAnimatedProps(() => ({
     d: linePath(time.get(), logo),
     strokeWidth: lineThickness(time.get(), logo),
   }));
-  const upright = useAnimatedProps(() => ({ d: uprightPath(time.get(), logo) }));
+  const plus = useAnimatedProps(() => ({
+    d: plusPath(time.get(), logo),
+    strokeWidth: plusThickness(time.get(), logo),
+  }));
 
   if (over) return <StatusBar style="dark" />;
   return (
@@ -256,30 +255,17 @@ export function Opening({ ready, toCard }: Props) {
               { width: screen.width, height: screen.height, transformOrigin: [logo.x, logo.y, 0] },
               mark,
             ]}>
-            {/* Cut off at the line, so the B comes up from behind it. */}
-            <View style={[styles.letterWindow, { width: screen.width, height: logo.baseline }]}>
-              <Animated.View style={letter}>
-                <Svg width={screen.width} height={screen.height}>
-                  <Path
-                    d={LETTER_PATH}
-                    fill={Colors.logo.letter}
-                    fillRule="evenodd"
-                    transform={`translate(${logo.left} ${logo.top}) scale(${logo.scale})`}
-                  />
-                </Svg>
-              </Animated.View>
-            </View>
-            <Svg width={screen.width} height={screen.height} style={StyleSheet.absoluteFill}>
+            <Svg width={screen.width} height={screen.height}>
               <AnimatedPath
                 animatedProps={line}
-                stroke={Colors.logo.plus}
+                stroke={Colors.logo.letter}
                 strokeLinecap="round"
+                strokeLinejoin="round"
                 fill="none"
               />
               <AnimatedPath
-                animatedProps={upright}
+                animatedProps={plus}
                 stroke={Colors.logo.plus}
-                strokeWidth={logo.plusThickness}
                 strokeLinecap="round"
                 fill="none"
               />
@@ -301,8 +287,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     top: 0,
-  },
-  letterWindow: {
-    overflow: 'hidden',
   },
 });

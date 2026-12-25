@@ -33,6 +33,7 @@ const field = (over: Partial<CheckInField>): CheckInField => ({
   kind: "score",
   scoreLabels: SYMPTOM_SCORE_LABELS,
   unit: null,
+  goal: null,
   position: 0,
   systemKey: null,
   preset: null,

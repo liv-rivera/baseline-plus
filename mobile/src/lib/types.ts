@@ -9,6 +9,8 @@ export type CheckInField = {
   /** Five descriptions for score fields (1 to 5), four for faces fields (1 to 4). */
   scoreLabels: string[] | null;
   unit: string | null;
+  /** The person's own daily goal for a fluid, in `unit`. Missing from settings saved by an older version. */
+  goal?: number | null;
   position: number;
   /** Set for Energy, Soreness and Notes, which can be hidden but not deleted. */
   systemKey: 'energy' | 'soreness' | 'notes' | null;

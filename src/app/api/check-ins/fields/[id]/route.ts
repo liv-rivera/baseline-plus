@@ -7,7 +7,7 @@ import {
   setCheckInFieldRetired,
   updateCheckInField,
 } from "@/lib/checkIns";
-import type { CheckInField } from "@/lib/checkInValues";
+import { type CheckInField, parseGoal } from "@/lib/checkInValues";
 import { crossSiteResponse, isCrossSiteRequest } from "@/lib/sameOrigin";
 
 export const runtime = "nodejs";
@@ -33,8 +33,9 @@ export async function GET(request: Request, context: Context) {
 }
 
 /**
- * Hide a question, show it again, or edit it. Body: `{ "hidden": true }`, or `label` and `scoreLabels`
- * (a description for each score or face), one or both. Its answers are kept every time.
+ * Hide a question, show it again, or edit it. Body: `{ "hidden": true }`, or any of `label`, `scoreLabels`
+ * (a description for each score or face) and `goal` (a daily amount for fluids, or null for none, with
+ * the `unit` it was typed in). Its answers are kept every time.
  */
 export async function PUT(request: Request, context: Context) {
   if (isCrossSiteRequest(request)) return crossSiteResponse();
@@ -42,9 +43,9 @@ export async function PUT(request: Request, context: Context) {
   if (typeof owner !== "string") return owner;
   const body = await readJsonObject(request);
   if (body instanceof Response) return body;
-  const { hidden, label, scoreLabels } = body;
-  const edits = label !== undefined || scoreLabels !== undefined;
-  if (edits === (hidden !== undefined)) return apiError(400, "Send hidden, or what to edit: label, scoreLabels or both.");
+  const { hidden, label, scoreLabels, goal: typedGoal, unit } = body;
+  const edits = label !== undefined || scoreLabels !== undefined || typedGoal !== undefined;
+  if (edits === (hidden !== undefined)) return apiError(400, "Send hidden, or what to edit: label, scoreLabels or goal.");
   if (hidden !== undefined && typeof hidden !== "boolean") return apiError(400, "Say whether the question is hidden.");
   if (label !== undefined && typeof label !== "string") return apiError(400, "Give the question a name.");
   if (
@@ -58,9 +59,16 @@ export async function PUT(request: Request, context: Context) {
     if (!field) return gone();
     if (hidden === undefined) {
       if (scoreLabels && !field.scoreLabels) return apiError(400, "That question has no descriptions.");
-      const result = await updateCheckInField(owner, id, { label, scoreLabels });
+      const goal = typedGoal === undefined ? undefined : parseGoal(field, typedGoal, unit);
+      if (goal && typeof goal === "object") return apiError(400, goal.error);
+      const result = await updateCheckInField(owner, id, { label, scoreLabels, goal });
       if (!result.ok) return apiError(400, result.message);
       const { label: name } = result.field;
+      if (goal !== undefined)
+        return await questionsChanged(
+          owner,
+          label !== undefined || scoreLabels ? `Saved ${name}.` : goal === null ? `${name} has no daily goal now.` : `Saved the daily goal for ${name}.`,
+        );
       if (!scoreLabels) return await questionsChanged(owner, `Renamed to ${name}.`);
       return await questionsChanged(owner, label === undefined ? `Saved the descriptions for ${name}.` : `Saved ${name}.`);
     }

@@ -39,6 +39,7 @@ const migrationFiles = [
   "018_analysis_results.sql",
   "019_beta_requests.sql",
   "020_usage_counts.sql",
+  "021_fluid_goal.sql",
   "024_coach_notes.sql",
 ];
 
@@ -1720,7 +1721,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     });
 
     it("switches fluids between litres and ounces, converting saved answers", async () => {
-      const { addCheckInField, applyCheckInPreset, getFluidUnit, listCheckInFields, readCheckIn, saveCheckIn, setFluidUnit } =
+      const { addCheckInField, applyCheckInPreset, getFluidUnit, listCheckInFields, readCheckIn, saveCheckIn, setFluidUnit, updateCheckInField } =
         await import("./checkIns");
       const owner = randomUUID();
       await pool.query("INSERT INTO users (id,email,display_name) VALUES ($1,$2,'Fluids')", [owner, `${owner}@example.test`]);
@@ -1730,12 +1731,19 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       const sodium = await addCheckInField(owner, { label: "Sodium tabs", kind: "number", unit: "g" });
       if (!water.ok || !sodium.ok) throw new Error("field setup failed");
       const fluids = (await listCheckInFields(owner)).find((f) => f.label === "Fluids")!;
+      expect(fluids.goal).toBeNull();
+      expect(await updateCheckInField(owner, fluids.id, { goal: 2.5 })).toMatchObject({ ok: true, field: { goal: 2.5 } });
+      // Renaming keeps the goal, and only fluids can have one.
+      expect(await updateCheckInField(owner, fluids.id, { label: "Fluids" })).toMatchObject({ ok: true, field: { goal: 2.5 } });
+      await expect(updateCheckInField(owner, sodium.field.id, { goal: 2 })).rejects.toThrow();
       await saveCheckIn(owner, "2026-11-20", { [fluids.id]: "2", [water.field.id]: "0.5", [sodium.field.id]: "3" });
 
       await setFluidUnit(owner, "oz");
       expect(await getFluidUnit(owner)).toBe("oz");
       let fields = await listCheckInFields(owner);
       expect(fields.find((f) => f.id === fluids.id)?.unit).toBe("oz");
+      expect(fields.find((f) => f.id === fluids.id)?.goal).toBe(84.54);
+      expect(fields.find((f) => f.id === water.field.id)?.goal).toBeNull();
       expect(fields.find((f) => f.id === sodium.field.id)?.unit).toBe("g");
       let answers = (await readCheckIn(owner, "2026-11-20"))!.answers;
       expect(answers[fluids.id]).toEqual({ kind: "number", number: 67.63 });
@@ -1747,7 +1755,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
       expect((await readCheckIn(owner, "2026-11-20"))!.answers[fluids.id]).toEqual({ kind: "number", number: 67.63 });
       await setFluidUnit(owner, "L");
       fields = await listCheckInFields(owner);
-      expect(fields.find((f) => f.id === fluids.id)?.unit).toBe("L");
+      expect(fields.find((f) => f.id === fluids.id)).toMatchObject({ unit: "L", goal: 2.5 });
+      expect(await updateCheckInField(owner, fluids.id, { goal: null })).toMatchObject({ ok: true, field: { goal: null } });
       answers = (await readCheckIn(owner, "2026-11-20"))!.answers;
       expect(answers[fluids.id]).toEqual({ kind: "number", number: 2 });
 

@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/BrandMark";
 import Link from "next/link";
 import { compactLinks, footerGroups, MEDICAL_DISCLAIMER, REQUEST_ACCESS } from "./siteLinks";
 import styles from "./SiteFooter.module.css";
@@ -30,7 +31,7 @@ export function SiteFooter({ variant = "full", className, requestLabel }: { vari
         <div className={styles.top}>
           <div className={styles.brandBlock}>
             <Link className={styles.brand} href="/about">
-              <span className={styles.mark} aria-hidden="true">B</span>
+              <BrandMark className={styles.mark} />
               Baseline+
             </Link>
             <p className={styles.blurb}>

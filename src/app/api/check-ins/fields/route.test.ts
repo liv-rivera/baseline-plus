@@ -150,6 +150,23 @@ it("saves descriptions, only for a question that has them", async () => {
   expect((await hide("f1", { scoreLabels: [1, 2] })).status).toBe(400);
 });
 
+it("saves or removes a daily goal, only for fluids", async () => {
+  m.listCheckInFields.mockResolvedValue([
+    { id: "f1", label: "Energy", kind: "score", unit: null, retired: false },
+    { id: "w", label: "Water", kind: "number", unit: "oz", retired: false },
+  ]);
+  m.updateCheckInField.mockResolvedValue({ ok: true, field: { id: "w", label: "Water" } });
+  expect((await (await hide("w", { goal: 2, unit: "L" })).json()).message).toBe("Saved the daily goal for Water.");
+  expect(m.updateCheckInField).toHaveBeenLastCalledWith("owner-1", "w", { goal: 67.63 });
+  expect((await (await hide("w", { goal: null })).json()).message).toBe("Water has no daily goal now.");
+  expect(m.updateCheckInField).toHaveBeenLastCalledWith("owner-1", "w", { goal: null });
+  expect((await (await hide("w", { goal: 64, label: "Water" })).json()).message).toBe("Saved Water.");
+  m.updateCheckInField.mockClear();
+  expect((await hide("w", { goal: 0 })).status).toBe(400);
+  expect((await hide("f1", { goal: 64 })).status).toBe(400);
+  expect(m.updateCheckInField).not.toHaveBeenCalled();
+});
+
 it("hides or edits, never both at once", async () => {
   expect((await hide("f1", {})).status).toBe(400);
   expect((await hide("f1", { hidden: true, label: "Pep" })).status).toBe(400);
