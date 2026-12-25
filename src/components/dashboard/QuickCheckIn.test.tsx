@@ -5,7 +5,7 @@ import type { CheckInField } from "@/lib/checkInValues";
 import { localToday } from "@/lib/localDate";
 import { QuickCheckIn } from "./QuickCheckIn";
 
-const base = { unit: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false, scoreLabels: null };
+const base = { unit: null, goal: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false, scoreLabels: null };
 const labels = ["None", "Mild", "Some", "Strong", "Severe"];
 const fields: CheckInField[] = [
   { ...base, id: "e", label: "Energy", kind: "score", scoreLabels: labels },

@@ -9,7 +9,7 @@ import { addDays } from "./trainingResponse";
 
 const TODAY = "2026-12-21";
 const field = (label: string, changes: Partial<CheckInField> = {}): CheckInField => ({
-  id: label, label, kind: "score", scoreLabels: [...SYMPTOM_SCORE_LABELS], unit: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false, ...changes,
+  id: label, label, kind: "score", scoreLabels: [...SYMPTOM_SCORE_LABELS], unit: null, goal: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false, ...changes,
 });
 const FIELDS = [field("Energy", { systemKey: "energy" }), field("Dizziness", { preset: "pots" })];
 /** One check-in a day, newest first. */
