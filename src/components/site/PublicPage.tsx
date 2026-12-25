@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/BrandMark";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
@@ -21,7 +22,7 @@ export function PublicPage({ children, requestLabel = "Request beta access" }: {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link className={styles.brand} href="/">
-            <span className={styles.mark} aria-hidden="true">B</span>
+            <BrandMark className={styles.mark} />
             Baseline+
           </Link>
           <nav aria-label="Site" className={styles.nav}>

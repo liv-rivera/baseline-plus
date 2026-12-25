@@ -44,6 +44,7 @@
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",
+    "brand:render": "node scripts/render-brand.mjs",
     "email:art": "node scripts/render-email-art.mjs",
     "staging:reset": "node scripts/reset-staging-database.mjs",
     "test:staging": "playwright test -c playwright.staging.config.ts",

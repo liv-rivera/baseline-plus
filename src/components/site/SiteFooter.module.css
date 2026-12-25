@@ -37,8 +37,7 @@
   border-radius: 9px;
   background: var(--brand-ink);
   color: var(--brand);
-  font-family: var(--font-serif);
-  font-size: 20px;
+  --brand-plus: var(--accent);
 }
 
 .blurb {

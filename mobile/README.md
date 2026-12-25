@@ -55,7 +55,7 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:3000
 
 ## Opening animation
 
-When the app starts from closed, a line settles flat and becomes the plus in the logo, then the green shrinks into the card on Today. It lives in `src/features/opening/`: the timing and shapes are in `timeline.ts`, the views in `opening.tsx`. It plays while the app loads, and with Reduce Motion on it's a still logo that fades.
+When the app starts from closed, a line settles flat and curls up into the b in the logo, then the green shrinks into the card on Today. It lives in `src/features/opening/`: the timing and shapes are in `timeline.ts`, the views in `opening.tsx`. It plays while the app loads, and with Reduce Motion on it's a still logo that fades.
 
 The native splash screen before it is the same plain green. Its image, `splash-blank.png`, is see-through on purpose: with no image at all, Expo builds a white iOS splash screen. Changes to the splash only show up after a new build (`npm run ios` or `npm run ios:device`).
 
