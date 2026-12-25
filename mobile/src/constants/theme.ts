@@ -16,7 +16,7 @@ export const Colors = {
 
   brand: '#143a2e',
   brandInk: '#f3eee4',
-  /** The B and the plus, as in the app icon. */
+  /** The b and the plus, as in the app icon. */
   logo: { letter: '#eaf5f0', plus: '#70d49f' },
 
   /** Main actions: near-black pills. */

@@ -40,7 +40,7 @@ it("sends invite emails with the sign-up link", async () => {
     Subject: "You're invited to try Baseline+",
     Text: expect.stringContaining("http://localhost:3000/?join=sam%40example.test"),
     HTML: expect.stringContaining('href="http://localhost:3000/?join=sam%40example.test"'),
-    Attachments: [{ Filename: "invite.jpg", ContentID: "invite", Content: expect.any(String) }],
+    Attachments: [{ Filename: "invite.jpg", ContentID: "invite", Content: expect.any(String) }, { Filename: "logo.png", ContentID: "logo" }],
   });
 });
 
@@ -71,7 +71,10 @@ it("sends through Gmail with an app password and can reach invitees", async () =
     to: "sam@example.test",
     subject: "You're invited to try Baseline+",
     html: expect.stringContaining("cid:invite"),
-    attachments: [expect.objectContaining({ cid: "invite", contentType: "image/jpeg" })],
+    attachments: [
+      expect.objectContaining({ cid: "invite", contentType: "image/jpeg" }),
+      expect.objectContaining({ cid: "logo", contentType: "image/png" }),
+    ],
   }));
   await expect(sendAccountEmail("verify", "sam@example.test", "x")).rejects.toThrow("Account email delivery failed.");
   vi.stubEnv("GMAIL_APP_PASSWORD", "");
@@ -91,7 +94,7 @@ it("sends HTML with the illustration inline through Resend", async () => {
     subject: "Reset your Baseline+ password",
     html: expect.stringContaining("cid:reset"),
     text: expect.stringContaining("https://baseline.example.test/reset/abc"),
-    attachments: [{ filename: "reset.png", content_id: "reset", content_type: "image/png", content: expect.any(String) }],
+    attachments: [{ filename: "reset.png", content_id: "reset", content_type: "image/png", content: expect.any(String) }, { filename: "logo.png", content_id: "logo" }],
   });
 });
 

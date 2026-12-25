@@ -19,7 +19,7 @@ export async function GET(request: Request) {
        WHERE a.user_id=ci.user_id AND a.local_date=ci.local_date),'[]') AS answers
       FROM daily_check_ins ci WHERE user_id=$1) c),'[]') AS check_ins,
     COALESCE((SELECT jsonb_agg(to_jsonb(f) ORDER BY f.position,f.label) FROM (
-      SELECT id,label,kind,score_labels,unit,position,preset,prompt_metrics,retired_at IS NOT NULL AS hidden,created_at
+      SELECT id,label,kind,score_labels,unit,goal,position,preset,prompt_metrics,retired_at IS NOT NULL AS hidden,created_at
       FROM check_in_fields WHERE user_id=$1) f),'[]') AS check_in_fields,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('date',local_date::text,'metric',metric_key,'value',value,'unit',unit,'computed_at',computed_at)
       ORDER BY local_date,metric_key) FROM daily_metric_aggregates WHERE user_id=$1),'[]') AS daily_readings,
@@ -54,7 +54,7 @@ export async function GET(request: Request) {
           energy: "rating 1–5",
           soreness: "rating 1–5",
           check_in_answers:
-            "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz); range 1–4 when a fluid amount was given as a range instead of a number (under 1, 1 to 2, 2 to 3, 3 or more L; under 32, 32 to 64, 64 to 96, 96 or more oz)",
+            "score 1–5 described by the field's score_labels (faces fields: 1–4 for 😞 😐 🙂 😃, also described by score_labels); number in the field's unit (fluids in L or US fl oz); range 1–4 when a fluid amount was given as a range instead of a number (under 1, 1 to 2, 2 to 3, 3 or more L; under 32, 32 to 64, 64 to 96, 96 or more oz); a field's goal is the daily amount you set for yourself, in its unit",
           daily_readings:
             "hrv_sdnn in ms (Apple Health), hrv_rmssd in ms (Garmin, Oura), resting_heart_rate in bpm; one value per day from the latest import; high_heart_rate_alerts is a count",
           usage_counts: "which parts of Baseline+ you used on each UTC date; nothing you entered",

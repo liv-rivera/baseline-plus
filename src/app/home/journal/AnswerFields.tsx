@@ -95,6 +95,26 @@ function FaceButtons({ name, labels, value, onPick }: { name: string; labels: st
   );
 }
 
+/** The rough amounts for a fluid. Plain labels, because more isn't better for everyone. */
+function RangeButtons({ name, ranges, value, onPick }: { name: string; ranges: readonly FluidRange[]; value: number | null; onPick: (step: number) => void }) {
+  return (
+    <div className={styles.ranges} role="radiogroup" aria-label={name}>
+      {ranges.map((range, i) => (
+        <button
+          key={range.from}
+          type="button"
+          role="radio"
+          aria-checked={value === i + 1}
+          className={value === i + 1 ? styles.selected : undefined}
+          onClick={() => onPick(i + 1)}
+        >
+          {range.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * A fluid amount: tap a range or type the exact number. Typing selects the range it falls in, and
  * the number is what counts. Tapping a different range replaces the number.
@@ -135,7 +155,8 @@ export function FluidField({
       <legend className={styles.label}>{field.label}</legend>
       <input type="hidden" name={`unit_${field.id}`} value={field.unit ?? ""} />
       <input type="hidden" name={`range_${field.id}`} value={number ? "" : (range ?? "")} />
-      <FaceButtons name={field.label} labels={ranges.map((r) => r.label)} value={selected} onPick={pick} />
+      {field.goal !== null && <p className={styles.goal}>Your daily goal: {field.goal} {field.unit}</p>}
+      <RangeButtons name={field.label} ranges={ranges} value={selected} onPick={pick} />
       <label className={styles.exact}>
         <span>Or the exact amount</span>
         <span className={styles.numberInput}>

@@ -218,3 +218,13 @@
   align-items: end;
   gap: 8px;
 }
+
+.goal div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section .goal input[name="goal"] {
+  width: 120px;
+}

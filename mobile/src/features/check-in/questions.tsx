@@ -79,7 +79,6 @@ function Field({
         return (
           <Fluid
             field={field}
-            faces={settings.faces}
             ranges={ranges}
             initial={initial}
             initialRange={saved?.kind === 'range' ? saved.range : null}
@@ -148,18 +147,16 @@ function Score({ field, initial, onChange }: AnswerProps<number | null>) {
 }
 
 /** Four faces with a description under each. */
-const faceChoices = (faces: string[], captions: string[]) =>
-  faces.map((face, i) => ({ value: i + 1, label: face, caption: captions[i], spoken: captions[i] ?? face }));
-
 function Faces({ field, faces, initial, onChange }: AnswerProps<number | null> & { faces: string[] }) {
   const [value, change] = useAnswer(initial, onChange);
+  const captions = field.scoreLabels ?? [];
   return (
     <Choices
       name={field.label}
       perRow={2}
       value={value}
       onChange={change}
-      choices={faceChoices(faces, field.scoreLabels ?? [])}
+      choices={faces.map((face, i) => ({ value: i + 1, label: face, caption: captions[i], spoken: captions[i] ?? face }))}
     />
   );
 }
@@ -252,14 +249,12 @@ function NumberBox({ field, initial, max, onChange }: AnswerProps<number | null>
  */
 function Fluid({
   field,
-  faces,
   ranges,
   initial,
   initialRange,
   max,
   onChange,
 }: AnswerProps<number | null> & {
-  faces: string[];
   ranges: FluidRange[];
   initialRange: number | null;
   max: number;
@@ -276,6 +271,11 @@ function Fluid({
   const selected = typeof amount === 'number' ? matchingRange(ranges, amount) : range;
   return (
     <>
+      {field.goal ? (
+        <AppText variant="small">
+          Your daily goal: {field.goal} {field.unit}
+        </AppText>
+      ) : null}
       <Choices
         name={field.label}
         perRow={2}
@@ -289,10 +289,7 @@ function Fluid({
           setRange(next);
           onChange(next === null ? null : { range: next });
         }}
-        choices={faceChoices(
-          faces,
-          ranges.map((r) => r.label)
-        )}
+        choices={ranges.map((range, i) => ({ value: i + 1, label: range.label, spoken: range.label }))}
       />
       <AppText variant="small" tone="muted">
         Or the exact amount

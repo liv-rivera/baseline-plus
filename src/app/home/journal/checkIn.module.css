@@ -49,6 +49,12 @@
   grid-template-columns: repeat(2, minmax(0, 120px));
 }
 
+.form .ranges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
 .form .ten {
   grid-template-columns: repeat(11, minmax(0, 1fr));
   gap: 3px;
@@ -56,6 +62,7 @@
 
 .form .scale button,
 .form .yesNo button,
+.form .ranges button,
 .form .tags button,
 .form .secondary {
   justify-self: stretch;
@@ -98,6 +105,17 @@
   text-align: center;
 }
 
+.form .ranges button {
+  padding: 0 6px;
+  font-size: 14px;
+}
+
+.goal {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
 .form .ten button {
   padding: 0;
   font-size: 15px;
@@ -106,6 +124,7 @@
 .form .faces button:hover,
 .form .scale button:hover,
 .form .yesNo button:hover,
+.form .ranges button:hover,
 .form .tags button:hover,
 .form .secondary:hover {
   border-color: var(--accent);
@@ -125,6 +144,7 @@
 
 .form .scale button.selected,
 .form .yesNo button.selected,
+.form .ranges button.selected,
 .form .tags button.selected {
   border-color: var(--accent);
   background: var(--accent);
@@ -313,6 +333,7 @@
 
 /* Segmented controls: one soft track, the chosen answer lifts out of it. */
 .journal .scale,
+.journal .ranges,
 .journal .yesNo {
   gap: 4px;
   padding: 4px;
@@ -331,6 +352,7 @@
 }
 
 .journal .scale button,
+.journal .ranges button,
 .journal .yesNo button {
   min-height: 40px;
   padding: 0;
@@ -347,6 +369,7 @@
 }
 
 .journal .scale button:hover,
+.journal .ranges button:hover,
 .journal .yesNo button:hover {
   border: 0;
   background: rgba(255, 255, 255, 0.8);
@@ -354,6 +377,7 @@
 }
 
 .journal .scale button.selected,
+.journal .ranges button.selected,
 .journal .yesNo button.selected {
   background: var(--accent);
   color: #ffffff;
@@ -413,6 +437,15 @@
 
 .journal .exact {
   margin-top: 10px;
+}
+
+.journal .goal {
+  margin-bottom: 10px;
+}
+
+.journal .ranges button {
+  padding: 0 6px;
+  font-size: 14px;
 }
 
 /* Notes: tags as soft chips, then the free text. */

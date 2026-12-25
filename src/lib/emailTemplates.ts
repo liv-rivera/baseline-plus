@@ -2,7 +2,7 @@
 // Each one has a plain-text version and an HTML version that matches the site: neutral
 // near-white page, white card, serif headline, near-black pill button. The HTML sticks to
 // what email apps reliably support: tables for layout, inline styles, no web fonts (the
-// serif falls back to Georgia), and one image sent inside the email (cid:) rather than
+// serif falls back to Georgia), and images sent inside the email (cid:) rather than
 // loaded from a server. The invite leads with a real photo; the others with an illustration.
 
 import { emailArt, type EmailArtName } from "./emailArt.ts";
@@ -111,7 +111,7 @@ function render(layout: Layout) {
           <td style="padding:0 4px 20px;">
             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border-radius:9px;background-color:${colors.brand};font-family:${serif};font-size:18px;line-height:30px;color:${colors.brandInk};">B</td>
+                <td width="30" height="30" style="width:30px;height:30px;line-height:0;"><img src="cid:logo" width="30" height="30" alt="" style="display:block;width:30px;height:30px;border:0;"></td>
                 <td style="padding-left:10px;font-family:${serif};font-size:24px;letter-spacing:-0.2px;color:${colors.ink};">Baseline+</td>
               </tr>
             </table>
@@ -310,13 +310,11 @@ export function composeAccountEmail(action: AccountEmailAction, email: string, u
     subject,
     text,
     html: render(layout),
-    images: [
-      {
-        contentId: layout.art,
-        filename: `${layout.art}.${emailArt[layout.art].extension}`,
-        contentType: emailArt[layout.art].contentType,
-        base64: emailArt[layout.art].base64,
-      },
-    ],
+    images: [layout.art, "logo" as const].map((name) => ({
+      contentId: name,
+      filename: `${name}.${emailArt[name].extension}`,
+      contentType: emailArt[name].contentType,
+      base64: emailArt[name].base64,
+    })),
   };
 }
