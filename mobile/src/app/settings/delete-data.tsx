@@ -49,8 +49,8 @@ export default function DeleteDataScreen() {
   return (
     <Screen title="Delete all data" underBar>
       <AppText>
-        This permanently removes every saved day, activity, import, reading and check-in, your About you answers and
-        your usage counts. It also stops Apple Health sync and disconnects Oura and Garmin, so they don&apos;t bring
+        This permanently removes every saved day, activity, import, reading and check-in, your About you answers,
+        your notes for a coach or doctor and your usage counts. It also stops Apple Health sync and disconnects Oura and Garmin, so they don&apos;t bring
         days back. It can&apos;t be undone.
       </AppText>
       <AppText tone="muted">

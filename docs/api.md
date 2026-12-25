@@ -85,6 +85,8 @@ The rest of the app's settings screens. Every change answers with a `message` to
 | `PUT /api/check-ins/settings` | `{ "checkInTime": "morning" }` or `{ "fluidUnit": "oz" }` | Saves one setting. A new fluid unit converts saved amounts |
 | `GET /api/about-you` | | `answers`, the `choices` for each question and `limits` |
 | `PUT /api/about-you` | the whole `answers` object | Saves it. A missing answer is a 400, never taken as cleared |
+| `GET /api/coach-notes` | | The `notes` for a coach or doctor, and the `conditions`, recent `flares` and `asOf` that can be added. Those are empty while the notes are off |
+| `PUT /api/coach-notes` | the whole `notes` object | Saves it, or turns it on or off with `on`. Answers like the GET. The app makes the page, so there's no way to fetch or send a finished one |
 | `GET /api/connections` | | Connected services with `needsReconnect`, `lastSyncedAt` and `problem`, and whether Oura can be connected |
 | `POST /api/connections/{provider}` | | Syncs `oura` or `garmin` now. `ok` is false when the service refused, and `message` says why |
 | `DELETE /api/connections/{provider}` | | Disconnects it. Its days stay |

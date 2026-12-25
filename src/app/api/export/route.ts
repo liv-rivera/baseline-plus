@@ -33,6 +33,9 @@ export async function GET(request: Request) {
     (SELECT jsonb_build_object('birth_year',birth_year,'conditions',conditions,'other_conditions',other_conditions,'goals',goals,
       'activities',activities,'exercise_frequency',exercise_frequency,'updated_at',updated_at)
       FROM about_you WHERE user_id=$1) AS about_you,
+    (SELECT jsonb_build_object('turned_on',enabled,'how_it_affects_me',affects,'what_i_limit_or_avoid',limits,'what_helps',helps,
+      'added_from_records',include,'updated_at',updated_at)
+      FROM coach_notes WHERE user_id=$1) AS notes_for_coach_or_doctor,
     jsonb_build_object(
       'turned_on',COALESCE((SELECT enabled FROM usage_choices WHERE user_id=$1),true),
       'days',COALESCE((SELECT jsonb_agg(jsonb_build_object('date',day::text,'used',used) ORDER BY day) FROM (

@@ -43,7 +43,8 @@ export default function DataScreen() {
         </AppText>
         <AppText>
           Baseline+ keeps your account details, your daily totals and activities, the heart rate and HRV readings you
-          bring in, and your check-ins with the questions you set up. Only you can see them.
+          bring in, your check-ins with the questions you set up, and your notes for a coach or doctor if you write any.
+          Only you can see them, unless you share those notes or a download yourself.
         </AppText>
         <TextLink
           role="link"

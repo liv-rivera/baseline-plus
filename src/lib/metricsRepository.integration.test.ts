@@ -39,6 +39,7 @@ const migrationFiles = [
   "018_analysis_results.sql",
   "019_beta_requests.sql",
   "020_usage_counts.sql",
+  "024_coach_notes.sql",
 ];
 
 const makeMetric = (
@@ -199,6 +200,23 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     const { deleteAllRecords } = await import("./deleteAllData");
     await deleteAllRecords(userId);
     expect((await read(userId)).rows).toEqual([]);
+  });
+
+  it("keeps one person's notes for a coach or doctor off until they turn them on, and deletes them with the rest", async () => {
+    const { NO_NOTES } = await import("./coachNotes");
+    const { readCoachNotes, saveCoachNotes } = await import("./coachNotesRepository");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const notes = { on: true, affects: "Dizzy when I stand", limits: "Heat", helps: "Salt", include: ["name" as const, "flares" as const] };
+
+    expect(await readCoachNotes(userId)).toEqual(NO_NOTES);
+    await saveCoachNotes(userId, notes);
+    await saveCoachNotes(userId, { ...notes, on: false });
+    // Turning them off keeps the text.
+    expect(await readCoachNotes(userId)).toEqual({ ...notes, on: false });
+    expect(await readCoachNotes(legacyUser)).toEqual(NO_NOTES);
+
+    await deleteAllRecords(userId);
+    expect(await readCoachNotes(userId)).toEqual(NO_NOTES);
   });
 
   it("saves imported symptoms, workouts and alerts once, apart from what the person entered", async () => {
@@ -645,6 +663,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     await insertDailyMetrics(userId, [makeMetric(date)]);
     const { saveVitals } = await import("./vitalsRepository");
     await saveVitals(userId, [{ date, hrv: 42, restingHeartRate: null }]);
+    const { saveCoachNotes } = await import("./coachNotesRepository");
+    await saveCoachNotes(userId, { on: true, affects: "Dizzy", limits: "", helps: "", include: [] });
     const response = await GET(request);
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(await response.json()).toMatchObject({
@@ -670,6 +690,7 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
         expect.objectContaining({ label: "Energy", kind: "score", hidden: false, score_labels: expect.any(Array) }),
       ]),
       daily_readings: [expect.objectContaining({ date, metric: "hrv_sdnn", value: 42, unit: "ms" })],
+      notes_for_coach_or_doctor: { turned_on: true, how_it_affects_me: "Dizzy", added_from_records: [] },
     });
     expect(
       (await call("unlink-account", { accountId: "other" }, { cookie })).status,

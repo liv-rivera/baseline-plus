@@ -85,6 +85,28 @@ export type AboutYou = {
   limits: { otherConditions: number };
 };
 
+/** What can be added to the notes from the account and records. */
+export type NotesInclude = 'name' | 'conditions' | 'flares';
+
+export type CoachNotes = {
+  on: boolean;
+  affects: string;
+  limits: string;
+  helps: string;
+  include: NotesInclude[];
+};
+
+/** GET /api/coach-notes. Conditions and flares are empty while the notes are off. */
+export type CoachNotesView = {
+  notes: CoachNotes;
+  conditions: string[];
+  /** The last six months, newest first. */
+  flares: Omit<Flare, 'trainedDays'>[];
+  /** The newest check-in. */
+  asOf: string | null;
+  maxLength: number;
+};
+
 /** GET /api/connections */
 export type Connections = {
   connections: {
