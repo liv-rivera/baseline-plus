@@ -24,9 +24,9 @@ test('nothing picked means nothing to swap', () => {
   assert.equal(findSwaps('run', 30, []), null);
 });
 
-test('a swap is always shorter than the plan', () => {
+test('a swap is never longer than the plan', () => {
   for (const { planned, found, name } of everyAnswer())
-    for (const { minutes } of found.swaps) assert.ok(minutes >= 5 && minutes < planned, name);
+    for (const { minutes } of found.swaps) assert.ok(minutes >= 5 && minutes <= planned, name);
 });
 
 test('picking one more thing never makes a swap longer', () => {
@@ -63,7 +63,30 @@ test('the closest swap to the plan comes first', () => {
   assert.equal(findSwaps('ride', 60, ['dizzy'])?.swaps[0].id, 'indoorBike');
   assert.equal(findSwaps('swim', 30, ['joints'])?.swaps[0].id, 'easySwim');
   assert.equal(findSwaps('run', 45, ['tired'])?.swaps[0].minutes, 20);
-  assert.equal(findSwaps('run', 45, ['tired', 'joints'])?.swaps[0].minutes, 15);
+  assert.equal(findSwaps('run', 45, ['tired', 'joints'])?.swaps[0].minutes, 20);
+  assert.equal(findSwaps('run', 45, ['tired', 'head'])?.swaps[0].minutes, 15);
+  assert.equal(findSwaps('ride', 60, ['dizzy'])?.swaps[0].minutes, 30);
+});
+
+test('heat, joint pain and stomach trouble keep the planned length, alone or two at once', () => {
+  const full: Trouble[] = ['joints', 'heat', 'stomach'];
+  for (const { picked, found, name } of everyAnswer())
+    if (picked.length < 3 && picked.every((id) => full.includes(id))) assert.ok(found.sameLength, name);
+});
+
+test('a reason to do less always shortens it', () => {
+  for (const { planned, picked, found, name } of everyAnswer()) {
+    if (['tired', 'breath', 'head'].some((id) => picked.includes(id as Trouble)) || picked.length > 2)
+      for (const { minutes } of found.swaps) assert.ok(minutes <= planned / 2, name);
+    if (picked.includes('dizzy')) for (const { minutes } of found.swaps) assert.ok(minutes <= 30, name);
+  }
+});
+
+test('someone who crashes after effort never gets more than half, or more than anyone else', () => {
+  for (const { activity, planned, picked, found, name } of everyAnswer())
+    findSwaps(activity, planned, picked, true)?.swaps.forEach(({ minutes }, i) =>
+      assert.ok(minutes <= planned / 2 && minutes <= found.swaps[i].minutes, name)
+    );
 });
 
 test('the wording keeps to the safety rules', () => {

@@ -10,16 +10,25 @@ import { TextLink } from '@/components/text-link';
 import { Colors, Spacing } from '@/constants/theme';
 import { Chips } from '@/features/settings/chips';
 import { ACTIVITIES, findSwaps, GET_HELP, LENGTHS, TROUBLES, type Activity, type Swaps, type Trouble } from '@/features/swaps/swaps';
+import type { AboutYou } from '@/lib/types';
+import { useCached } from '@/lib/use-cached';
 
 const lengths = LENGTHS.map((value) => ({ value, label: String(value) }));
 
-/** Gentler versions of today's workout. All of it happens on the phone, and nothing is kept. */
+/** The choice in About you for ME/CFS and Long COVID. */
+const CRASHES = 'me-cfs';
+
+/**
+ * Gentler versions of today's workout, worked out on the phone. Nothing picked here is kept.
+ * Without a connection About you is missing, and the note under a full-length swap covers for it.
+ */
 export default function WorkoutSwapsScreen() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [planned, setPlanned] = useState<number>(30);
   const [troubles, setTroubles] = useState<Trouble[]>([]);
+  const crashProne = useCached<AboutYou>('/api/about-you').data?.answers.conditions.includes(CRASHES) ?? false;
   // After a crash the answer is rest, whatever was planned.
-  const found = activity || troubles.includes('crash') ? findSwaps(activity ?? 'walk', planned, troubles) : null;
+  const found = activity || troubles.includes('crash') ? findSwaps(activity ?? 'walk', planned, troubles, crashProne) : null;
 
   return (
     <Screen title="A gentler workout" underBar>
@@ -55,7 +64,7 @@ export default function WorkoutSwapsScreen() {
       </Card>
 
       {found ? (
-        <Results found={found} />
+        <Results found={found} planned={planned} crashProne={crashProne} />
       ) : (
         <AppText tone="muted">
           {activity ? 'Pick what is bothering you to see gentler versions.' : 'Pick a workout to see gentler versions.'}
@@ -76,22 +85,38 @@ export default function WorkoutSwapsScreen() {
   );
 }
 
-function Results({ found: { rest, swaps, why } }: { found: Swaps }) {
+type ResultsProps = { found: Swaps; planned: number; crashProne: boolean };
+
+function Results({ found: { sameLength, rest, swaps, why }, planned, crashProne }: ResultsProps) {
+  const restCard = (
+    <Card tone="soft">
+      <AppText variant="heading" accessibilityRole="header">
+        {rest.title}
+      </AppText>
+      <AppText>{rest.text}</AppText>
+    </Card>
+  );
   return (
     <>
-      <Card tone="soft">
-        <AppText variant="heading" accessibilityRole="header">
-          {rest.title}
-        </AppText>
-        <AppText>{rest.text}</AppText>
-      </Card>
+      {sameLength ? (
+        <Card tone="soft">
+          <AppText variant="heading" accessibilityRole="header">
+            You can still get your {planned} minutes in
+          </AppText>
+          <AppText>
+            Same length, easier on you. If effort tends to set you back the day after, go shorter.
+          </AppText>
+        </Card>
+      ) : (
+        restCard
+      )}
       {swaps.length ? (
         <Card style={styles.list}>
           {swaps.map(({ id, title, how, minutes }, index) => (
             <View key={id} style={[styles.swap, index > 0 && styles.divider]}>
               <AppText variant="heading">{title}</AppText>
               <AppText variant="label" tone="accent">
-                Up to {minutes} minutes
+                {minutes === planned ? `${minutes} minutes, as planned` : `Up to ${minutes} minutes`}
               </AppText>
               <AppText tone="muted">{how}</AppText>
             </View>
@@ -99,10 +124,17 @@ function Results({ found: { rest, swaps, why } }: { found: Swaps }) {
           <AppText style={[styles.swap, styles.divider]}>Stop if you feel worse. Stopping early is fine.</AppText>
         </Card>
       ) : null}
+      {sameLength ? restCard : null}
       <Card>
         <AppText variant="heading" accessibilityRole="header">
           {swaps.length ? 'Why these' : 'Why rest'}
         </AppText>
+        {crashProne && swaps.length ? (
+          <AppText tone="muted">
+            Kept to half or less, because About you says you have ME/CFS or Long COVID, where setbacks can show up a day
+            or two after effort.
+          </AppText>
+        ) : null}
         {why.map(({ id, label, why: reason, source }) => (
           <View key={id} style={styles.why}>
             <AppText variant="label">{label}</AppText>

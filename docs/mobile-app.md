@@ -80,14 +80,25 @@ The website has its own reminder, which isn't switched on yet ([how-it-works.md]
 
 ## How workout swaps work
 
-**Not up to your workout?** on Today opens a screen with two questions: what was planned, and what's bothering you. The answer comes from a fixed list of 13 easy sessions in `mobile/src/features/swaps/swaps.ts`. Nothing is learned from anyone's records, sent or saved, so it also works without a connection.
+**Not up to your workout?** on Today opens a screen with two questions: what was planned, and what's bothering you. The answer comes from a fixed list of 13 easy sessions in `mobile/src/features/swaps/swaps.ts`. Nothing picked is sent or saved, and it works without a connection. The one thing it reads is whether About you has ME/CFS and Long COVID ticked.
 
 - Each thing that can be bothering someone rules sessions out. Dizziness leaves only sitting or lying down indoors, joint pain leaves out anything that jolts, and so on. What's left is shown closest to the plan first.
-- A swap is at most half the planned length, or a third when more than one thing is picked, rounded down to 5 minutes. The app never offers something longer or harder than the plan.
-- Rest is always the first card. After a crash it's the only one.
+- A swap keeps the planned length where that's reasonable, so nobody loses a workout they could have had. It's never longer or harder than the plan.
+
+  | Picked | Length |
+  | --- | --- |
+  | Heat, joint pain or stomach trouble, alone or two together | As planned |
+  | Dizziness | Up to 30 minutes, about where the POTS programme in the source starts |
+  | Very tired, wheezy or headache | Half |
+  | Two of those three, or three or more things of any kind | A third |
+  | Anything, with ME/CFS and Long COVID ticked in About you | At most half |
+  | In a crash | Rest only |
+
+- Chair yoga, seated strength and lying-down stretching stop at 30 minutes whatever was planned.
+- Rest is always offered. It comes first when the swaps are shorter, after them when they aren't, and it's the only card in a crash.
 - The tests go through every combination, and check the wording against `src/lib/research/wording.ts`.
 
-Each reason links to its source. The sources support the direction, such as sitting instead of standing with POTS, but not the lengths, which are our own cautious pick. No clinician has reviewed the list, and the screen says so. That review comes before testers get the app ([testflight.md](testflight.md)).
+Each reason links to its source. The sources support the direction, such as sitting instead of standing with POTS, but the lengths are our own pick. No clinician has reviewed the list, and the screen says so. That review comes before testers get the app ([testflight.md](testflight.md)).
 
 ## How the app signs in
 
