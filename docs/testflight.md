@@ -28,6 +28,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 1. **Sign in with Apple, or no Google button.** [Guideline 4.8](https://developer.apple.com/app-store/review/guidelines/#login-services) wants a private log-in option beside Google. The steps are in [mobile-app.md](mobile-app.md#apple). Leaving the Google button out of the beta is the quick way.
 2. **A sample account with recent days** for Apple's reviewer. The sample data is dated from the day it was loaded, so load it again on the live site just before you submit, or Today looks empty. To do that, paste all of `database/seed.sql` into Neon's SQL Editor with the production branch selected and run it. It only touches the sample account's records.
 3. **A run on a real iPhone**, Apple Health included.
+4. **A clinician's review of the workout swaps.** Someone qualified, such as a physiotherapist who works with chronic illness, needs to go through `mobile/src/features/swaps/swaps.ts`: which sessions are offered for what, the lengths, and when not to exercise. Then take "no clinician has reviewed them yet" off the screen. Without a review, leave the link off Today in the build testers get.
 
 ## When the membership starts
 
@@ -42,7 +43,7 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 
 **Beta App Description**
 
-> Baseline+ helps people with chronic conditions see how their symptoms, sleep and activity fit together. Answer a short daily check-in, connect Apple Health if you like, and look back at what your own records show. It describes what happened. It doesn't diagnose, predict or tell you how much to do.
+> Baseline+ helps people with chronic conditions see how their symptoms, sleep and activity fit together. Answer a short daily check-in, connect Apple Health if you like, and look back at what your own records show. It describes what happened. It doesn't diagnose or predict, and it never tells you to do more.
 
 **What to Test**
 

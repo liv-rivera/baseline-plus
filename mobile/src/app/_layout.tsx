@@ -85,6 +85,7 @@ export default function RootLayout() {
               {EVENT_SCREENS.map((name) => (
                 <Stack.Screen key={name} name={`events/${name}`} options={backBar} />
               ))}
+              <Stack.Screen name="workout-swaps" options={backBar} />
               {SETTINGS_SCREENS.map((name) => (
                 <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
               ))}
