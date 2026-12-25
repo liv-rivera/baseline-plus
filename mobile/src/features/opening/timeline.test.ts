@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
-  letterDrop,
   linePath,
   lineThickness,
   LOGO_MS,
   panelOpacity,
   panelRect,
   placeLogo,
+  plusPath,
+  plusThickness,
   REVEAL_MS,
   ringShare,
   riseShare,
-  uprightPath,
 } from './timeline.ts';
 
 const screen = { width: 390, height: 844 };
@@ -23,26 +24,50 @@ const close = (actual: number, expected: number) =>
 
 test('starts as a plain green screen, like the native splash', () => {
   assert.equal(linePath(0, logo), '');
-  assert.equal(uprightPath(0, logo), '');
-  assert.ok(letterDrop(0, logo) > logo.letterHeight);
+  assert.equal(plusPath(0, logo), '');
 });
 
-test('the line settles flat under the B', () => {
-  const [, startY, , endY] = numbers(linePath(900, logo));
-  close(startY, logo.baseline);
-  close(endY, logo.baseline);
+test('the line settles flat across the whole screen', () => {
+  const points = numbers(linePath(870, logo));
+  points.filter((_, i) => i % 2).forEach((y) => close(y, logo.baseline));
+  close(points[0], -10);
+  close(points[points.length - 2], screen.width + 10);
 });
 
-test('the finished line is the crossbar of the plus', () => {
-  const [x0, y0, x1, y1] = numbers(linePath(LOGO_MS, logo));
-  close(x0, logo.plusX - logo.plusArm);
-  close(x1, logo.plusX + logo.plusArm);
-  close(y0, logo.plusY);
-  close(y1, logo.plusY);
-  assert.equal(lineThickness(LOGO_MS, logo), logo.plusThickness);
-  const [, top, bottom] = numbers(uprightPath(LOGO_MS, logo));
-  close(bottom - top, logo.plusArm * 2);
-  assert.equal(letterDrop(LOGO_MS, logo), 0);
+test('the curl starts from the same flat line', () => {
+  const [round, up] = linePath(880.001, logo).split('M').slice(1).map(numbers);
+  close(round[0], -10);
+  close(up[0], screen.width + 10);
+  close(round[1], logo.baseline);
+  close(up[1], logo.baseline);
+});
+
+test('the finished line is the b in the app icon', () => {
+  const icon = readFileSync(new URL('../../../../scripts/brand/logo.svg', import.meta.url), 'utf8');
+  const [letter, plus] = [...icon.matchAll(/ d="([^"]+)"/g)].map((match) => numbers(match[1]));
+  const [stemX, stemTop, bowlY, radius, , , , , bowlX] = letter;
+  const [baseline, tailEnd] = letter.slice(-2);
+  const scale = logo.radius / radius;
+  const x = (value: number) => logo.bowlX + (value - bowlX) * scale;
+  const y = (value: number) => logo.bowlY + (value - bowlY) * scale;
+
+  const [round, up] = linePath(LOGO_MS, logo).split('M').slice(1).map(numbers);
+  // Round the bowl, ending where the stem meets it.
+  close(round[round.length - 2], x(stemX));
+  close(round[round.length - 1], y(bowlY));
+  // From the end of the baseline to the top of the stem.
+  close(up[0], x(tailEnd));
+  close(up[1], y(baseline));
+  close(up[up.length - 2], x(stemX));
+  close(up[up.length - 1], y(stemTop));
+  assert.equal(lineThickness(LOGO_MS, logo), logo.thickness);
+
+  const [left, middle, right] = plus;
+  const drawn = numbers(plusPath(LOGO_MS, logo));
+  close(drawn[0], x(left));
+  close(drawn[1], y(middle));
+  close(drawn[2], x(right));
+  assert.equal(plusThickness(LOGO_MS, logo), logo.plusThickness);
 });
 
 test('the green covers the screen, then lands exactly on the card', () => {
@@ -66,7 +91,7 @@ test('nothing on the page is left hidden or half drawn', () => {
 test('the logo stays on screen on small and large phones', () => {
   for (const [width, height] of [[320, 568], [440, 956], [844, 390]]) {
     const placed = placeLogo(width, height);
-    assert.ok(placed.plusX + placed.plusArm + placed.plusThickness / 2 < width);
-    assert.ok(placed.baseline < height);
+    assert.ok(placed.tailEnd + placed.thickness / 2 < width);
+    assert.ok(placed.bottom < height);
   }
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { BrandMark } from "@/components/BrandMark";
 import { getRequestSession } from "@/lib/auth-session";
 import { readAboutYou } from "@/lib/aboutYouRepository";
 import { getCheckInTime } from "@/lib/checkIns";
@@ -18,7 +19,7 @@ export default async function Welcome() {
   return (
     <div className={styles.page}>
       <p className={styles.brand}>
-        <span className={styles.mark} aria-hidden="true">B</span>
+        <BrandMark className={styles.mark} />
         Baseline+
       </p>
       <main className={styles.main}>
