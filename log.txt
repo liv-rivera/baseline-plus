@@ -1,0 +1,93 @@
+* Create distribution directories...
+* Downloading...
+#=#=#                                                                          #                                                                          2.0%####                                                                       6.3%#######                                                                   10.4%#########                                                                 13.7%###########                                                               16.5%#############                                                             19.0%#################                                                         23.8%####################                                                      28.2%#######################                                                   32.9%##########################                                                36.5%#############################                                             40.5%#################################                                         45.9%####################################                                      50.1%#######################################                                   54.8%##########################################                                59.2%#############################################                             63.9%################################################                          67.8%###################################################                       72.1%######################################################                    75.6%##########################################################                80.7%############################################################              83.9%###############################################################           87.8%##################################################################        92.3%####################################################################      95.6%######################################################################## 100.0%
+* Checking archive integrity...
+* Extracting archive...
+* Remove previous installation (if any)
+* Copying archive contents...
+* Cleaning up...
+
+Adding maestro to your PATH in /Users/runner/.bash_profile
+Adding maestro to your PATH in /Users/runner/.zshrc
+
+Installation was successful!
+Please open a new terminal OR run the following in the existing one:
+
+    export PATH="$PATH":"$HOME/.maestro/bin"
+
+Then run the following command:
+
+    maestro
+
+Welcome to Maestro!
+Network Time is already off.
+Wed Dec 23 19:40:00 UTC 2026
+Wed Dec 23 19:40:00 UTC 2026
+Wed Dec 23 19:42:46 UTC 2026
+Running on iPhone 16 Pro - iOS 18.5 - 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+ > Flow 1
+Launch app "app.baselineplus.mobile"... COMPLETED
+Assert that "Log in with your Baseline+ account." is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on point (50%,42%)... COMPLETED
+Input text sample@example.com... COMPLETED
+Take screenshot 0-email... COMPLETED
+Press Enter key... COMPLETED
+Wait for animation to end... COMPLETED
+Input text password123... COMPLETED
+Take screenshot 0-password... COMPLETED
+Press Enter key... COMPLETED
+Assert that (Optional) "Not Now" is visible... WARNED
+Tap on (Optional) "Not Now"... WARNED
+Assert that "More" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Tap on "More"... COMPLETED
+Assert that "Daily reminder" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 1-off... COMPLETED
+Running on iPhone 16 Pro - iOS 18.5 - 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+ > Flow 2
+Tap on point (83%,43%)... COMPLETED
+Assert that (Optional) "Allow" is visible... COMPLETED
+Take screenshot 2a-after-tap... COMPLETED
+Run flow when "Allow" is not visible...
+Run flow when "Allow" is not visible... SKIPPED
+Run flow when "Allow" is not visible...
+Run flow when "Allow" is not visible... SKIPPED
+Run flow when "Allow" is not visible...
+Run flow when "Allow" is not visible... SKIPPED
+Assert that "Allow" is visible... COMPLETED
+Tap on "Allow"... COMPLETED
+Assert that "Next one today.*" is visible... COMPLETED
+Take screenshot 3-on... COMPLETED
+Press Home key... COMPLETED
+Assert that ".*Time for your check-in.*" is visible... COMPLETED
+Take screenshot 4-notification... COMPLETED
+Tap on ".*Time for your check-in.*"... COMPLETED
+Assert that "Energy" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 5-tapped... COMPLETED
+Thu Dec 24 19:57:00 UTC 2026
+Thu Dec 24 19:57:00 UTC 2026
+app.baselineplus.mobile: 36890
+Running on iPhone 16 Pro - iOS 18.5 - 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+ > Flow 3
+Tap on "Check-in"... COMPLETED
+Assert that "Energy" is visible... COMPLETED
+Tap on "4: Good"... COMPLETED
+Assert that "Saved" is visible... COMPLETED
+Tap on "More"... COMPLETED
+Assert that "Next one tomorrow.*" is visible... COMPLETED
+Take screenshot 7-next-tomorrow... COMPLETED
+Press Home key... COMPLETED
+Fri Dec 25 19:57:00 UTC 2026
+Fri Dec 25 19:57:02 UTC 2026
+app.baselineplus.mobile: 36890
+Running on iPhone 16 Pro - iOS 18.5 - 30C6870E-AA68-44A7-B12E-03E531DF4DD1
+ > Flow 4
+Assert that ".*Time for your check-in.*" is visible... COMPLETED
+Take screenshot 8-notification-app-closed... COMPLETED
+Tap on ".*Time for your check-in.*"... COMPLETED
+Assert that "Energy" is visible... COMPLETED
+Wait for animation to end... COMPLETED
+Take screenshot 9-tapped-app-closed... COMPLETED
