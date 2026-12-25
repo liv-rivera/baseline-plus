@@ -16,7 +16,7 @@ import {
   updateCheckInField,
 } from "@/lib/checkIns";
 import { describePresetResult } from "@/lib/checkInPresets";
-import { CHECK_IN_FIELD_KINDS, CHECK_IN_TIME_SAVED, type CheckInFieldKind, FLUID_UNIT_SAVED } from "@/lib/checkInValues";
+import { CHECK_IN_FIELD_KINDS, CHECK_IN_TIME_SAVED, type CheckInFieldKind, FLUID_UNIT_SAVED, parseGoal } from "@/lib/checkInValues";
 
 export interface ManageState {
   message: string;
@@ -53,6 +53,15 @@ export async function manageCheckIn(_: ManageState, form: FormData): Promise<Man
         const labels = form.getAll("scoreLabel").map(String);
         const result = await updateCheckInField(owner, fieldId, { scoreLabels: labels });
         return result.ok ? done(`Saved the descriptions for ${result.field.label}.`) : { ok: false, message: result.message };
+      }
+      case "goal": {
+        const field = (await listCheckInFields(owner)).find((f) => f.id === fieldId);
+        if (!field) return { ok: false, message: "That field no longer exists." };
+        const goal = parseGoal(field, form.get("goal"), form.get("unit"));
+        if (goal && typeof goal === "object") return { ok: false, message: goal.error };
+        const result = await updateCheckInField(owner, fieldId, { goal });
+        if (!result.ok) return { ok: false, message: result.message };
+        return done(goal === null ? `${field.label} has no daily goal now.` : `Saved the daily goal for ${field.label}.`);
       }
       case "add": {
         const kind = String(form.get("kind")) as CheckInFieldKind;

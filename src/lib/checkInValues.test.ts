@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertFluid, fieldDraftError, FLUID_RANGES, fluidRanges, matchingRange, parseCheckInAnswer } from "./checkInValues";
+import { convertFluid, fieldDraftError, FLUID_RANGES, fluidRanges, matchingRange, parseCheckInAnswer, parseGoal } from "./checkInValues";
 
 describe("parseCheckInAnswer", () => {
   const score = { kind: "score" as const, label: "Energy" };
@@ -127,5 +127,23 @@ describe("a fluid amount typed before the unit was switched", () => {
     expect(parseCheckInAnswer(water("oz"), { number: "", range: "2", unit: "L" })).toEqual({ kind: "range", range: 2 });
     expect(parseCheckInAnswer(water("oz"), { number: "", unit: "L" })).toBeNull();
     expect(parseCheckInAnswer(water("oz"), { number: "999999", unit: "L" })).toEqual({ kind: "number", number: 999_999.99 });
+  });
+});
+
+describe("daily goals", () => {
+  const water = { kind: "number" as const, unit: "oz" };
+  it("reads an amount, and an empty box as no goal", () => {
+    expect(parseGoal(water, "64")).toBe(64);
+    expect(parseGoal(water, 64.5)).toBe(64.5);
+    for (const empty of ["", null]) expect(parseGoal(water, empty)).toBeNull();
+  });
+  it("converts a goal typed before the unit changed", () => {
+    expect(parseGoal(water, "2", "L")).toBe(67.63);
+    expect(parseGoal(water, "64", "oz")).toBe(64);
+  });
+  it("refuses zero, a bad number, and questions that aren't fluids", () => {
+    for (const raw of ["0", "-1", "lots", {}]) expect(parseGoal(water, raw)).toHaveProperty("error");
+    expect(parseGoal({ kind: "number", unit: "g" }, "2")).toHaveProperty("error");
+    expect(parseGoal({ kind: "score", unit: null }, "2")).toHaveProperty("error");
   });
 });

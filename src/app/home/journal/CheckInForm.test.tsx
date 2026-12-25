@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("./checkInActions", () => ({ submitCheckIn: vi.fn(async () => ({ ok: true, message: "Saved." })) }));
 import { CheckInForm } from "./CheckInForm";
 
-const base = { unit: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false };
+const base = { unit: null, goal: null, position: 0, systemKey: null, preset: null, promptMetrics: [], retired: false };
 const fields: CheckInField[] = [
   { ...base, id: "e", label: "Energy", kind: "score", scoreLabels: ["Empty", "Low", "Okay", "Good", "Great"] },
   { ...base, id: "f", label: "Flare today", kind: "yes_no", scoreLabels: null },
@@ -60,13 +60,21 @@ it("shows four faces with the approximate amount under each", async () => {
   expect(hidden("field_s")).toEqual([""]);
 });
 
+it("shows the owner's own daily goal, whatever they answer", () => {
+  const water: CheckInField = { ...base, id: "w", label: "Water", kind: "number", scoreLabels: null, unit: "oz", goal: 64 };
+  render(<CheckInForm date="2026-11-26" owner="o" fields={[water]} answers={{ w: { kind: "number", number: 80 } }} recentTags={[]} />);
+  expect(screen.getByText("Your daily goal: 64 oz")).toBeInTheDocument();
+});
+
 it("takes a fluid amount as a range or an exact number, and the number wins", async () => {
   const water: CheckInField = { ...base, id: "w", label: "Water", kind: "number", scoreLabels: null, unit: "oz" };
   render(<CheckInForm date="2026-11-26" owner="o" fields={[water]} answers={{ w: { kind: "range", range: 1 } }} recentTags={[]} />);
   const user = userEvent.setup();
   const box = screen.getByLabelText("Water, exact amount in oz");
-  const lit = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true").map((r) => r.getAttribute("aria-label"));
+  const lit = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true").map((r) => r.textContent);
   expect(lit()).toEqual(["Under 32 oz"]);
+  expect(screen.queryByText("😃")).toBeNull();
+  expect(screen.queryByText(/daily goal/)).toBeNull();
   expect([hidden("field_w"), hidden("range_w")]).toEqual([[""], ["1"]]);
 
   await user.type(box, "40");

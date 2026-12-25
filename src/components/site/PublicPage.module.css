@@ -43,8 +43,6 @@
   border-radius: 9px;
   background: var(--brand);
   color: var(--brand-ink);
-  font-family: var(--font-serif);
-  font-size: 20px;
 }
 
 .nav {

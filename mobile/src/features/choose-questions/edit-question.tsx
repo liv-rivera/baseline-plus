@@ -7,9 +7,14 @@ import { TextField } from '@/components/text-field';
 import { Spacing } from '@/constants/theme';
 import type { CheckInField, CheckInQuestions } from '@/lib/types';
 
+import { readAmount } from '@/features/check-in/amount';
+
 import type { QuestionEdits, QuestionsEditor } from './editor';
 
-/** A question's name, and what each face stands for. */
+/** Goals are saved with two decimals and at most this much, like the amounts themselves. */
+const MAX_GOAL = 999_999.99;
+
+/** A question's name, what each face stands for, and a daily goal for fluids. */
 export function EditQuestion({
   field,
   faces,
@@ -28,9 +33,14 @@ export function EditQuestion({
   const saved = field.kind === 'faces' ? (field.scoreLabels ?? []) : [];
   const [label, setLabel] = useState(field.label);
   const [descriptions, setDescriptions] = useState(saved);
+  const unit = field.kind === 'number' && (field.unit === 'L' || field.unit === 'oz') ? field.unit : null;
+  const [goalText, setGoalText] = useState(field.goal ? String(field.goal) : '');
+  const goal = readAmount(goalText, MAX_GOAL);
+  const badGoal = goal === undefined || goal === 0;
   const changes: QuestionEdits = {
     ...(label.trim() !== field.label && { label: label.trim() }),
     ...(descriptions.some((text, i) => text.trim() !== saved[i]) && { scoreLabels: descriptions }),
+    ...(unit && !badGoal && goal !== (field.goal ?? null) && { goal, unit }),
   };
   const save = async () => {
     Keyboard.dismiss();
@@ -58,10 +68,29 @@ export function EditQuestion({
           returnKeyType="done"
         />
       ))}
+      {unit ? (
+        <>
+          <TextField
+            label={`Daily goal in ${unit} (optional)`}
+            value={goalText}
+            onChangeText={setGoalText}
+            keyboardType="decimal-pad"
+          />
+          <AppText variant="small" tone="muted">
+            Use an amount that&apos;s right for you, such as one from your doctor. It&apos;s only shown as a reminder on
+            your check-in. Leave it empty for no goal.
+          </AppText>
+          {badGoal ? (
+            <AppText variant="small" tone="warn" accessibilityRole="alert">
+              Enter a number above 0 with up to two decimals.
+            </AppText>
+          ) : null}
+        </>
+      ) : null}
       <Button
         label={busy ? 'Saving…' : 'Save'}
         disabled={
-          busy || !label.trim() || descriptions.some((text) => !text.trim()) || !Object.keys(changes).length
+          busy || badGoal || !label.trim() || descriptions.some((text) => !text.trim()) || !Object.keys(changes).length
         }
         onPress={() => void save()}
       />

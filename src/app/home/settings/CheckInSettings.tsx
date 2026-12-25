@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { CHECK_IN_PRESETS, missingPresetFields } from "@/lib/checkInPresets";
-import { type CheckInField, type CheckInTime, FACES, type FluidUnit } from "@/lib/checkInValues";
+import { type CheckInField, type CheckInTime, FACES, type FluidUnit, fluidRanges } from "@/lib/checkInValues";
 import { type ManageState, manageCheckIn } from "./checkInSettingsActions";
 import styles from "./checkInSettings.module.css";
 
@@ -92,6 +92,33 @@ export function CheckInSettings({
                     </label>
                   ))}
                   <button className={styles.quiet} disabled={pending}>Save descriptions</button>
+                </form>
+              </details>
+            )}
+            {fluidRanges(field) && (
+              <details className={styles.labels}>
+                <summary>{field.goal === null ? "Set a daily goal (optional)" : `Daily goal: ${field.goal} ${field.unit}`}</summary>
+                {/* A saved goal can come back converted or rounded, so the box starts again from it. */}
+                <form action={act} key={`${field.goal}${field.unit}`} className={styles.goal}>
+                  {hidden("goal", field.id)}
+                  <input type="hidden" name="unit" value={field.unit ?? ""} />
+                  <div>
+                    <input
+                      name="goal"
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="0.01"
+                      aria-label={`Daily goal for ${field.label} in ${field.unit}`}
+                      defaultValue={field.goal ?? ""}
+                    />
+                    <span>{field.unit}</span>
+                    <button className={styles.quiet} disabled={pending}>Save goal</button>
+                  </div>
+                  <p className={styles.note}>
+                    Use an amount that&apos;s right for you, such as one from your doctor. It&apos;s only shown as a
+                    reminder on your check-in. Leave it empty for no goal.
+                  </p>
                 </form>
               </details>
             )}

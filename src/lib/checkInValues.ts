@@ -16,6 +16,8 @@ export interface CheckInField {
   /** Five descriptions for score fields (1 to 5), four for faces fields (1 to 4). */
   scoreLabels: string[] | null;
   unit: string | null;
+  /** The owner's own daily goal, in `unit`. Only fluid fields can have one, and it's optional. */
+  goal: number | null;
   position: number;
   systemKey: "energy" | "soreness" | "notes" | null;
   preset: string | null;
@@ -203,6 +205,22 @@ export function parseCheckInAnswer(
       return { kind: "notes", tags, note };
     }
   }
+}
+
+/**
+ * Read a daily goal typed for a fluid field. Empty means no goal. `shown` is the unit that was on
+ * screen, so a goal typed before a switch between litres and ounces is converted.
+ */
+export function parseGoal(
+  field: Pick<CheckInField, "kind" | "unit">,
+  raw: unknown,
+  shown?: unknown,
+): number | null | { error: string } {
+  if (!fluidRanges(field)) return { error: "Only fluids measured in L or oz can have a goal." };
+  const parsed = parseCheckInAnswer({ ...field, label: "Daily goal" }, { number: raw, unit: shown });
+  if (!parsed || "error" in parsed) return parsed;
+  if (parsed.kind !== "number" || parsed.number <= 0) return { error: "Daily goal: enter more than 0, or leave it empty for no goal." };
+  return parsed.number;
 }
 
 export interface FieldDraft {
