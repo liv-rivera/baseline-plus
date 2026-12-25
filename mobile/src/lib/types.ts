@@ -283,3 +283,31 @@ export type Insights = {
   };
   needs: { checkInDays: number; biggerDays: number; sessionsPerGroup: number; usualDays?: number };
 };
+
+/** What someone wrote for an event. `plan` goes from a part's id to their text, one point per line. */
+export type EventDetails = {
+  name: string;
+  date: string;
+  /** "HH:MM", or null when it isn't set. */
+  startTime: string | null;
+  place: string;
+  plan: Record<string, string>;
+};
+
+export type EventPlan = EventDetails & {
+  id: string;
+  outcome: string | null;
+  /** What to remember for the next one. */
+  nextTime: string;
+};
+
+/** GET /api/events */
+export type Events = {
+  /** Soonest date first, past ones included. */
+  events: EventPlan[];
+  /** The parts of a plan, in order. `out` is the way to do less or stop. */
+  parts: { id: string; title: string; hint: string; example: string; group: 'day' | 'out' }[];
+  outcomes: { id: string; label: string; reply: string }[];
+  safetyNote: string;
+  limits: { name: number; place: number; part: number; nextTime: number };
+};

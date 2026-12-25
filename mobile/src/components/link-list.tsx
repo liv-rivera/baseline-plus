@@ -7,6 +7,8 @@ import { Colors, Spacing } from '@/constants/theme';
 import { webUrl } from '@/lib/config';
 
 type Row = {
+  /** Set when two rows can have the same label. */
+  id?: string;
   label: string;
   /** What it's set to now, or a few words on what's inside. */
   detail?: string;
@@ -18,7 +20,7 @@ export function LinkList({ rows }: { rows: Row[] }) {
     <Card style={styles.list}>
       {rows.map((row, index) => (
         <Pressable
-          key={row.label}
+          key={row.id ?? row.label}
           accessibilityRole={'webPath' in row ? 'link' : 'button'}
           onPress={'webPath' in row ? () => openWebPage(webUrl(row.webPath)) : row.onPress}
           style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}>

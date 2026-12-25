@@ -47,6 +47,10 @@ const sections = [
             check-ins, and the check-in fields you configure.
           </li>
           <li>
+            <strong>Event plans:</strong> what you write in the iPhone app&apos;s event planner, which can include health
+            information such as medication, and how the event went.
+          </li>
+          <li>
             <strong>Reminders:</strong> if you turn on the daily reminder, the time you chose, your time zone, and the
             notification address your browser gives us for that device.
           </li>

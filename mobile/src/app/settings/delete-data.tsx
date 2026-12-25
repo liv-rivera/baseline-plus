@@ -7,14 +7,17 @@ import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { deleteWithCheckIns } from '@/features/check-in/outbox-provider';
+import { plansOnPhone } from '@/features/events/plans-on-phone';
 import { NoticeText } from '@/features/settings/notice-text';
 import { useChange } from '@/features/settings/use-change';
 import { api } from '@/lib/api';
+import { authClient } from '@/lib/auth';
 import { forgetAnswers } from '@/lib/use-cached';
 
 const DELETE_TIMEOUT_MS = 60_000;
 
 export default function DeleteDataScreen() {
+  const userId = authClient.useSession().data?.user.id;
   const [confirmation, setConfirmation] = useState('');
   const [done, setDone] = useState(false);
   const { busy, notice, run } = useChange();
@@ -34,6 +37,7 @@ export default function DeleteDataScreen() {
     });
     if (!deleted) return;
     forgetAnswers();
+    if (userId) plansOnPhone.write(userId, null);
     setDone(true);
   };
 
@@ -49,8 +53,8 @@ export default function DeleteDataScreen() {
   return (
     <Screen title="Delete all data" underBar>
       <AppText>
-        This permanently removes every saved day, activity, import, reading and check-in, your About you answers and
-        your usage counts. It also stops Apple Health sync and disconnects Oura and Garmin, so they don&apos;t bring
+        This permanently removes every saved day, activity, import, reading, check-in and event plan, your About you
+        answers and your usage counts. It also stops Apple Health sync and disconnects Oura and Garmin, so they don&apos;t bring
         days back. It can&apos;t be undone.
       </AppText>
       <AppText tone="muted">

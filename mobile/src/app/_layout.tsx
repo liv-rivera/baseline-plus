@@ -45,6 +45,9 @@ const SETTINGS_SCREENS = [
   'plan',
 ];
 
+/** The event planner's screens, in events/. */
+const EVENT_SCREENS = ['index', '[id]', 'edit'];
+
 export default function RootLayout() {
   const { data: session, isPending, error } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
@@ -79,6 +82,9 @@ export default function RootLayout() {
               />
               <Stack.Screen name="delete-account" options={backBar} />
               <Stack.Screen name="check-in-questions" options={backBar} />
+              {EVENT_SCREENS.map((name) => (
+                <Stack.Screen key={name} name={`events/${name}`} options={backBar} />
+              ))}
               {SETTINGS_SCREENS.map((name) => (
                 <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
               ))}

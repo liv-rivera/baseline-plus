@@ -39,6 +39,7 @@ const migrationFiles = [
   "018_analysis_results.sql",
   "019_beta_requests.sql",
   "020_usage_counts.sql",
+  "023_event_plans.sql",
 ];
 
 const makeMetric = (
@@ -171,6 +172,42 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     await deleteAllRecords(userId);
     expect(await readAboutYou(userId)).toEqual(NO_ANSWERS);
     expect(await needsWelcome(userId)).toBe(false);
+  });
+
+  it("keeps each person's event plans to themselves, exports them and deletes them with the rest", async () => {
+    const { addEventPlan, deleteEventPlan, listEventPlans, reviewEventPlan, updateEventPlan } = await import(
+      "./eventPlansRepository"
+    );
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const ride = { name: "Lake ride", date: "2027-05-02", startTime: "08:30", place: "Harbour", plan: { heat: "Ice\nShade" } };
+    const id = (await addEventPlan(userId, ride))!;
+    await addEventPlan(userId, { ...ride, name: "Fun run", date: "2027-04-01", startTime: null, plan: {} });
+    expect((await listEventPlans(userId)).map(({ name, startTime }) => [name, startTime])).toEqual([
+      ["Fun run", null],
+      ["Lake ride", "08:30"],
+    ]);
+
+    // Someone else's id, or one that isn't an id, changes nothing.
+    expect(await updateEventPlan(legacyUser, id, { ...ride, name: "Mine now" })).toBe(false);
+    expect(await reviewEventPlan(legacyUser, id, { outcome: "did", nextTime: "" })).toBe(false);
+    expect(await deleteEventPlan(legacyUser, id)).toBe(false);
+    expect(await deleteEventPlan(userId, "new")).toBe(false);
+    expect(await listEventPlans(legacyUser)).toEqual([]);
+
+    expect(await updateEventPlan(userId, id, { ...ride, plan: { rest: "Bench" } })).toBe(true);
+    expect(await reviewEventPlan(userId, id, { outcome: "stopped", nextTime: "Start earlier" })).toBe(true);
+    expect((await listEventPlans(userId))[1]).toEqual({
+      id,
+      ...ride,
+      plan: { rest: "Bench" },
+      outcome: "stopped",
+      nextTime: "Start earlier",
+    });
+
+    expect(await deleteEventPlan(userId, id)).toBe(true);
+    expect(await listEventPlans(userId)).toHaveLength(1);
+    await deleteAllRecords(userId);
+    expect(await listEventPlans(userId)).toEqual([]);
   });
 
   it("saves Apple Health heart readings by day and replaces them on a new import", async () => {
