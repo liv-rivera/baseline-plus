@@ -79,6 +79,7 @@ export default function RootLayout() {
               />
               <Stack.Screen name="delete-account" options={backBar} />
               <Stack.Screen name="check-in-questions" options={backBar} />
+              <Stack.Screen name="workout-swaps" options={backBar} />
               {SETTINGS_SCREENS.map((name) => (
                 <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
               ))}
