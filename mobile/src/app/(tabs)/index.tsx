@@ -5,6 +5,7 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { LinkList } from '@/components/link-list';
 import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
@@ -75,6 +76,7 @@ export default function TodayScreen() {
           </OpeningCard>
           <OpeningRise style={styles.rest}>
             <CheckInCard summary={summary} note={progress?.note?.text ?? null} unsent={unsent} />
+            <SwapsLink />
             {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
             {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
             {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
@@ -87,7 +89,12 @@ export default function TodayScreen() {
       ) : (
         <>
           <Loading error={error} onRetry={load} />
-          {error ? <OfflineCheckIn unsent={unsent} /> : null}
+          {error ? (
+            <>
+              <OfflineCheckIn unsent={unsent} />
+              <SwapsLink />
+            </>
+          ) : null}
         </>
       )}
     </Screen>
@@ -166,6 +173,22 @@ function CheckInButton({ started }: { started: boolean }) {
         onPress={() => router.navigate('/check-in')}
       />
     </View>
+  );
+}
+
+/** Works without a connection, so it's there when Today can't load too. */
+function SwapsLink() {
+  const router = useRouter();
+  return (
+    <LinkList
+      rows={[
+        {
+          label: 'Not up to your workout?',
+          detail: 'Find a gentler version for today',
+          onPress: () => router.push('/workout-swaps'),
+        },
+      ]}
+    />
   );
 }
 

@@ -22,6 +22,7 @@ Done:
 - Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
 - Notes for a coach or doctor, on More and off until turned on: one page in the person's own words, with their name, conditions and recent flares only if they add them. The preview and the PDF come from the same code, and the PDF is made on the phone (`mobile/src/features/coach-notes/`)
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
+- Gentler workout swaps, from Today: say what you had planned and what's bothering you, and get up to three easier versions, with rest always on the list (`mobile/src/features/swaps/`)
 - Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
 - Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts with their distance and average heart rate. The last 90 days on connect, then the past week each time the app opens
@@ -77,6 +78,28 @@ The phone schedules the reminder itself with `expo-notifications`. Nothing goes 
 `app.json` sets `enableRemoteNotifications` to `false`. Without that, the package asks for Apple's push entitlement, which a free account can't sign.
 
 The website has its own reminder, which isn't switched on yet ([how-it-works.md](how-it-works.md)). The two don't know about each other's times, so someone who turns on both on one iPhone gets two on a day without a check-in.
+
+## How workout swaps work
+
+**Not up to your workout?** on Today opens a screen with two questions: what was planned, and what's bothering you. The answer comes from a fixed list of 13 easy sessions in `mobile/src/features/swaps/swaps.ts`. Nothing picked is sent or saved, and it works without a connection. The one thing it reads is whether About you has ME/CFS and Long COVID ticked.
+
+- Each thing that can be bothering someone rules sessions out. Dizziness leaves only sitting or lying down indoors, joint pain leaves out anything that jolts, and so on. What's left is shown closest to the plan first.
+- A swap keeps the planned length where that's reasonable, so nobody loses a workout they could have had. It's never longer or harder than the plan.
+
+  | Picked | Length |
+  | --- | --- |
+  | Heat, joint pain or stomach trouble, alone or two together | As planned |
+  | Dizziness | Up to 30 minutes, about where the POTS programme in the source starts |
+  | Very tired, wheezy or headache | Half |
+  | Two of those three, or three or more things of any kind | A third |
+  | Anything, with ME/CFS and Long COVID ticked in About you | At most half |
+  | In a crash | Rest only |
+
+- Chair yoga, seated strength and lying-down stretching stop at 30 minutes whatever was planned.
+- Rest is always offered. It comes first when the swaps are shorter, after them when they aren't, and it's the only card in a crash.
+- The tests go through every combination, and check the wording against `src/lib/research/wording.ts`.
+
+Each reason links to its source. The sources support the direction, such as sitting instead of standing with POTS, but the lengths are our own pick. No clinician has reviewed the list, and the screen says so. That review comes before testers get the app ([testflight.md](testflight.md)).
 
 ## How the app signs in
 
