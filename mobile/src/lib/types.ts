@@ -120,6 +120,12 @@ export type Connections = {
   ouraAvailable: boolean;
 };
 
+/** POST /api/connections/oura/app */
+export type OuraFlow = { url: string; flow: string };
+
+/** POST /api/connections/sync. Services that weren't due for a sync are left out. */
+export type SyncedDevices = { results: { provider: string; changedDays: number; error: string | null }[] };
+
 /** GET /api/plan */
 export type Plan = {
   plan: { name: string; price: string; status: string; summary: string; includes: string[] };

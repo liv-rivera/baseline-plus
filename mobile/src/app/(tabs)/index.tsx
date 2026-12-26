@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { KEPT_ON_PHONE, useOutboxState } from '@/features/check-in/outbox-provider';
 import { MetricCards } from '@/features/details/metric-cards';
+import { useDeviceSync } from '@/features/devices/use-device-sync';
 import { EventCard } from '@/features/events/event-card';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
@@ -46,6 +47,14 @@ export default function TodayScreen() {
     void load();
     void loadProgress();
   }, [lastSyncedAt, load, loadProgress]);
+
+  // So do new days from Oura or Garmin.
+  useDeviceSync(
+    useCallback(() => {
+      void load();
+      void loadProgress();
+    }, [load, loadProgress])
+  );
 
   // So does a check-in that had to wait for a connection.
   const { waiting, delivered } = useOutboxState();

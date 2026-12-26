@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { appBaseUrl } from "@/lib/appUrl";
+import { APP_SCHEME } from "@/lib/authOrigins";
 import { decryptSecret, encryptSecret } from "./secrets";
 
 // What has to survive the trip to Oura's approval page and back, kept in a short-lived
@@ -10,6 +11,8 @@ export const FLOW_COOKIE = "baseline-oura-connect";
 export const FLOW_COOKIE_PATH = "/api/connections/oura";
 export const FLOW_SECONDS = 600;
 const CONTEXT = "oura-connect";
+/** Marks a flow the phone app started. The dot can't turn up in the random part. */
+const APP_STATE = "app.";
 
 type Flow = { state: string; verifier: string; userId: string; expires: number };
 
@@ -18,9 +21,21 @@ export const redirectUri = () => `${appBaseUrl() ?? "http://localhost:3000"}/api
 export const settingsUrl = (query: Record<string, string>) =>
   `${appBaseUrl() ?? "http://localhost:3000"}/home/settings/connections?${new URLSearchParams(query)}`;
 
-export function startFlow(userId: string) {
+/**
+ * The way back into the phone app, or null when the website started this flow. Oura only knows
+ * one address, so its answer passes through the callback. It's no use without the app's flow.
+ */
+export function appReturnUrl(query: URLSearchParams): string | null {
+  const state = query.get("state");
+  if (!state?.startsWith(APP_STATE)) return null;
+  const code = query.get("code");
+  const answer: Record<string, string> = code ? { state, code } : { problem: query.get("error") === "access_denied" ? "cancelled" : "failed" };
+  return `${APP_SCHEME}://settings/connections?${new URLSearchParams(answer)}`;
+}
+
+export function startFlow(userId: string, from: "website" | "app" = "website") {
   const flow: Flow = {
-    state: randomBytes(24).toString("base64url"),
+    state: (from === "app" ? APP_STATE : "") + randomBytes(24).toString("base64url"),
     verifier: randomBytes(48).toString("base64url"),
     userId,
     expires: Date.now() + FLOW_SECONDS * 1000,

@@ -91,6 +91,9 @@ The rest of the app's settings screens. Every change answers with a `message` to
 | `GET /api/connections` | | Connected services with `needsReconnect`, `lastSyncedAt` and `problem`, and whether Oura can be connected |
 | `POST /api/connections/{provider}` | | Syncs `oura` or `garmin` now. `ok` is false when the service refused, and `message` says why |
 | `DELETE /api/connections/{provider}` | | Disconnects it. Its days stay |
+| `POST /api/connections/oura/app` | | Starts connecting Oura: the `url` to approve it at, and a `flow` to keep |
+| `PUT /api/connections/oura/app` | `{ "flow": "…", "state": "…", "code": "…" }` | Finishes it with what Oura sent back. Then sync `oura` once |
+| `POST /api/connections/sync` | | For when the app opens. Syncs each service that hasn't synced in the last hour, and lists what changed |
 | `GET`/`PUT /api/usage/choice` | `{ "on": false }` | Reads or changes whether usage is counted |
 | `DELETE /api/records` | `{ "confirm": "DELETE" }` | Deletes all records and keeps the account |
 | `GET /api/plan` | | The current plan |

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -8,6 +8,7 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { TextLink } from '@/components/text-link';
 import { Spacing } from '@/constants/theme';
+import { connectOura } from '@/features/devices/connect-oura';
 import { NoticeText } from '@/features/settings/notice-text';
 import { useChange } from '@/features/settings/use-change';
 import { api } from '@/lib/api';
@@ -83,6 +84,21 @@ function Service({
     await onChanged();
   };
   const live = connection && !connection.needsReconnect;
+  // The web preview has no log-in window that can come back to the app.
+  const inApp = provider === 'oura' && available && Platform.OS !== 'web';
+  const connect = async () => {
+    await run(async () => {
+      const notice = await connectOura();
+      if (notice) return notice;
+      await onChanged();
+      const { ok, message } = await api<{ ok: boolean; message: string }>(`/api/connections/${provider}`, {
+        method: 'POST',
+        timeoutMs: SYNC_TIMEOUT_MS,
+      });
+      return { ok, text: ok ? `${name} is connected. ${message}` : message };
+    });
+    await onChanged();
+  };
   return (
     <Card>
       <AppText variant="heading" accessibilityRole="header">
@@ -92,7 +108,11 @@ function Service({
       {connection ? (
         <AppText>
           {live ? 'Connected. ' : 'Needs attention. '}
-          {connection.lastSyncedAt ? `Last synced ${when(connection.lastSyncedAt)}.` : 'Not synced yet.'}
+          {connection.lastSyncedAt
+            ? `Last synced ${when(connection.lastSyncedAt)}.`
+            : live && busy
+              ? 'Bringing in your last 90 days, which can take a minute.'
+              : 'Not synced yet.'}
         </AppText>
       ) : null}
       {connection?.problem && !notice ? <NoticeText notice={{ ok: false, text: connection.problem }} /> : null}
@@ -116,7 +136,18 @@ function Service({
           />
         </View>
       ) : null}
-      {live ? null : (
+      {live ? null : inApp ? (
+        <>
+          <AppText tone="muted">
+            You log in at Oura and approve there. Oura only shares data while you have an Oura Membership.
+          </AppText>
+          <Button
+            label={busy ? 'Connecting…' : connection ? 'Connect Oura again' : 'Connect Oura'}
+            disabled={busy}
+            onPress={() => void connect()}
+          />
+        </>
+      ) : (
         <>
           {connection || available ? (
             <AppText tone="muted">{name} connects on the website, where you log in once more.</AppText>
