@@ -48,7 +48,7 @@ Every other write takes the account from the session, never from the request:
 | Delete all data | `deleteAllData` action | same; also needs "DELETE" typed |
 | Beta invites and answering access requests | `manageInvite` action | verified owner email only |
 | Check-in from the phone app | `PUT`/`DELETE /api/check-ins/[date]` | session user; JSON only; cross-site requests refused |
-| Settings from the phone app | `PUT /api/check-ins/settings`, `PUT`/`DELETE /api/check-ins/fields/[id]`, `PUT /api/about-you`, `PUT /api/usage/choice`, `POST`/`DELETE /api/connections/[provider]` | session user; cross-site requests refused |
+| Settings from the phone app | `PUT /api/check-ins/settings`, `PUT`/`DELETE /api/check-ins/fields/[id]`, `PUT /api/about-you`, `PUT /api/usage/choice`, `POST`/`DELETE /api/connections/[provider]`, `POST`/`PUT /api/connections/oura/app` | session user; cross-site requests refused |
 | Delete all data from the phone app | `DELETE /api/records` | same; also needs "DELETE" in the body |
 | Export | `GET /api/export` | session user, `Cache-Control: private, no-store` |
 

@@ -19,6 +19,7 @@ Done:
 - Check-ins without a connection. Answers are kept on the phone and sent later (`mobile/src/features/check-in/outbox.ts`)
 - Something back for each check-in: one line about your own answers, and how many more check-ins until the app can look for patterns. When a pattern turns up, it gets its own card. It rewards checking in, not training or good scores, and there are no streaks (`mobile/src/features/progress/`, `src/lib/checkInNote.ts`)
 - Choosing the check-in's questions: add your own, hide and bring back, change the order, and add starter sets, from the Check-in tab or More > Daily check-in. Questions can be renamed there, and deleted with their answers once they're hidden (`mobile/src/features/choose-questions/`)
+- Oura, from More > Connected devices: connecting, syncing and disconnecting. Oura's page opens in the system's log-in window, and its answer comes back through the website's callback address (`mobile/src/features/devices/`). Oura and Garmin also sync when the app opens, at most once an hour
 - Settings, on More: account, About you, check-in time and fluid unit, connected devices, plan, and downloading or deleting data. They save through the same code as the website's settings (`mobile/src/app/settings/`)
 - Notes for a coach or doctor, on More and off until turned on: one page in the person's own words, with their name, conditions and recent flares only if they add them. The preview and the PDF come from the same code, and the PDF is made on the phone (`mobile/src/features/coach-notes/`)
 - Symptoms, a tab with what the website's Symptoms page has: each symptom day by day, your flares, how it went in the days after training, recent sessions, and what lines up with sleep and heart readings. The findings come from `/api/insights`, so both always say the same thing (`mobile/src/features/symptoms/`)
@@ -35,7 +36,7 @@ Before other people get it:
 
 - Symptoms logged in the Health app, and syncing in the background
 
-Importing export files, connecting Oura or Garmin, the profile photo, beta invites and usage counts stay on the website.
+Importing export files, connecting Garmin, the profile photo, beta invites and usage counts stay on the website.
 
 ## How it's built
 

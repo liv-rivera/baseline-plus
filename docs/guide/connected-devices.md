@@ -1,6 +1,6 @@
 # Syncing Oura and Garmin
 
-Connect a service once and new days arrive by themselves. Go to **Settings > Connected devices**.
+Connect a service once and new days arrive by themselves. On the website, go to **Settings > Connected devices**. In the iPhone app, go to **More > Connected devices**. Connecting in one place covers both.
 
 **Oura.** Choose **Connect Oura**, sign in at Oura and approve. You need an active Oura Membership, because Oura doesn't share data without one.
 
@@ -22,4 +22,4 @@ It fills in blanks and keeps its own numbers current, so today's steps go up thr
 
 ## Apple Health and Strava
 
-Apple only lets iPhone apps read Health, so automatic sync comes with the Baseline+ iPhone app, which isn't out yet. Strava doesn't let connected apps keep workouts for more than seven days. Both still work from a file: see [Apple Health](importing-apple-health.md) and [Strava](importing-garmin-strava-oura.md).
+Apple only lets iPhone apps read Health, so automatic sync is in the Baseline+ iPhone app and not on the website. Strava doesn't let connected apps keep workouts for more than seven days. Both still work from a file: see [Apple Health](importing-apple-health.md) and [Strava](importing-garmin-strava-oura.md).
