@@ -8,16 +8,13 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { TextLink } from '@/components/text-link';
 import { Spacing } from '@/constants/theme';
-import { connectOura } from '@/features/devices/connect-oura';
+import { connectOura, SYNC_TIMEOUT_MS } from '@/features/devices/connect-oura';
 import { NoticeText } from '@/features/settings/notice-text';
 import { useChange } from '@/features/settings/use-change';
 import { api } from '@/lib/api';
 import { webUrl } from '@/lib/config';
 import type { Connections } from '@/lib/types';
 import { useCached } from '@/lib/use-cached';
-
-/** The server gives a sync up to a minute. */
-const SYNC_TIMEOUT_MS = 65_000;
 
 const SERVICES = [
   {
@@ -87,16 +84,7 @@ function Service({
   // The web preview has no log-in window that can come back to the app.
   const inApp = provider === 'oura' && available && Platform.OS !== 'web';
   const connect = async () => {
-    await run(async () => {
-      const notice = await connectOura();
-      if (notice) return notice;
-      await onChanged();
-      const { ok, message } = await api<{ ok: boolean; message: string }>(`/api/connections/${provider}`, {
-        method: 'POST',
-        timeoutMs: SYNC_TIMEOUT_MS,
-      });
-      return { ok, text: ok ? `${name} is connected. ${message}` : message };
-    });
+    await run(() => connectOura(onChanged));
     await onChanged();
   };
   return (

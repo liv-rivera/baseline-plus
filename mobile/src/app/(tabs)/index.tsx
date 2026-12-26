@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { KEPT_ON_PHONE, useOutboxState } from '@/features/check-in/outbox-provider';
 import { MetricCards } from '@/features/details/metric-cards';
+import { ConnectOuraCard } from '@/features/devices/connect-oura-card';
 import { useDeviceSync } from '@/features/devices/use-device-sync';
 import { EventCard } from '@/features/events/event-card';
 import { ConnectHealthCard } from '@/features/health/health-card';
@@ -49,12 +50,11 @@ export default function TodayScreen() {
   }, [lastSyncedAt, load, loadProgress]);
 
   // So do new days from Oura or Garmin.
-  useDeviceSync(
-    useCallback(() => {
-      void load();
-      void loadProgress();
-    }, [load, loadProgress])
-  );
+  const reload = useCallback(() => {
+    void load();
+    void loadProgress();
+  }, [load, loadProgress]);
+  useDeviceSync(reload);
 
   // So does a check-in that had to wait for a connection.
   const { waiting, delivered } = useOutboxState();
@@ -94,6 +94,7 @@ export default function TodayScreen() {
               <PatternsCard progress={progress} />
             ) : null}
             <ConnectHealthCard />
+            <ConnectOuraCard onSynced={reload} />
             <VitalsCard vitals={summary.vitals} />
           </OpeningRise>
         </>
