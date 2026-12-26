@@ -40,6 +40,10 @@ export default function PrivacyGuide() {
         </li>
         <li>Your check-ins and your check-in setup.</li>
         <li>
+          Your event plans from the iPhone app: the event, its day and place, what you wrote for each part (such as
+          heat, salt, medication and who can pick you up), and how it went.
+        </li>
+        <li>
           The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training.
           They&apos;re worked out again when your records change, and <strong>Delete all data</strong> removes them.
         </li>
@@ -78,7 +82,8 @@ export default function PrivacyGuide() {
       <p>
         The iPhone app keeps a copy of your check-in questions and up to 14 recent check-ins on your phone, along with
         any answers it hasn&apos;t been able to send yet, so you can check in without a connection. The copy is removed
-        when you log out. Unsent answers stay on the phone until you log in there again.
+        when you log out. Unsent answers stay on the phone until you log in there again. It also
+        keeps a copy of your event plans, so you can read them without a signal, and removes it when you log out.
       </p>
       <p>
         Your records belong to your account only. Every page and download checks who you&apos;re signed in as, and nobody
@@ -99,7 +104,7 @@ export default function PrivacyGuide() {
       <h2>Downloading your records</h2>
       <p>
         Go to <strong>Settings &gt; Data &amp; privacy</strong> and choose <strong>Download my records</strong>.
-        You&apos;ll get a JSON file with every saved day, activity and check-in (each answer, plus the fields you set up,
+        You&apos;ll get a JSON file with every saved day, activity, event plan and check-in (each answer, plus the fields you set up,
         what their scores and faces mean, and each field&apos;s unit), plus your About you answers and the patterns
         Baseline+ worked out from your records and your usage counts, including days older than the dashboard shows. The Journal page has the same download at the bottom.
       </p>
@@ -113,7 +118,7 @@ export default function PrivacyGuide() {
       </p>
       <p>
         <strong>All of your data.</strong> <strong>Settings &gt; Data &amp; privacy &gt; Delete all data</strong>{" "}
-        removes every saved day, activity, Apple Health and spreadsheet import, and check-in, and clears your About you
+        removes every saved day, activity, Apple Health and spreadsheet import, check-in and event plan, and clears your About you
         answers and usage counts. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn&apos;t
         bring the days back. Your account,
         profile photo, sign-in and check-in setup stay, so you can start fresh right away. It&apos;s useful after a test

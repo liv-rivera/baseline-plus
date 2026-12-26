@@ -11,6 +11,7 @@ import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { KEPT_ON_PHONE, useOutboxState } from '@/features/check-in/outbox-provider';
 import { MetricCards } from '@/features/details/metric-cards';
+import { EventCard } from '@/features/events/event-card';
 import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
 import { OpeningCard, OpeningRise } from '@/features/opening/opening';
@@ -76,6 +77,7 @@ export default function TodayScreen() {
           </OpeningCard>
           <OpeningRise style={styles.rest}>
             <CheckInCard summary={summary} note={progress?.note?.text ?? null} unsent={unsent} />
+            <EventCard today={date} />
             <SwapsLink />
             {summary.latestMetricsDate ? <MetricCards metrics={summary.metrics} /> : null}
             {/* "Nothing stands out" is worth saying after a check-in, but not every time the app opens. */}
@@ -91,6 +93,7 @@ export default function TodayScreen() {
           <Loading error={error} onRetry={load} />
           {error ? (
             <>
+              <EventCard today={date} />
               <OfflineCheckIn unsent={unsent} />
               <SwapsLink />
             </>

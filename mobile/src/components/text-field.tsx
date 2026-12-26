@@ -4,16 +4,27 @@ import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 
-type Props = TextInputProps & { label: string; ref?: Ref<ComponentRef<typeof TextInput>> };
+type Props = TextInputProps & {
+  label: string;
+  /** A line of help under the label. */
+  hint?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+};
 
 /** A labelled text box. */
-export function TextField({ label, style, onFocus, onBlur, ...rest }: Props) {
+export function TextField({ label, hint, style, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <AppText variant="label">{label}</AppText>
+      {hint ? (
+        <AppText variant="small" tone="muted">
+          {hint}
+        </AppText>
+      ) : null}
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={hint}
         placeholderTextColor={Colors.muted}
         selectionColor={Colors.accent}
         onFocus={(event) => {

@@ -95,6 +95,20 @@ The rest of the app's settings screens. Every change answers with a `message` to
 
 Name, password, Google and other devices go through Better Auth.
 
+## Events
+
+Plans for a race, long ride or other event.
+
+| Request | Body | What it does |
+| --- | --- | --- |
+| `GET /api/events` | | Every event, soonest first, and what the form asks |
+| `POST /api/events` | `{ "name": "Harbour 10K", "date": "2027-05-02", "startTime": "08:30", "place": "", "plan": { "heat": "Ice towel\nShade by the tent" } }` | Adds one (201). `startTime` can be `null`. At most 200 per person |
+| `PUT /api/events/{id}` | the same, whole | Changes it. The last save wins |
+| `PUT /api/events/{id}/review` | `{ "outcome": "sat_out", "nextTime": "" }` | Says how it went, before or after the day. `null` takes the outcome back |
+| `DELETE /api/events/{id}` | | Deletes it |
+
+Each one answers with `events`, `parts` (the parts of a plan, with a `hint` and an `example`), `outcomes`, `safetyNote` and `limits`, and changes add a `message`. `plan` goes from a part's `id` to text with one point per line. The parts and their wording are in `src/lib/eventPlans.ts`. They ask questions and never suggest an amount of salt, fluid or medication.
+
 ## GET /api/check-ins/{date}
 
 ```json

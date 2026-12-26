@@ -24,6 +24,7 @@ Done:
 - Gentler workout swaps, from Today: say what you had planned and what's bothering you, and get up to three easier versions, with rest always on the list (`mobile/src/features/swaps/`)
 - Trends, a tab with HRV, resting heart rate and sleep over 2 weeks, 6 weeks or 3 months. Each chart shows your usual range as it was on each day, by the same rule as Today, and touching one reads that day on all three (`mobile/src/features/trends/`). It describes the readings and never says whether they're good or what to do
 - Steps, Move, Rest and Breathwork, opened from their cards on Today or from Trends: a chart over 2 weeks, 6 weeks or 3 months, and what made up each day (`mobile/src/features/details/`)
+- Events, from More: a plan for a race, long ride or other big day, with heat, salt and fluids, medication, rest stops and a way to do less or stop. It shows on Today from a week before, and the last copy stays on the phone for places without a signal. Changing a plan needs a connection. Every word is the person's own, and Baseline+ never suggests an amount (`mobile/src/features/events/`, `src/lib/eventPlans.ts`)
 - Apple Health sync: sleep, steps, active energy, mindful minutes, HRV, resting heart rate, high heart rate alerts and workouts with their distance and average heart rate. The last 90 days on connect, then the past week each time the app opens
 - A daily check-in reminder, off until you turn it on under More (`mobile/src/features/reminder/`)
 
