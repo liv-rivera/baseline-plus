@@ -3,7 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
+  useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
@@ -43,8 +43,8 @@ function createSync(userId: string) {
 const HealthContext = createContext<HealthSync | null>(null);
 
 /** Keeps Apple Health in step while someone is logged in. Does nothing on a device without it. */
-export function HealthProvider({ userId, children }: { userId: string; children: ReactNode }) {
-  const [sync] = useState(() => (hasAppleHealth() ? createSync(userId) : null));
+export function HealthProvider({ userId, children }: { userId: string | null; children: ReactNode }) {
+  const sync = useMemo(() => (userId && hasAppleHealth() ? createSync(userId) : null), [userId]);
 
   useEffect(() => {
     if (!sync) return;

@@ -38,6 +38,6 @@ Baseline+ works in a phone browser as well as on a computer. The Apple Health im
 
 ## A good first week
 
-1. Import your history from Apple Health, Garmin, Strava or Oura so the dashboard has something to compare against.
+1. Connect your devices during setup, or later in **Settings > Connected devices**. Or import your history from Apple Health, Garmin, Strava or Oura so the dashboard has something to compare against.
 2. Look over the check-in fields in **Settings > Daily check-in**, and add any symptom you want to follow.
 3. Do the check-in each day for a week or two. Comparisons need at least four recorded days in the past four weeks before they show up, so the dashboard gets more useful as you go.

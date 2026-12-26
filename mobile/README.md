@@ -37,7 +37,7 @@ npm run ios:health          # Simulator. Add sample data in its Health app first
 npm run ios:health:device   # your iPhone
 ```
 
-Then tap Connect Apple Health on Today. If Xcode says your team doesn't support the HealthKit capability, a free account can't do it. Go back to the normal build with `rm -rf ios` and `npm run ios:device`.
+Then tap Connect Apple Health under More > Connected devices. If Xcode says your team doesn't support the HealthKit capability, a free account can't do it. Go back to the normal build with `rm -rf ios` and `npm run ios:device`.
 
 Use these scripts and not `npx expo run:ios`. They refresh the `ios/` folder first, and iOS closes an app that asks for Health without the wording in `app.json`.
 

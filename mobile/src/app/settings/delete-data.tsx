@@ -46,7 +46,7 @@ export default function DeleteDataScreen() {
       <Screen title="Data deleted" underBar>
         <Card>
           <NoticeText notice={notice} />
-          <AppText tone="muted">To bring days in again, connect Apple Health on the More tab.</AppText>
+          <AppText tone="muted">To bring days in again, go to More, then Connected devices.</AppText>
         </Card>
       </Screen>
     );

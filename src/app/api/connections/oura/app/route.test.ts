@@ -12,6 +12,7 @@ vi.mock("@/lib/deviceSync/oura", async (original) => ({
 import { NextRequest } from "next/server";
 import { SyncError } from "@/lib/deviceSync/providers";
 import { GET as callback } from "../callback/route";
+import { GET as startOnWebsite } from "../start/route";
 import { POST, PUT } from "./route";
 
 const request = (method: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -66,6 +67,13 @@ it("tells the app when the person said no", async () => {
 it("keeps the website's own answers on the website", async () => {
   const back = await answer({ state: "abc", code: "abc" });
   expect(back.headers.get("Location")).toMatch(/\/home\/settings\/connections\?problem=expired$/);
+});
+
+it("goes back to account setup when it started there", async () => {
+  const started = await startOnWebsite(new Request("http://localhost/api/connections/oura/start?from=setup"));
+  const state = new URL(started.headers.get("Location")!).searchParams.get("state")!;
+  const back = await answer({ state, error: "access_denied" });
+  expect(back.headers.get("Location")).toMatch(/\/welcome\/connect\?problem=expired$/);
 });
 
 it("refuses an answer from another account or another flow", async () => {
