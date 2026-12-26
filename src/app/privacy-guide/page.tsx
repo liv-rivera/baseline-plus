@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Your data and privacy · Baseline+" 
 
 export default function PrivacyGuide() {
   return (
-    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 23, 2026">
+    <LegalDocument path="/privacy-guide" title="Your data and privacy" updated="December 25, 2026">
       <p>
         This guide explains in plain language what Baseline+ stores, how to download it and how to delete it. The formal
         versions are our <Link href="/privacy">Privacy Policy</Link>, <Link href="/terms">Terms of Use</Link> and{" "}
@@ -42,6 +42,11 @@ export default function PrivacyGuide() {
         <li>
           Your event plans from the iPhone app: the event, its day and place, what you wrote for each part (such as
           heat, salt, medication and who can pick you up), and how it went.
+        </li>
+        <li>
+          If you turn on <strong>notes for a coach or doctor</strong> in the iPhone app: what you wrote and what you
+          chose to add. They&apos;re off until you turn them on. Turning them off keeps what you wrote, so you can use it
+          again.
         </li>
         <li>
           The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training.
@@ -91,6 +96,11 @@ export default function PrivacyGuide() {
         account.
       </p>
       <p>
+        The page for a coach or doctor is made on your phone, and only goes to someone if you share it yourself. We never
+        send it to anyone, and it doesn&apos;t pass through our servers. Once you&apos;ve shared it, we can&apos;t take it
+        back.
+      </p>
+      <p>
         Baseline+ doesn&apos;t sell or share your data. There are no ads or outside analytics trackers in the app, and it
         doesn&apos;t keep logs of your health numbers or notes.
       </p>
@@ -105,7 +115,7 @@ export default function PrivacyGuide() {
       <p>
         Go to <strong>Settings &gt; Data &amp; privacy</strong> and choose <strong>Download my records</strong>.
         You&apos;ll get a JSON file with every saved day, activity, event plan and check-in (each answer, plus the fields you set up,
-        what their scores and faces mean, and each field&apos;s unit), plus your About you answers and the patterns
+        what their scores and faces mean, and each field&apos;s unit), plus your About you answers, your notes for a coach or doctor and the patterns
         Baseline+ worked out from your records and your usage counts, including days older than the dashboard shows. The Journal page has the same download at the bottom.
       </p>
       <p>The file contains your health data, so keep it somewhere private.</p>
@@ -119,7 +129,7 @@ export default function PrivacyGuide() {
       <p>
         <strong>All of your data.</strong> <strong>Settings &gt; Data &amp; privacy &gt; Delete all data</strong>{" "}
         removes every saved day, activity, Apple Health and spreadsheet import, check-in and event plan, and clears your About you
-        answers and usage counts. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn&apos;t
+        answers, notes for a coach or doctor and usage counts. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn&apos;t
         bring the days back. Your account,
         profile photo, sign-in and check-in setup stay, so you can start fresh right away. It&apos;s useful after a test
         import that didn&apos;t go the way you wanted. You&apos;ll be asked to type DELETE first, and it can&apos;t be
@@ -132,7 +142,7 @@ export default function PrivacyGuide() {
         In the iPhone app it&apos;s <strong>More &gt; Account &gt; Delete account</strong>.
       </p>
       <p>
-        A few things deletion can&apos;t reach. Files you&apos;ve already downloaded are yours to delete. And if Google
+        A few things deletion can&apos;t reach. Files you&apos;ve already downloaded or shared are yours to delete. And if Google
         sign-in was linked, you can also remove Baseline+&apos;s access from your Google account settings.
       </p>
 

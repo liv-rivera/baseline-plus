@@ -38,6 +38,7 @@ npm run db:migrate:beta-requests
 npm run db:migrate:usage-counts
 npm run db:migrate:fluid-goal
 npm run db:migrate:event-plans
+npm run db:migrate:coach-notes
 npm run db:seed
 ```
 

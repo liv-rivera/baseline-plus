@@ -72,6 +72,7 @@ export default function MoreScreen() {
         rows={[
           { label: 'Account', detail: 'Name, password, Google, other devices', onPress: () => router.push('/settings/account') },
           { label: 'About you', detail: 'Age, conditions and goals', onPress: () => router.push('/settings/about-you') },
+          { label: 'Notes for a coach or doctor', detail: 'Optional. One page about you to hand over', onPress: () => router.push('/settings/coach-notes') },
           { label: 'Daily check-in', detail: 'Questions, time of day and units', onPress: () => router.push('/settings/check-in') },
           { label: 'Connected devices', detail: 'Oura and Garmin', onPress: () => router.push('/settings/connections') },
           { label: 'Data & privacy', detail: 'Download or delete your records', onPress: () => router.push('/settings/data') },

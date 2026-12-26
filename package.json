@@ -42,6 +42,7 @@
     "db:migrate:usage-counts": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/020_usage_counts.sql",
     "db:migrate:fluid-goal": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/021_fluid_goal.sql",
     "db:migrate:event-plans": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/023_event_plans.sql",
+    "db:migrate:coach-notes": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f database/migrations/024_coach_notes.sql",
     "test:private-rehearsal": "node scripts/private-rehearsal.mjs",
     "test:local-release": "node scripts/local-release-rehearsal.mjs",
     "test:health-logs": "node scripts/health-and-logs-check.mjs",

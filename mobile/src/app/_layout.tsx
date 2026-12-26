@@ -38,6 +38,7 @@ const SETTINGS_SCREENS = [
   'account',
   'password',
   'about-you',
+  'coach-notes',
   'check-in',
   'connections',
   'data',

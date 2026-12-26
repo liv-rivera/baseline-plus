@@ -25,6 +25,7 @@ export const RECORD_TABLES = [
   "analysis_results",
   "usage_days",
   "event_plans",
+  "coach_notes",
 ] as const;
 
 /** What to tell the person once it's done. */

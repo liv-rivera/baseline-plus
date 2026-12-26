@@ -5,6 +5,9 @@ const m = vi.hoisted(() => ({
   session: vi.fn(),
   readAboutYou: vi.fn(),
   saveAboutYou: vi.fn(),
+  readCoachNotes: vi.fn(),
+  saveCoachNotes: vi.fn(),
+  readAnalysisInput: vi.fn(),
   readUsageChoice: vi.fn(),
   saveUsageChoice: vi.fn(),
   deleteAllRecords: vi.fn(),
@@ -16,6 +19,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth-session", () => ({ getRequestSession: m.session }));
 vi.mock("@/lib/database", () => ({ getDatabasePool: vi.fn() }));
 vi.mock("@/lib/aboutYouRepository", () => ({ readAboutYou: m.readAboutYou, saveAboutYou: m.saveAboutYou }));
+vi.mock("@/lib/coachNotesRepository", () => ({ readCoachNotes: m.readCoachNotes, saveCoachNotes: m.saveCoachNotes }));
+vi.mock("@/lib/analysis/analysisResults", () => ({
+  readAnalysisInput: m.readAnalysisInput,
+  readAnalyses: async () => ({ flares: { status: "collecting", days: 0 } }),
+}));
 vi.mock("@/lib/usageCounts", () => ({ readUsageChoice: m.readUsageChoice, saveUsageChoice: m.saveUsageChoice }));
 vi.mock("@/lib/deleteAllData", async (original) => ({
   ...(await original<object>()),
@@ -29,6 +37,7 @@ vi.mock("@/lib/deviceSync/sync", () => ({
   disconnect: m.disconnect,
 }));
 import * as aboutYou from "./about-you/route";
+import * as coachNotes from "./coach-notes/route";
 import * as connections from "./connections/route";
 import * as connection from "./connections/[provider]/route";
 import * as plan from "./plan/route";
@@ -50,10 +59,12 @@ const answers = {
   activities: ["yoga"],
   exerciseFrequency: null,
 };
+const notes = { on: true, affects: "Dizzy", limits: "", helps: "", include: ["conditions"] };
 
 type Headers = Record<string, string>;
 const writes: [string, (headers?: Headers) => Promise<Response>, keyof typeof m][] = [
   ["about you", (headers) => aboutYou.PUT(request("PUT", answers, headers)), "saveAboutYou"],
+  ["coach notes", (headers) => coachNotes.PUT(request("PUT", notes, headers)), "saveCoachNotes"],
   ["usage choice", (headers) => usage.PUT(request("PUT", { on: false }, headers)), "saveUsageChoice"],
   ["delete all", (headers) => records.DELETE(request("DELETE", { confirm: "DELETE" }, headers)), "deleteAllRecords"],
   ["sync", (headers) => connection.POST(request("POST", undefined, headers), on("oura")), "syncConnection"],
@@ -61,6 +72,7 @@ const writes: [string, (headers?: Headers) => Promise<Response>, keyof typeof m]
 ];
 const reads: [string, () => Promise<Response>][] = [
   ["about you", () => aboutYou.GET(request("GET"))],
+  ["coach notes", () => coachNotes.GET(request("GET"))],
   ["usage choice", () => usage.GET(request("GET"))],
   ["connections", () => connections.GET(request("GET"))],
   ["plan", () => plan.GET(request("GET"))],
@@ -70,6 +82,8 @@ beforeEach(() => {
   for (const fn of Object.values(m)) fn.mockReset();
   m.session.mockResolvedValue({ user: { id: "owner-1" } });
   m.readAboutYou.mockResolvedValue(answers);
+  m.readCoachNotes.mockResolvedValue(notes);
+  m.readAnalysisInput.mockResolvedValue({ metrics: [], checkIns: [], vitals: [], workouts: [] });
   m.readUsageChoice.mockResolvedValue(true);
   m.deleteAllRecords.mockResolvedValue({ days: 1 });
   m.listConnections.mockResolvedValue([]);
@@ -153,4 +167,17 @@ it("reports what a sync did, and refuses an unknown service", async () => {
   expect(await (await connection.POST(request("POST"), on("oura"))).json()).toMatchObject({ ok: false });
   expect((await connection.POST(request("POST"), on("strava"))).status).toBe(404);
   expect((await connection.DELETE(request("DELETE"), on("strava"))).status).toBe(404);
+});
+
+it("reads no records for a coach's or doctor's notes until they're on", async () => {
+  m.readCoachNotes.mockResolvedValueOnce({ ...notes, on: false });
+  expect((await (await coachNotes.GET(request("GET"))).json()).conditions).toEqual([]);
+  expect(m.readAboutYou).not.toHaveBeenCalled();
+  expect(m.readAnalysisInput).not.toHaveBeenCalled();
+  expect((await (await coachNotes.GET(request("GET"))).json()).conditions[0]).toBe("POTS");
+});
+
+it("refuses notes for a coach or doctor with a part missing", async () => {
+  expect((await coachNotes.PUT(request("PUT", { on: true }))).status).toBe(400);
+  expect(m.saveCoachNotes).not.toHaveBeenCalled();
 });

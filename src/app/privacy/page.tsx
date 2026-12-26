@@ -51,6 +51,10 @@ const sections = [
             information such as medication, and how the event went.
           </li>
           <li>
+            <strong>Notes for a coach or doctor:</strong> if you turn this on in the iPhone app, what you write about how
+            your health affects you, what you limit and what helps, and which of your records you choose to add.
+          </li>
+          <li>
             <strong>Reminders:</strong> if you turn on the daily reminder, the time you chose, your time zone, and the
             notification address your browser gives us for that device.
           </li>
@@ -184,7 +188,8 @@ const sections = [
             notify you before your information becomes subject to a different privacy policy.
           </li>
           <li>
-            <strong>With your consent</strong>, or at your direction.
+            <strong>With your consent</strong>, or at your direction. If you make a page for a coach or doctor, the app
+            creates it on your phone and you choose who to send it to. We do not send it to anyone.
           </li>
         </ul>
       </>
@@ -313,7 +318,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 24, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 25, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );
