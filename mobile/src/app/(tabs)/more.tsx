@@ -10,6 +10,7 @@ import { LinkList } from '@/components/link-list';
 import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 import { useOutbox, useOutboxState } from '@/features/check-in/outbox-provider';
+import { plansOnPhone } from '@/features/events/plans-on-phone';
 import { HealthSettingsCard } from '@/features/health/health-card';
 import { ReminderCard } from '@/features/reminder/reminder-card';
 import { authClient } from '@/lib/auth';
@@ -28,6 +29,7 @@ export default function MoreScreen() {
     // The app forgets the session even when the server can't be reached.
     await authClient.signOut().catch(() => {});
     outbox.forgetCopy();
+    if (session) plansOnPhone.write(session.user.id, null);
     setLeaving(false);
   };
 
@@ -51,6 +53,16 @@ export default function MoreScreen() {
           />
         </View>
       </Card>
+
+      <LinkList
+        rows={[
+          {
+            label: 'Events',
+            detail: 'Plan a race, a long ride or any big day',
+            onPress: () => router.push('/events'),
+          },
+        ]}
+      />
 
       <ReminderCard />
 

@@ -24,7 +24,7 @@ export function DeleteAllData({ owner }: { owner: string }) {
     <section className={styles.root}>
       <h2>Delete all data</h2>
       <p>
-        Clear every saved day, activity, import and check-in, your About you
+        Clear every saved day, activity, import, check-in and event plan, your About you
         answers and your notes for a coach or doctor, and disconnect Oura and Garmin. Your account, sign-in methods and check-in fields stay. Useful for starting over
         after a test import.
       </p>
@@ -47,7 +47,7 @@ export function DeleteAllData({ owner }: { owner: string }) {
           <h2 id="delete-data-title">Delete all your data?</h2>
           <p id="delete-data-body">
             This permanently removes every day of metrics, activities, Apple
-            Health and CSV imports, check-ins, and your About you answers, notes for a coach or doctor and usage counts. Connected devices are
+            Health and CSV imports, check-ins, event plans, and your About you answers, notes for a coach or doctor and usage counts. Connected devices are
             disconnected so they don&apos;t bring days back. It can&apos;t be undone.{" "}
             <a href="/api/export" download>
               Download your records

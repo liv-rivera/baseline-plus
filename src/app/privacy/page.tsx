@@ -47,6 +47,10 @@ const sections = [
             check-ins, and the check-in fields you configure.
           </li>
           <li>
+            <strong>Event plans:</strong> what you write in the iPhone app&apos;s event planner, which can include health
+            information such as medication, and how the event went.
+          </li>
+          <li>
             <strong>Notes for a coach or doctor:</strong> if you turn this on in the iPhone app, what you write about how
             your health affects you, what you limit and what helps, and which of your records you choose to add.
           </li>

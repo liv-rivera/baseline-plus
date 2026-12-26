@@ -24,6 +24,7 @@ export const RECORD_TABLES = [
   "daily_metrics", // metric_contributions go with it (ON DELETE CASCADE)
   "analysis_results",
   "usage_days",
+  "event_plans",
   "coach_notes",
 ] as const;
 

@@ -49,6 +49,7 @@ export function YourData() {
               Your check-ins, and your check-in setup: the fields, what each
               score means and the units you chose.
             </li>
+            <li>Your event plans from the iPhone app, including any medication or salt you wrote in them.</li>
             <li>Your notes for a coach or doctor, if you turned them on in the iPhone app.</li>
             <li>Which parts of Baseline+ you used on which days, unless you turn off usage counts below.</li>
           </ul>
@@ -59,7 +60,7 @@ export function YourData() {
           <h3>The download</h3>
           <p>
             Download my records gives you one JSON file with every saved day,
-            activity, reading and check-in, including days older than the
+            activity, reading, check-in and event plan, including days older than the
             dashboard shows, your About you answers, your notes for a coach or doctor and your usage counts. It also lists your check-in fields, what their
             scores mean and their units, so the file makes sense on its own. It
             holds your health data, so keep it somewhere private.
@@ -72,7 +73,7 @@ export function YourData() {
             </li>
             <li>
               <strong>Delete all data:</strong> removes every saved day,
-              activity, import, reading and check-in, clears your About you
+              activity, import, reading, check-in and event plan, clears your About you
               answers, notes for a coach or doctor and usage counts, and disconnects your devices so they don&apos;t bring days back. Your account, sign-in
               and check-in setup stay.
             </li>

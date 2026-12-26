@@ -10,7 +10,8 @@ These guides are for people using the app, including beta testers. Each one is s
 4. [Syncing Oura and Garmin](connected-devices.md): connecting once so new days arrive by themselves.
 5. [The daily check-in](daily-check-in.md): recording energy, soreness and anything else you want to track.
 6. [Reading your dashboard](reading-your-dashboard.md): what each part of the dashboard shows and where the numbers come from.
-7. [Your data and privacy](your-data-and-privacy.md): what's stored, how to download it, and how to delete it.
+7. [Planning an event](planning-an-event.md): a plan for a race or long ride, with an easy way out.
+8. [Your data and privacy](your-data-and-privacy.md): what's stored, how to download it, and how to delete it.
 
 Want a look before signing up? The sample dashboard (the **Explore the sample dashboard** button on the front page) shows six weeks of made-up data.
 
