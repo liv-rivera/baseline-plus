@@ -11,9 +11,9 @@ import { Screen } from '@/components/screen';
 import { Colors, Spacing } from '@/constants/theme';
 import { KEPT_ON_PHONE, useOutboxState } from '@/features/check-in/outbox-provider';
 import { MetricCards } from '@/features/details/metric-cards';
+import { SetUpCard } from '@/features/devices/set-up-card';
 import { useDeviceSync } from '@/features/devices/use-device-sync';
 import { EventCard } from '@/features/events/event-card';
-import { ConnectHealthCard } from '@/features/health/health-card';
 import { useHealth } from '@/features/health/health-provider';
 import { OpeningCard, OpeningRise } from '@/features/opening/opening';
 import { PatternsCard } from '@/features/progress/patterns-card';
@@ -49,12 +49,11 @@ export default function TodayScreen() {
   }, [lastSyncedAt, load, loadProgress]);
 
   // So do new days from Oura or Garmin.
-  useDeviceSync(
-    useCallback(() => {
-      void load();
-      void loadProgress();
-    }, [load, loadProgress])
-  );
+  const reload = useCallback(() => {
+    void load();
+    void loadProgress();
+  }, [load, loadProgress]);
+  useDeviceSync(reload);
 
   // So does a check-in that had to wait for a connection.
   const { waiting, delivered } = useOutboxState();
@@ -85,6 +84,7 @@ export default function TodayScreen() {
             <Hero summary={summary} />
           </OpeningCard>
           <OpeningRise style={styles.rest}>
+            <SetUpCard summary={summary} progress={progress} />
             <CheckInCard summary={summary} note={progress?.note?.text ?? null} unsent={unsent} />
             <EventCard today={date} />
             <SwapsLink />
@@ -93,7 +93,6 @@ export default function TodayScreen() {
             {progress && (progress.patterns.status === 'collecting' || progress.patterns.found.length) ? (
               <PatternsCard progress={progress} />
             ) : null}
-            <ConnectHealthCard />
             <VitalsCard vitals={summary.vitals} />
           </OpeningRise>
         </>

@@ -67,7 +67,7 @@ export default function Help() {
             },
             {
               q: "Which sources are supported?",
-              a: <p>Exports from Apple Health, Garmin, Strava and Oura, and spreadsheets (CSV).</p>,
+              a: <p>Exports from Apple Health, Garmin, Strava and Oura, and spreadsheets (CSV). Oura can also connect directly, so new days arrive by themselves.</p>,
             },
           ]}
         />

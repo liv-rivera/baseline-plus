@@ -58,8 +58,8 @@ function Readings({ records }: { records: Records }) {
           No readings yet
         </AppText>
         <AppText tone="muted">
-          HRV, resting heart rate and sleep show up here once your health data is in. Connect Apple Health on Today, or
-          Garmin and Oura on the website.
+          HRV, resting heart rate and sleep show up here once your health data is in. Connect Apple Health
+          or Oura under More, then Connected devices.
         </AppText>
       </Card>
     );

@@ -26,7 +26,7 @@ it("suggests check-in questions for the chosen conditions and keeps answers if s
   expect(screen.getByRole("checkbox", { name: /^Everyday training/ })).not.toBeChecked();
   expect(screen.queryByRole("checkbox", { name: /^Migraine/ })).not.toBeInTheDocument();
 
-  await userEvent.click(screen.getByRole("button", { name: "Finish" }));
+  await userEvent.click(screen.getByRole("button", { name: "Continue" }));
   await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not save"));
   const sent: FormData = finishWelcome.mock.calls[0][1];
   expect(sent.get("birthYear")).toBe("1994");

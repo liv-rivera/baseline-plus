@@ -11,7 +11,6 @@ import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 import { useOutbox, useOutboxState } from '@/features/check-in/outbox-provider';
 import { plansOnPhone } from '@/features/events/plans-on-phone';
-import { HealthSettingsCard } from '@/features/health/health-card';
 import { ReminderCard } from '@/features/reminder/reminder-card';
 import { authClient } from '@/lib/auth';
 import { API_URL } from '@/lib/config';
@@ -66,15 +65,13 @@ export default function MoreScreen() {
 
       <ReminderCard />
 
-      <HealthSettingsCard />
-
       <LinkList
         rows={[
+          { label: 'Connected devices', detail: 'Apple Health, Oura and Garmin', onPress: () => router.push('/settings/connections') },
           { label: 'Account', detail: 'Name, password, Google, other devices', onPress: () => router.push('/settings/account') },
           { label: 'About you', detail: 'Age, conditions and goals', onPress: () => router.push('/settings/about-you') },
           { label: 'Notes for a coach or doctor', detail: 'Optional. One page about you to hand over', onPress: () => router.push('/settings/coach-notes') },
           { label: 'Daily check-in', detail: 'Questions, time of day and units', onPress: () => router.push('/settings/check-in') },
-          { label: 'Connected devices', detail: 'Oura and Garmin', onPress: () => router.push('/settings/connections') },
           { label: 'Data & privacy', detail: 'Download or delete your records', onPress: () => router.push('/settings/data') },
           { label: 'Plan', onPress: () => router.push('/settings/plan') },
         ]}

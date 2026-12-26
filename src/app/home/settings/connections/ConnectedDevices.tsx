@@ -88,13 +88,15 @@ export function ConnectedDevices({
   );
 }
 
-function Service({
+/** One service: its state, how to connect it, and syncing or disconnecting. */
+export function Service({
   owner,
   provider,
   connection,
   brings,
   firstSync = false,
   keyForm = false,
+  path = "/home/settings/connections",
   children,
 }: {
   owner: string;
@@ -103,6 +105,8 @@ function Service({
   brings: string;
   firstSync?: boolean;
   keyForm?: boolean;
+  /** The page this is on. */
+  path?: string;
   children: React.ReactNode;
 }) {
   const [state, submit, pending] = useActionState(changeConnection, NOTHING);
@@ -120,8 +124,8 @@ function Service({
     form.set("provider", provider);
     form.set("op", "sync");
     startTransition(() => submit(form));
-    router.replace("/home/settings/connections");
-  }, [firstSync, owner, provider, router, submit]);
+    router.replace(path);
+  }, [firstSync, owner, path, provider, router, submit]);
 
   const live = connection && !connection.needsReconnect;
   const status = pending

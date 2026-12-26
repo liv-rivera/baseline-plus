@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
 import { Colors } from '@/constants/theme';
+import { HealthProvider } from '@/features/health/health-provider';
 import { Opening, OpeningProvider } from '@/features/opening/opening';
 import { clearReminders } from '@/features/reminder/phone';
 import { authClient } from '@/lib/auth';
@@ -70,33 +71,36 @@ export default function RootLayout() {
     <ThemeProvider value={theme}>
       <OpeningProvider>
         {ready ? (
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Protected guard={session !== null}>
-              <Stack.Screen name="(tabs)" options={{ title: 'Today' }} />
-              <Stack.Screen
-                name="details/[metric]"
-                options={{
-                  ...backBar,
-                  // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
-                  fullScreenGestureEnabled: false,
-                }}
-              />
-              <Stack.Screen name="delete-account" options={backBar} />
-              <Stack.Screen name="check-in-questions" options={backBar} />
-              {EVENT_SCREENS.map((name) => (
-                <Stack.Screen key={name} name={`events/${name}`} options={backBar} />
-              ))}
-              <Stack.Screen name="workout-swaps" options={backBar} />
-              {SETTINGS_SCREENS.map((name) => (
-                <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
-              ))}
-            </Stack.Protected>
-            <Stack.Protected guard={session === null}>
-              <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
-              <Stack.Screen name="sign-up" options={backBar} />
-              <Stack.Screen name="forgot-password" options={backBar} />
-            </Stack.Protected>
-          </Stack>
+          <HealthProvider userId={session?.user.id ?? null}>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Protected guard={session !== null}>
+                <Stack.Screen name="(tabs)" options={{ title: 'Today' }} />
+                <Stack.Screen
+                  name="details/[metric]"
+                  options={{
+                    ...backBar,
+                    // iOS 26 goes back on a swipe anywhere, which would fight with dragging across the chart.
+                    fullScreenGestureEnabled: false,
+                  }}
+                />
+                <Stack.Screen name="delete-account" options={backBar} />
+                <Stack.Screen name="check-in-questions" options={backBar} />
+                {EVENT_SCREENS.map((name) => (
+                  <Stack.Screen key={name} name={`events/${name}`} options={backBar} />
+                ))}
+                <Stack.Screen name="workout-swaps" options={backBar} />
+                <Stack.Screen name="set-up" options={backBar} />
+                {SETTINGS_SCREENS.map((name) => (
+                  <Stack.Screen key={name} name={`settings/${name}`} options={backBar} />
+                ))}
+              </Stack.Protected>
+              <Stack.Protected guard={session === null}>
+                <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
+                <Stack.Screen name="sign-up" options={backBar} />
+                <Stack.Screen name="forgot-password" options={backBar} />
+              </Stack.Protected>
+            </Stack>
+          </HealthProvider>
         ) : null}
         <Opening ready={ready} toCard={onToday} />
       </OpeningProvider>

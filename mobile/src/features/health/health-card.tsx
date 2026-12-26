@@ -17,8 +17,7 @@ const time = (at: number) => {
   });
 };
 
-/** The offer on Today. It goes away once Apple Health is connected. */
-export function ConnectHealthCard() {
+function ConnectHealthCard() {
   const { sync, state } = useHealth();
   if (!sync || state?.phase !== 'off') return null;
   return (
@@ -42,7 +41,7 @@ export function ConnectHealthCard() {
   );
 }
 
-/** Status and the way to stop, on More. */
+/** Connecting, status and the way to stop, on Connected devices and the set-up screen. */
 export function HealthSettingsCard() {
   const { sync, state } = useHealth();
   if (!sync || !state || state.phase === 'idle') return null;

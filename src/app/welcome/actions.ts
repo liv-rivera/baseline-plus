@@ -21,7 +21,7 @@ async function currentOwner(form: FormData) {
   return session && session.user.id === form.get("owner") ? session.user.id : null;
 }
 
-/** The last step of the questionnaire: saves the answers and sets up the daily check-in. */
+/** Saves the answers and sets up the daily check-in. Connecting devices comes last, on its own page. */
 export async function finishWelcome(_: AboutYouState, form: FormData): Promise<AboutYouState> {
   const owner = await currentOwner(form);
   if (!owner) return signIn;
@@ -40,7 +40,7 @@ export async function finishWelcome(_: AboutYouState, form: FormData): Promise<A
     return failed;
   }
   revalidatePath("/home", "layout");
-  redirect("/home");
+  redirect("/welcome/connect");
 }
 
 export async function skipWelcome(_: AboutYouState, form: FormData): Promise<AboutYouState> {

@@ -4,7 +4,7 @@ Each of these services lets you download everything it has on you as a file. Bas
 
 You don't need a paid plan with any of them, and nothing stays connected afterwards: to bring in newer data, download a fresh export and import it again.
 
-Go to **Import** and pick the service at the top of the page. Each one has a four-step picture guide showing where to click.
+Go to **Import** and pick the service at the top of the page. Each one has a four-step picture guide showing where to click. For Oura, the page offers to connect it directly first, and the file import is under **Import an Oura export file instead**.
 
 ## Getting the export
 
