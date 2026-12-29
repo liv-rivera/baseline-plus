@@ -10,6 +10,7 @@ import styles from "./welcome.module.css";
 
 const initial: AboutYouState = { ok: false, message: "" };
 
+/** Connecting devices is one more step, on a page of its own (connect/page.tsx), since Oura leaves the site. */
 const STEPS = [
   { title: "About you", intro: "A few questions to set Baseline+ up for you. Answer as many or as few as you like." },
   { title: "Your fitness", intro: "What you do now, and what you're working towards." },
@@ -60,7 +61,7 @@ export function WelcomeForm({ owner, answers, time }: { owner: string; answers: 
       <input type="hidden" name="owner" value={owner} />
       <header className={styles.header}>
         <p className="eyebrow">
-          Step {step + 1} of {STEPS.length}
+          Step {step + 1} of {STEPS.length + 1}
         </p>
         <h1 ref={heading} tabIndex={-1}>{STEPS[step].title}</h1>
         <p className={styles.intro}>{STEPS[step].intro}</p>
@@ -122,7 +123,7 @@ export function WelcomeForm({ owner, answers, time }: { owner: string; answers: 
           </button>
         )}
         <button type="submit" className="button" disabled={busy}>
-          {!last ? "Continue" : saving ? "Saving…" : "Finish"}
+          {saving ? "Saving…" : "Continue"}
         </button>
       </div>
       <p className={styles.privacy}>

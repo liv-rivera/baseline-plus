@@ -11,15 +11,21 @@ export const FLOW_COOKIE = "baseline-oura-connect";
 export const FLOW_COOKIE_PATH = "/api/connections/oura";
 export const FLOW_SECONDS = 600;
 const CONTEXT = "oura-connect";
-/** Marks a flow the phone app started. The dot can't turn up in the random part. */
-const APP_STATE = "app.";
+/** Where a flow started, marked on its state so the answer goes back there. The dot can't turn up in the random part. */
+const MARKS = { settings: "", setup: "setup.", app: "app." } as const;
+export type FlowStart = keyof typeof MARKS;
 
 type Flow = { state: string; verifier: string; userId: string; expires: number };
 
 export const redirectUri = () => `${appBaseUrl() ?? "http://localhost:3000"}/api/connections/oura/callback`;
 
-export const settingsUrl = (query: Record<string, string>) =>
-  `${appBaseUrl() ?? "http://localhost:3000"}/home/settings/connections?${new URLSearchParams(query)}`;
+const PAGES = { settings: "/home/settings/connections", setup: "/welcome/connect" } as const;
+
+/** The website page that shows how connecting went. */
+export const resultUrl = (query: Record<string, string>, from: keyof typeof PAGES = "settings") =>
+  `${appBaseUrl() ?? "http://localhost:3000"}${PAGES[from]}?${new URLSearchParams(query)}`;
+
+export const startedFromSetup = (state: string | null) => state?.startsWith(MARKS.setup) ?? false;
 
 /**
  * The way back into the phone app, or null when the website started this flow. Oura only knows
@@ -27,15 +33,15 @@ export const settingsUrl = (query: Record<string, string>) =>
  */
 export function appReturnUrl(query: URLSearchParams): string | null {
   const state = query.get("state");
-  if (!state?.startsWith(APP_STATE)) return null;
+  if (!state?.startsWith(MARKS.app)) return null;
   const code = query.get("code");
   const answer: Record<string, string> = code ? { state, code } : { problem: query.get("error") === "access_denied" ? "cancelled" : "failed" };
   return `${APP_SCHEME}://settings/connections?${new URLSearchParams(answer)}`;
 }
 
-export function startFlow(userId: string, from: "website" | "app" = "website") {
+export function startFlow(userId: string, from: FlowStart = "settings") {
   const flow: Flow = {
-    state: (from === "app" ? APP_STATE : "") + randomBytes(24).toString("base64url"),
+    state: MARKS[from] + randomBytes(24).toString("base64url"),
     verifier: randomBytes(48).toString("base64url"),
     userId,
     expires: Date.now() + FLOW_SECONDS * 1000,

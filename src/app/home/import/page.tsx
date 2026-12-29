@@ -15,6 +15,7 @@ import {
 import { AppleHealthImport } from "./AppleHealthImport";
 import { ExportImport } from "./ExportImport";
 import { EXPORT_IMPORT_SOURCES } from "./exportSources";
+import { OuraImport } from "./OuraImport";
 
 type SourceChoice = "apple_health" | (typeof EXPORT_IMPORT_SOURCES)[number]["id"];
 const SOURCE_CHOICES: { id: SourceChoice; name: string }[] = [
@@ -234,6 +235,18 @@ export default function ImportDataPage() {
 
   const savedDates = new Set(existingMetrics.map((metric) => metric.date));
 
+  const fileImport = (choice: Exclude<SourceChoice, "apple_health">) => (
+    <ExportImport
+      key={choice}
+      source={EXPORT_IMPORT_SOURCES.find((source) => source.id === choice)!}
+      ownerId={session?.user.id}
+      ownerEmail={session?.user.email}
+      savedDates={savedDates}
+      disabled={!session || loading || Boolean(databaseError)}
+      onImported={refresh}
+    />
+  );
+
   return (
     <div className={styles.page}>
       <div className={styles.content}>
@@ -272,16 +285,12 @@ export default function ImportDataPage() {
             disabled={!session || loading || Boolean(databaseError)}
             onImported={refresh}
           />
+        ) : sourceChoice === "oura" ? (
+          <OuraImport key={session?.user.id} onImported={refresh}>
+            {fileImport("oura")}
+          </OuraImport>
         ) : (
-          <ExportImport
-            key={sourceChoice}
-            source={EXPORT_IMPORT_SOURCES.find((source) => source.id === sourceChoice)!}
-            ownerId={session?.user.id}
-            ownerEmail={session?.user.email}
-            savedDates={savedDates}
-            disabled={!session || loading || Boolean(databaseError)}
-            onImported={refresh}
-          />
+          fileImport(sourceChoice)
         )}
 
         <section

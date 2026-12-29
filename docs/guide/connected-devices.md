@@ -1,6 +1,6 @@
 # Syncing Oura and Garmin
 
-Connect a service once and new days arrive by themselves. On the website, go to **Settings > Connected devices**. In the iPhone app, go to **More > Connected devices**. Connecting in one place covers both.
+Connect a service once and new days arrive by themselves. On the website, go to **Settings > Connected devices**, or pick Oura on the **Import** page. In the iPhone app, go to **More > Connected devices**. New accounts are also asked during setup, in both places. Connecting in one place covers both.
 
 **Oura.** Choose **Connect Oura**, sign in at Oura and approve. You need an active Oura Membership, because Oura doesn't share data without one.
 

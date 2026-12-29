@@ -69,7 +69,10 @@ test("a private owner verifies, imports a summary and recovers access on mobile"
   await page.getByRole("checkbox", { name: "Build fitness steadily" }).check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("checkbox", { name: /Asthma and breathing/ })).toBeChecked();
-  await page.getByRole("button", { name: "Finish" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  // Connecting devices is the last step, and can wait.
+  await expect(page.getByRole("heading", { name: "Connect your devices" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to dashboard" }).click();
   await expect(
     page.getByRole("heading", { name: "Dashboard", exact: true }),
   ).toBeVisible();

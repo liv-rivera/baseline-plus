@@ -468,3 +468,27 @@ details.formatInfo summary {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.connectTitle {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.connectActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.fileInstead {
+  margin-top: 20px;
+}
+
+.fileInstead > summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}

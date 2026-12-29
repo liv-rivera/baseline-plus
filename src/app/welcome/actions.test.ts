@@ -33,12 +33,12 @@ it("refuses answers for a different or signed-out account", async () => {
   expect(mocks.skip).not.toHaveBeenCalled();
 });
 
-it("saves the answers, sets up the check-in and opens the dashboard", async () => {
+it("saves the answers, sets up the check-in and goes on to connecting devices", async () => {
   await finishWelcome(start, form({ birthYear: "1994", conditions: "pots", starterSets: "pots", checkInTime: "morning" }));
   expect(mocks.time).toHaveBeenCalledWith("owner-1", "morning");
   expect(mocks.preset).toHaveBeenCalledWith("owner-1", "pots");
   expect(mocks.save).toHaveBeenCalledWith("owner-1", expect.objectContaining({ birthYear: 1994, conditions: ["pots"] }));
-  expect(mocks.redirect).toHaveBeenCalledWith("/home");
+  expect(mocks.redirect).toHaveBeenCalledWith("/welcome/connect");
 });
 
 it("changes nothing when an answer isn't valid", async () => {
