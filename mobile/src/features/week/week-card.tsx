@@ -5,6 +5,8 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { LinkList } from '@/components/link-list';
 
+import { useCalendarSync } from '@/features/calendar/sync';
+
 import { useWeek } from './use-week';
 import { asItIs, mondayOf, stillToDo } from './week';
 
@@ -13,7 +15,8 @@ const SWAPS = { label: 'Not up to your workout?', detail: 'Find a gentler versio
 /** Today's planned workouts. Without any, or without a connection, gentler versions are still a tap away. */
 export function WeekCard({ today }: { today: string }) {
   const router = useRouter();
-  const { data } = useWeek(mondayOf(today));
+  const { data, set } = useWeek(mondayOf(today));
+  useCalendarSync(mondayOf(today), set);
   const left = data ? stillToDo(data.workouts, today) : [];
   if (!left.length)
     return (

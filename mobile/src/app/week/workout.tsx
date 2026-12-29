@@ -80,10 +80,14 @@ function Form({ monday, date: firstDate, limits, workout, onSaved }: FormProps) 
   const change = (part: { done: boolean } | { lighter: null }) =>
     void send('/changes', 'PUT', { changes: [{ id: workout?.id, ...part }] });
   const askToRemove = () =>
-    Alert.alert('Remove this workout?', 'It comes off your week. Nothing you have already logged is touched.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: () => void send(`/workouts/${workout?.id}`, 'DELETE') },
-    ]);
+    Alert.alert(
+      'Remove this workout?',
+      `It comes off your week. ${workout?.calendar ? 'It stays in your calendar.' : 'Nothing you have already logged is touched.'}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: () => void send(`/workouts/${workout?.id}`, 'DELETE') },
+      ]
+    );
   const now = workout ? asItIs(workout) : null;
 
   return (
@@ -111,6 +115,11 @@ function Form({ monday, date: firstDate, limits, workout, onSaved }: FormProps) 
           disabled={busy}
           onPress={() => change({ done: !workout.done })}
         />
+      ) : null}
+      {workout?.calendar ? (
+        <AppText variant="small" tone="muted">
+          From your calendar. What you change here stays until that entry changes, and your calendar isn&apos;t touched.
+        </AppText>
       ) : null}
       <Card>
         <AppText variant="label">Workout</AppText>

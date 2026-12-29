@@ -54,6 +54,13 @@
         {
           "enableRemoteNotifications": false
         }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Baseline+ reads the calendars you choose, so the workouts in them show in your week. It never changes them.",
+          "remindersPermission": false
+        }
       ]
     ],
     "experiments": {

@@ -50,7 +50,7 @@ const SETTINGS_SCREENS = [
 const EVENT_SCREENS = ['index', '[id]', 'edit'];
 
 /** The weekly plan's screens, in week/. */
-const WEEK_SCREENS = ['index', 'workout', 'rough'];
+const WEEK_SCREENS = ['index', 'workout', 'rough', 'calendar'];
 
 export default function RootLayout() {
   const { data: session, isPending, error } = authClient.useSession();

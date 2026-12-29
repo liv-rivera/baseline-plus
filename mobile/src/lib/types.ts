@@ -354,7 +354,13 @@ export type WorkoutDetails = {
 /** What they'll do instead of the workout. 0 minutes is rest. */
 export type Lighter = { title: string; minutes: number };
 
-export type PlannedWorkout = WorkoutDetails & { id: string; done: boolean; lighter: Lighter | null };
+export type PlannedWorkout = WorkoutDetails & {
+  id: string;
+  done: boolean;
+  /** It came from a calendar on this iPhone. */
+  calendar: boolean;
+  lighter: Lighter | null;
+};
 
 /** Two weeks of planned workouts, starting on `from`. */
 export type WeekPlan = {

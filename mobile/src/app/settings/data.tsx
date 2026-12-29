@@ -43,7 +43,7 @@ export default function DataScreen() {
         </AppText>
         <AppText>
           Baseline+ keeps your account details, your daily totals and activities, the heart rate and HRV readings you
-          bring in, your check-ins with the questions you set up, your event plans, and your notes for a coach or doctor if
+          bring in, your check-ins with the questions you set up, your weekly plan, your event plans, and your notes for a coach or doctor if
           you write any. Only you can see them, unless you share those notes or a download yourself.
         </AppText>
         <TextLink
@@ -57,7 +57,7 @@ export default function DataScreen() {
           Download my records
         </AppText>
         <AppText tone="muted">
-          One JSON file with every saved day, activity, reading, check-in and event plan. It holds your health data, so keep it
+          One JSON file with every saved day, activity, reading, check-in, planned workout and event plan. It holds your health data, so keep it
           somewhere private.
         </AppText>
         <Button

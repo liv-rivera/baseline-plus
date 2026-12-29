@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
+import { calendarNoteKey } from '@/features/calendar/calendar-note';
 import { phoneFiles } from '@/features/check-in/phone-files';
 import { plansOnPhone } from '@/features/events/plans-on-phone';
 import { healthNoteKey } from '@/features/health/health-provider';
@@ -11,7 +12,7 @@ import { reminderNoteKey } from '@/features/reminder/phone';
  * which outlives the app, its event plans, and its check-ins, sent or not.
  */
 export async function forgetAccount(userId: string) {
-  for (const key of [healthNoteKey(userId), seenPatternsKey(userId), reminderNoteKey(userId)])
+  for (const key of [healthNoteKey(userId), seenPatternsKey(userId), reminderNoteKey(userId), calendarNoteKey(userId)])
     await SecureStore.deleteItemAsync(key).catch(() => {});
   plansOnPhone.write(userId, null);
   const files = phoneFiles(userId);

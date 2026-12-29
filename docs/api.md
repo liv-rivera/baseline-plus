@@ -111,7 +111,12 @@ The workouts someone means to do, and lighter versions for a rough day. Every ca
 | `PUT /api/week/workouts/{id}` | the same, whole | Changes it. A lighter version stays only while it still fits |
 | `DELETE /api/week/workouts/{id}` | | Removes it |
 | `PUT /api/week/changes` | `{ "changes": [{ "id": "...", "lighter": { "title": "Easy, flat ride", "minutes": 45 } }] }` | Saves lighter versions, all or none. 0 minutes is rest, and `null` brings the original back. `done` marks one done. Answers 409 if a workout is gone or a change would make one longer |
-| `POST /api/week/copy` | | Fills an empty week from the seven days before `from`, as first planned |
+| `POST /api/week/copy` | | Fills an empty week from the seven days before `from`, as first planned. Workouts from a calendar aren't copied |
+| `PUT /api/week/calendar` | | Turns on the sync with a calendar on the iPhone |
+| `POST /api/week/calendar` | `{ "today": "2026-12-29", "workouts": [{ "event": "...", "date": "2026-12-31", ... }] }` | Makes the plan match the calendar from `today` on. Send every workout in the next 28 days, because one that's missing is removed unless it's done. Answers 409 if the sync isn't on |
+| `DELETE /api/week/calendar` | | Turns it off. `from` is today here, and the calendar's workouts come off from that day, except those done |
+
+A workout with `calendar: true` came from the calendar. What someone changes in the app stays until the calendar entry itself changes, and one they remove stays away (`src/lib/weekCalendar.ts`).
 
 The symptoms someone picks stay on the phone and are never sent.
 
