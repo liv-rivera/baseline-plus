@@ -341,3 +341,26 @@ export type Events = {
   safetyNote: string;
   limits: { name: number; place: number; part: number; nextTime: number };
 };
+
+export type WorkoutDetails = {
+  date: string;
+  activity: 'run' | 'ride' | 'walk' | 'swim' | 'strength' | 'yoga';
+  /** Their own name for it, or empty. */
+  name: string;
+  minutes: number;
+  hard: boolean;
+};
+
+/** What they'll do instead of the workout. 0 minutes is rest. */
+export type Lighter = { title: string; minutes: number };
+
+export type PlannedWorkout = WorkoutDetails & { id: string; done: boolean; lighter: Lighter | null };
+
+/** Two weeks of planned workouts, starting on `from`. */
+export type WeekPlan = {
+  from: string;
+  workouts: PlannedWorkout[];
+  /** They said they have ME/CFS or Long COVID, so lighter versions stay shorter. */
+  crashProne: boolean;
+  limits: { name: number; minMinutes: number; maxMinutes: number };
+};

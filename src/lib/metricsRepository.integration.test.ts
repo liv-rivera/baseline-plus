@@ -42,6 +42,7 @@ const migrationFiles = [
   "021_fluid_goal.sql",
   "023_event_plans.sql",
   "024_coach_notes.sql",
+  "025_planned_workouts.sql",
 ];
 
 const makeMetric = (
@@ -210,6 +211,66 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     expect(await listEventPlans(userId)).toHaveLength(1);
     await deleteAllRecords(userId);
     expect(await listEventPlans(userId)).toEqual([]);
+  });
+
+  it("keeps each person's planned workouts to themselves, never makes one longer, and deletes them with the rest", async () => {
+    const { addWorkout, changeWorkouts, copyWeekBefore, deleteWorkout, listWorkouts, updateWorkout } = await import(
+      "./weekPlanRepository"
+    );
+    const { WEEK_LIMITS } = await import("./weekPlan");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const monday = "2026-12-28";
+    const run = { date: "2026-12-30", activity: "run" as const, name: "", minutes: 45, hard: false };
+    const ride = { date: "2026-12-31", activity: "ride" as const, name: "Hilly ride", minutes: 60, hard: true };
+    const list = () => listWorkouts(userId, monday);
+    expect(await addWorkout(userId, ride)).toBe(true);
+    expect(await addWorkout(userId, run)).toBe(true);
+    const [first, second] = await list();
+    expect(first).toEqual({ id: first.id, ...run, done: false, lighter: null });
+    expect(second).toEqual({ id: second.id, ...ride, done: false, lighter: null });
+
+    // Someone else can't see or change them.
+    expect(await listWorkouts(legacyUser, monday)).toEqual([]);
+    expect(await updateWorkout(legacyUser, first.id, { ...run, name: "Mine" })).toBe(false);
+    expect(await deleteWorkout(legacyUser, first.id)).toBe(false);
+    expect(await changeWorkouts(legacyUser, [{ id: first.id, done: true }])).toBe(false);
+    expect(await copyWeekBefore(legacyUser, "2027-01-04")).toBe(false);
+
+    const bike = { title: "An easy indoor bike", minutes: 30 };
+    const rest = { title: "Rest", minutes: 0 };
+    // One that would be longer than planned stops them all.
+    expect(
+      await changeWorkouts(userId, [
+        { id: first.id, lighter: bike },
+        { id: second.id, lighter: { title: "Easy ride", minutes: 61 } },
+      ]),
+    ).toBe(false);
+    expect((await list()).map(({ lighter }) => lighter)).toEqual([null, null]);
+    expect(await changeWorkouts(userId, [{ id: first.id, lighter: bike }, { id: second.id, lighter: rest }])).toBe(true);
+    // Marking one done leaves its lighter version alone.
+    expect(await changeWorkouts(userId, [{ id: first.id, done: true }])).toBe(true);
+    expect((await list()).map(({ lighter, done }) => [lighter, done])).toEqual([[bike, true], [rest, false]]);
+
+    // Moving it keeps the lighter version. Planning less than that drops it.
+    await updateWorkout(userId, first.id, { ...run, date: "2026-12-29" });
+    expect((await list())[0]).toMatchObject({ date: "2026-12-29", lighter: bike });
+    await updateWorkout(userId, first.id, { ...run, minutes: 20 });
+    expect((await list())[0]).toMatchObject({ minutes: 20, lighter: null });
+
+    // The next week starts from what was first planned, once.
+    expect(await copyWeekBefore(userId, "2027-01-04")).toBe(true);
+    expect(await copyWeekBefore(userId, "2027-01-04")).toBe(false);
+    expect((await listWorkouts(userId, "2027-01-04")).map(({ date, name, lighter, done }) => [date, name, lighter, done])).toEqual([
+      ["2027-01-06", "", null, false],
+      ["2027-01-07", "Hilly ride", null, false],
+    ]);
+
+    expect(await changeWorkouts(userId, [{ id: second.id, lighter: null }])).toBe(true);
+    expect((await list())[1].lighter).toBeNull();
+    for (let n = 1; n < WEEK_LIMITS.perDay; n++) expect(await addWorkout(userId, run)).toBe(true);
+    expect(await addWorkout(userId, run)).toBe(false);
+    await deleteAllRecords(userId);
+    expect(await list()).toEqual([]);
   });
 
   it("saves Apple Health heart readings by day and replaces them on a new import", async () => {

@@ -57,6 +57,11 @@ export default function MoreScreen() {
       <LinkList
         rows={[
           {
+            label: 'Your week',
+            detail: 'Plan your workouts, and lighten them on a rough day',
+            onPress: () => router.push('/week'),
+          },
+          {
             label: 'Events',
             detail: 'Plan a race, a long ride or any big day',
             onPress: () => router.push('/events'),
