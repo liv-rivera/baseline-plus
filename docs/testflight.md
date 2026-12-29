@@ -64,6 +64,8 @@ Beta builds have to follow the App Review Guidelines too, so these come before t
 >
 > Apple Health is optional and read-only. Tap Connect Apple Health on Today to see the permission sheet. The app reads sleep, steps, active energy, heart rate variability, resting heart rate, high heart rate notifications, mindful minutes and workouts with their distance and heart rate, to show them beside the person's own check-ins. It works without them.
 >
+> Calendar access is optional and read-only. Open More > Your week > Bring in a calendar. The app reads the calendars the person ticks, to show their planned workouts in their week. It asks for full access because iOS has no read-only choice, and it never adds, changes or deletes an entry.
+>
 > The app is not a medical device and gives no medical advice.
 
 **Sign-in details:** tick "Sign-in required" and enter the sample account's email and password. Never put the password in this repo.

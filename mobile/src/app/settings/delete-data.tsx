@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
+import { forgetCalendar } from '@/features/calendar/sync';
 import { deleteWithCheckIns } from '@/features/check-in/outbox-provider';
 import { plansOnPhone } from '@/features/events/plans-on-phone';
 import { NoticeText } from '@/features/settings/notice-text';
@@ -37,7 +38,10 @@ export default function DeleteDataScreen() {
     });
     if (!deleted) return;
     forgetAnswers();
-    if (userId) plansOnPhone.write(userId, null);
+    if (userId) {
+      plansOnPhone.write(userId, null);
+      await forgetCalendar(userId).catch(() => {});
+    }
     setDone(true);
   };
 
@@ -53,8 +57,8 @@ export default function DeleteDataScreen() {
   return (
     <Screen title="Delete all data" underBar>
       <AppText>
-        This permanently removes every saved day, activity, import, reading, check-in and event plan, your About you
-        answers, your notes for a coach or doctor and your usage counts. It also stops Apple Health sync and disconnects Oura and Garmin, so they don&apos;t bring
+        This permanently removes every saved day, activity, import, reading, check-in, planned workout and event plan, your About you
+        answers, your notes for a coach or doctor and your usage counts. It also stops Apple Health sync, lets go of your calendar and disconnects Oura and Garmin, so they don&apos;t bring
         days back. It can&apos;t be undone.
       </AppText>
       <AppText tone="muted">

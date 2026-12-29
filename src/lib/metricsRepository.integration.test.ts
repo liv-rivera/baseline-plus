@@ -43,6 +43,7 @@ const migrationFiles = [
   "023_event_plans.sql",
   "024_coach_notes.sql",
   "025_planned_workouts.sql",
+  "026_calendar_workouts.sql",
 ];
 
 const makeMetric = (
@@ -226,8 +227,8 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     expect(await addWorkout(userId, ride)).toBe(true);
     expect(await addWorkout(userId, run)).toBe(true);
     const [first, second] = await list();
-    expect(first).toEqual({ id: first.id, ...run, done: false, lighter: null });
-    expect(second).toEqual({ id: second.id, ...ride, done: false, lighter: null });
+    expect(first).toEqual({ id: first.id, ...run, done: false, calendar: false, lighter: null });
+    expect(second).toEqual({ id: second.id, ...ride, done: false, calendar: false, lighter: null });
 
     // Someone else can't see or change them.
     expect(await listWorkouts(legacyUser, monday)).toEqual([]);
@@ -271,6 +272,54 @@ describe.runIf(databaseUrl)("metricsRepository (integration)", () => {
     expect(await addWorkout(userId, run)).toBe(false);
     await deleteAllRecords(userId);
     expect(await list()).toEqual([]);
+  });
+
+  it("keeps the week in step with a calendar, without undoing what the person changed", async () => {
+    const { connectCalendar, disconnectCalendar, saveCalendar } = await import("./weekCalendarRepository");
+    const { changeWorkouts, copyWeekBefore, deleteWorkout, listWorkouts, updateWorkout } = await import("./weekPlanRepository");
+    const { deleteAllRecords } = await import("./deleteAllData");
+    const today = "2026-12-29";
+    const run = { event: "a", date: "2026-12-30", activity: "run" as const, name: "Long run", minutes: 60, hard: true };
+    const yoga = { event: "b", date: "2026-12-31", activity: "yoga" as const, name: "Yoga", minutes: 40, hard: false };
+    const swim = { event: "c", date: "2027-01-02", activity: "swim" as const, name: "Swim", minutes: 30, hard: false };
+    const list = () => listWorkouts(userId, "2026-12-28");
+    const names = async () => (await list()).map(({ date, name }) => [date, name]);
+
+    expect(await saveCalendar(userId, today, [run])).toBe(false);
+    await connectCalendar(userId);
+    await connectCalendar(userId);
+    expect(await saveCalendar(userId, today, [run, yoga, swim])).toBe(true);
+    expect(await saveCalendar(userId, today, [run, yoga, swim])).toBe(true);
+    const [first, second] = await list();
+    expect(first).toMatchObject({ activity: "run", name: "Long run", minutes: 60, hard: true, calendar: true });
+    expect(await list()).toHaveLength(3);
+    expect(await saveCalendar(legacyUser, today, [])).toBe(false);
+
+    // A lighter version, an edit and a removal all outlive the next sync.
+    const lighter = { title: "An easy, flat ride", minutes: 45 };
+    await changeWorkouts(userId, [{ id: first.id, lighter }]);
+    await updateWorkout(userId, second.id, { ...yoga, minutes: 25 });
+    expect(await deleteWorkout(userId, (await list())[2].id)).toBe(true);
+    await saveCalendar(userId, today, [run, yoga, swim]);
+    expect((await list()).map(({ minutes, lighter }) => [minutes, lighter])).toEqual([[60, lighter], [25, null]]);
+
+    // Moved in the calendar, with new ids. The lighter version goes with it, and what's gone goes.
+    await saveCalendar(userId, today, [{ ...run, date: "2027-01-01" }, { ...swim, event: "d" }]);
+    expect(await names()).toEqual([["2027-01-01", "Long run"]]);
+    expect((await list())[0].lighter).toEqual(lighter);
+    expect(await copyWeekBefore(userId, "2027-01-04")).toBe(false);
+
+    // Done stays, whatever happens to the calendar.
+    await saveCalendar(userId, today, [run, yoga]);
+    await changeWorkouts(userId, [{ id: first.id, done: true }]);
+    await disconnectCalendar(userId, today);
+    expect(await names()).toEqual([["2026-12-30", "Long run"]]);
+    expect(await saveCalendar(userId, today, [run])).toBe(false);
+
+    await connectCalendar(userId);
+    await deleteAllRecords(userId);
+    expect(await list()).toEqual([]);
+    expect(await saveCalendar(userId, today, [run])).toBe(false);
   });
 
   it("saves Apple Health heart readings by day and replaces them on a new import", async () => {

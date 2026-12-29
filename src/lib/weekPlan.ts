@@ -25,7 +25,8 @@ export interface Lighter {
   minutes: number;
 }
 
-export type PlannedWorkout = { id: string; done: boolean; lighter: Lighter | null } & WorkoutDetails;
+/** `calendar` says it came from a calendar on their iPhone. */
+export type PlannedWorkout = { id: string; done: boolean; calendar: boolean; lighter: Lighter | null } & WorkoutDetails;
 
 /** `lighter: null` brings the original back. What's left out stays as it is. */
 export interface WorkoutChange {

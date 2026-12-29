@@ -51,6 +51,12 @@ const sections = [
             information such as medication, and how the event went.
           </li>
           <li>
+            <strong>Weekly plan:</strong> the workouts you plan in the iPhone app, the lighter versions you choose, and
+            which ones you mark as done. If you connect a calendar on your iPhone, this includes the title, day and length
+            of the workouts in the calendars you pick. Their times, places, notes and guests stay on your phone, and we
+            never change your calendar.
+          </li>
+          <li>
             <strong>Notes for a coach or doctor:</strong> if you turn this on in the iPhone app, what you write about how
             your health affects you, what you limit and what helps, and which of your records you choose to add.
           </li>
@@ -318,7 +324,7 @@ const sections = [
 
 export default function Privacy() {
   return (
-    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 25, 2026">
+    <LegalDocument path="/privacy" title="Privacy Policy" updated="December 28, 2026">
       <Sections sections={sections} />
     </LegalDocument>
   );

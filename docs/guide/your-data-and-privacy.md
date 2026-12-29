@@ -15,6 +15,7 @@ The full Privacy Policy, Terms of Use and our Trust & security principles are on
 - Symptoms, workouts (with distance and average heart rate) and the number of high heart rate alerts per day, if your Apple Health export has them.
 - Your check-ins and your check-in setup.
 - Your event plans from the iPhone app: the event, its day and place, what you wrote for each part (such as heat, salt, medication and who can pick you up), and how it went.
+- Your weekly plan from the iPhone app: the workouts, the lighter versions you chose and which are done. What was bothering you isn't saved. If you connect a calendar, Baseline+ keeps the title, day and length of the workouts in it. Times, places, notes and guests stay on your phone, and your calendar is never changed.
 - If you turn on **notes for a coach or doctor** in the iPhone app: what you wrote and what you chose to add. They're off until you turn them on. Turning them off keeps what you wrote, so you can use it again.
 - The latest patterns Baseline+ worked out from your records, such as how symptoms moved after training. They're worked out again when your records change, and **Delete all data** removes them.
 - If you turn on the daily reminder: its time, your time zone, and the notification address of each device you turned it on for. The notification never mentions your health data.
@@ -48,7 +49,7 @@ There are three levels, from smallest to biggest.
 
 **One day.** In the **Journal**, pick the day. You can remove its totals, or clear its check-in, and each asks you to confirm.
 
-**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, check-in and event plan, and clears your About you answers, notes for a coach or doctor and usage counts. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
+**All of your data.** **Settings > Data & privacy > Delete all data** removes every saved day, activity, Apple Health and spreadsheet import, check-in, planned workout and event plan, and clears your About you answers, notes for a coach or doctor and usage counts. It also disconnects Oura, Garmin, and Apple Health and calendar sync in the iPhone app, so the next sync doesn't bring the days back. Your account, profile photo, sign-in and check-in setup stay, so you can start fresh right away. It's useful after a test import that didn't go the way you wanted. You'll be asked to type DELETE first, and it can't be undone, so download your records first if you want a copy.
 
 **Your whole account.** At the bottom of **Settings > Account**, **Delete my account** removes your account, profile photo, sign-in methods, records and check-ins, and signs you out everywhere. You'll need your current password and to type DELETE. In the iPhone app it's **More > Account > Delete account**.
 

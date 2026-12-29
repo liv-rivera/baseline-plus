@@ -9,6 +9,8 @@ import { Loading } from '@/components/loading';
 import { Screen } from '@/components/screen';
 import { TextLink } from '@/components/text-link';
 import { Spacing } from '@/constants/theme';
+import { hasCalendars } from '@/features/calendar/phone-calendar';
+import { useCalendarSync } from '@/features/calendar/sync';
 import { NoticeText } from '@/features/settings/notice-text';
 import { useChange } from '@/features/settings/use-change';
 import { useWeek, weekPath } from '@/features/week/use-week';
@@ -39,6 +41,7 @@ function Week({ monday, today }: { monday: string; today: string }) {
   const router = useRouter();
   const { data, error, load, set } = useWeek(monday);
   const { busy, notice, run } = useChange();
+  const unknown = useCalendarSync(monday, set);
   if (!data) return <Loading error={error} onRetry={load} />;
 
   const days = daysFrom(monday);
@@ -94,6 +97,18 @@ function Week({ monday, today }: { monday: string; today: string }) {
       {workouts.length ? null : (
         <Button variant="secondary" label={busy ? 'Copying…' : 'Copy the week before'} disabled={busy} onPress={copy} />
       )}
+      {unknown ? (
+        <AppText tone="muted">
+          {unknown === 1 ? "One calendar entry isn't" : `${unknown} calendar entries aren't`} in your week, because the title
+          doesn&apos;t say what kind of workout it is.
+        </AppText>
+      ) : null}
+      {hasCalendars ? (
+        <TextLink
+          label={unknown || workouts.some(({ calendar }) => calendar) ? 'Change calendars' : 'Bring in a calendar'}
+          onPress={() => router.push('/week/calendar')}
+        />
+      ) : null}
     </>
   );
 }

@@ -9,6 +9,9 @@ const m = vi.hoisted(() => ({
   deleteWorkout: vi.fn(),
   changeWorkouts: vi.fn(),
   copyWeekBefore: vi.fn(),
+  connectCalendar: vi.fn(),
+  disconnectCalendar: vi.fn(),
+  saveCalendar: vi.fn(),
 }));
 vi.mock("@/lib/auth-session", () => ({ getRequestSession: m.session }));
 vi.mock("@/lib/aboutYouRepository", () => ({ readAboutYou: m.about }));
@@ -20,6 +23,12 @@ vi.mock("@/lib/weekPlanRepository", () => ({
   changeWorkouts: m.changeWorkouts,
   copyWeekBefore: m.copyWeekBefore,
 }));
+vi.mock("@/lib/weekCalendarRepository", () => ({
+  connectCalendar: m.connectCalendar,
+  disconnectCalendar: m.disconnectCalendar,
+  saveCalendar: m.saveCalendar,
+}));
+import { DELETE as disconnect, POST as sync, PUT as connect } from "./calendar/route";
 import { PUT as change } from "./changes/route";
 import { POST as copy } from "./copy/route";
 import { GET } from "./route";
@@ -30,6 +39,7 @@ const FROM = "2026-12-28";
 const id = "0b9c7a52-6a1e-4c53-9a1f-2f1d6f1f0a11";
 const workout = { date: "2026-12-30", activity: "run", name: "", minutes: 45, hard: false };
 const changes = [{ id, lighter: { title: "Rest", minutes: 0 } }];
+const calendar = { today: "2026-12-29", workouts: [{ event: "a", ...workout }] };
 const request = (method: string, body?: unknown, headers: Record<string, string> = {}, from = FROM) =>
   new Request(`http://localhost/api/week?from=${from}`, {
     method,
@@ -43,8 +53,9 @@ const writes = [
   (headers = {}, from = FROM) => DELETE(request("DELETE", undefined, headers, from), context),
   (headers = {}, from = FROM) => change(request("PUT", { changes }, headers, from)),
   (headers = {}, from = FROM) => copy(request("POST", undefined, headers, from)),
+  (headers = {}, from = FROM) => sync(request("POST", calendar, headers, from)),
 ];
-const repository = [m.addWorkout, m.updateWorkout, m.deleteWorkout, m.changeWorkouts, m.copyWeekBefore];
+const repository = [m.addWorkout, m.updateWorkout, m.deleteWorkout, m.changeWorkouts, m.copyWeekBefore, m.saveCalendar];
 
 beforeEach(() => {
   for (const fn of Object.values(m)) fn.mockReset();
@@ -77,17 +88,18 @@ it("sends the owner's workouts, and whether to keep lighter versions shorter", a
 });
 
 it("saves for the owner and answers with the week", async () => {
-  expect(await Promise.all(writes.map(async (write) => (await write()).status))).toEqual([201, 200, 200, 200, 200]);
+  expect(await Promise.all(writes.map(async (write) => (await write()).status))).toEqual([201, 200, 200, 200, 200, 200]);
   expect(m.addWorkout).toHaveBeenCalledWith("owner-1", workout);
   expect(m.updateWorkout).toHaveBeenCalledWith("owner-1", id, workout);
   expect(m.deleteWorkout).toHaveBeenCalledWith("owner-1", id);
   expect(m.changeWorkouts).toHaveBeenCalledWith("owner-1", changes);
   expect(m.copyWeekBefore).toHaveBeenCalledWith("owner-1", FROM);
+  expect(m.saveCalendar).toHaveBeenCalledWith("owner-1", "2026-12-29", [{ event: "a", ...workout }]);
 });
 
 it("says so when it can't be done", async () => {
   for (const fn of repository) fn.mockResolvedValue(false);
-  expect(await Promise.all(writes.map(async (write) => (await write()).status))).toEqual([400, 404, 404, 409, 400]);
+  expect(await Promise.all(writes.map(async (write) => (await write()).status))).toEqual([400, 404, 404, 409, 400, 409]);
 });
 
 it("keeps what was planned out of errors and logs", async () => {
@@ -103,4 +115,19 @@ it("keeps what was planned out of errors and logs", async () => {
   } finally {
     log.mockRestore();
   }
+});
+
+it("connects and disconnects a calendar for the owner only", async () => {
+  expect((await connect(request("PUT"))).status).toBe(200);
+  expect((await disconnect(request("DELETE", undefined, {}, "2026-12-29"))).status).toBe(200);
+  expect(m.connectCalendar).toHaveBeenCalledWith("owner-1");
+  expect(m.disconnectCalendar).toHaveBeenCalledWith("owner-1", "2026-12-29");
+  const elsewhere = { Origin: "https://elsewhere.example", "Sec-Fetch-Site": "cross-site" };
+  expect((await connect(request("PUT", undefined, elsewhere))).status).toBe(403);
+  expect((await disconnect(request("DELETE", undefined, elsewhere))).status).toBe(403);
+  m.session.mockResolvedValue(null);
+  expect((await connect(request("PUT"))).status).toBe(401);
+  expect((await disconnect(request("DELETE"))).status).toBe(401);
+  expect(m.connectCalendar).toHaveBeenCalledTimes(1);
+  expect(m.disconnectCalendar).toHaveBeenCalledTimes(1);
 });

@@ -44,6 +44,11 @@ export default function PrivacyGuide() {
           heat, salt, medication and who can pick you up), and how it went.
         </li>
         <li>
+          Your weekly plan from the iPhone app: the workouts, the lighter versions you chose and which are done. What was
+          bothering you isn&apos;t saved. If you connect a calendar, Baseline+ keeps the title, day and length of the
+          workouts in it. Times, places, notes and guests stay on your phone, and your calendar is never changed.
+        </li>
+        <li>
           If you turn on <strong>notes for a coach or doctor</strong> in the iPhone app: what you wrote and what you
           chose to add. They&apos;re off until you turn them on. Turning them off keeps what you wrote, so you can use it
           again.
@@ -128,8 +133,8 @@ export default function PrivacyGuide() {
       </p>
       <p>
         <strong>All of your data.</strong> <strong>Settings &gt; Data &amp; privacy &gt; Delete all data</strong>{" "}
-        removes every saved day, activity, Apple Health and spreadsheet import, check-in and event plan, and clears your About you
-        answers, notes for a coach or doctor and usage counts. It also disconnects Oura, Garmin and Apple Health sync in the iPhone app, so the next sync doesn&apos;t
+        removes every saved day, activity, Apple Health and spreadsheet import, check-in, planned workout and event plan, and clears your About you
+        answers, notes for a coach or doctor and usage counts. It also disconnects Oura, Garmin, and Apple Health and calendar sync in the iPhone app, so the next sync doesn&apos;t
         bring the days back. Your account,
         profile photo, sign-in and check-in setup stay, so you can start fresh right away. It&apos;s useful after a test
         import that didn&apos;t go the way you wanted. You&apos;ll be asked to type DELETE first, and it can&apos;t be

@@ -15,6 +15,7 @@ const plan = (date: string, change: Partial<PlannedWorkout> = {}): PlannedWorkou
   minutes: 60,
   hard: false,
   done: false,
+  calendar: false,
   lighter: null,
   ...change,
 });
