@@ -25,6 +25,7 @@ export const RECORD_TABLES = [
   "analysis_results",
   "usage_days",
   "event_plans",
+  "planned_workouts",
   "coach_notes",
 ] as const;
 

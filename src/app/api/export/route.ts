@@ -36,6 +36,9 @@ export async function GET(request: Request) {
     COALESCE((SELECT jsonb_agg(jsonb_build_object('name',name,'date',event_date::text,'start_time',to_char(start_time,'HH24:MI'),'place',place,
       'plan',plan,'outcome',outcome,'next_time',next_time,'updated_at',updated_at) ORDER BY event_date,created_at)
       FROM event_plans WHERE user_id=$1),'[]') AS event_plans,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('date',workout_date::text,'activity',activity,'name',name,'minutes',minutes,'hard',hard,'done',done,
+      'lighter_version',lighter_title,'lighter_minutes',lighter_minutes,'updated_at',updated_at) ORDER BY workout_date,created_at)
+      FROM planned_workouts WHERE user_id=$1),'[]') AS planned_workouts,
     (SELECT jsonb_build_object('turned_on',enabled,'how_it_affects_me',affects,'what_i_limit_or_avoid',limits,'what_helps',helps,
       'added_from_records',include,'updated_at',updated_at)
       FROM coach_notes WHERE user_id=$1) AS notes_for_coach_or_doctor,

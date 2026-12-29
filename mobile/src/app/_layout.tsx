@@ -50,6 +50,9 @@ const SETTINGS_SCREENS = [
 /** The event planner's screens, in events/. */
 const EVENT_SCREENS = ['index', '[id]', 'edit'];
 
+/** The weekly plan's screens, in week/. */
+const WEEK_SCREENS = ['index', 'workout', 'rough'];
+
 export default function RootLayout() {
   const { data: session, isPending, error } = authClient.useSession();
   const [fontsLoaded, fontError] = useFonts({ InstrumentSerif_400Regular });
@@ -87,6 +90,9 @@ export default function RootLayout() {
                 <Stack.Screen name="check-in-questions" options={backBar} />
                 {EVENT_SCREENS.map((name) => (
                   <Stack.Screen key={name} name={`events/${name}`} options={backBar} />
+                ))}
+                {WEEK_SCREENS.map((name) => (
+                  <Stack.Screen key={name} name={`week/${name}`} options={backBar} />
                 ))}
                 <Stack.Screen name="workout-swaps" options={backBar} />
                 <Stack.Screen name="set-up" options={backBar} />
