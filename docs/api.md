@@ -100,6 +100,21 @@ The rest of the app's settings screens. Every change answers with a `message` to
 
 Name, password, Google and other devices go through Better Auth.
 
+## Weekly plan
+
+The workouts someone means to do, and lighter versions for a rough day. Every call takes `?from=YYYY-MM-DD`, the first day to send, and answers with 14 days of `workouts` from it, `crashProne` (they said they have ME/CFS or Long COVID) and `limits`. Changes add a `message`.
+
+| Request | Body | What it does |
+| --- | --- | --- |
+| `GET /api/week` | | Reads the plan |
+| `POST /api/week/workouts` | `{ "date": "2026-12-31", "activity": "ride", "name": "Hilly ride", "minutes": 60, "hard": true }` | Adds one (201). At most 6 a day |
+| `PUT /api/week/workouts/{id}` | the same, whole | Changes it. A lighter version stays only while it still fits |
+| `DELETE /api/week/workouts/{id}` | | Removes it |
+| `PUT /api/week/changes` | `{ "changes": [{ "id": "...", "lighter": { "title": "Easy, flat ride", "minutes": 45 } }] }` | Saves lighter versions, all or none. 0 minutes is rest, and `null` brings the original back. `done` marks one done. Answers 409 if a workout is gone or a change would make one longer |
+| `POST /api/week/copy` | | Fills an empty week from the seven days before `from`, as first planned |
+
+The symptoms someone picks stay on the phone and are never sent.
+
 ## Events
 
 Plans for a race, long ride or other event.
